@@ -1,0 +1,2642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>English Speaking System — 90-Day Course</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#081120;--bg2:#0c1830;--card:#111e38;--card2:#16264a;--card3:#0b152c;
+  --line:#26365e;--text:#f2f6ff;--muted:#a9b8d8;--soft:#7f92ba;
+  --green:#22c55e;--green-d:#14532d;--teal:#2dd4bf;--amber:#fbbf24;
+  --blue:#38bdf8;--pink:#fb7185;--red:#f87171;--radius:18px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);font-size:17px;line-height:1.55;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:radial-gradient(900px 480px at 85% -10%,rgba(45,212,191,.15),transparent 60%),
+  radial-gradient(800px 460px at -10% 0%,rgba(56,189,248,.13),transparent 55%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;min-height:44px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card3);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+a{color:var(--teal)}
+.layout{display:grid;grid-template-columns:238px minmax(0,1fr);max-width:1280px;margin:0 auto;min-height:100vh}
+/* sidebar */
+aside{position:sticky;top:0;height:100vh;padding:22px 14px;border-right:1px solid var(--line);
+  background:rgba(8,17,32,.72);backdrop-filter:blur(8px);overflow-y:auto}
+aside .side-label{color:var(--soft);font-size:13px;font-weight:800;letter-spacing:1.2px;
+  text-transform:uppercase;padding:0 10px 10px}
+nav.tabs{display:flex;flex-direction:column;gap:6px}
+nav.tabs button{text-align:left;border:1px solid transparent;background:transparent;color:var(--muted);
+  border-radius:12px;padding:11px 14px;font-weight:700;font-size:16px}
+nav.tabs button:hover{background:var(--card);color:var(--text)}
+nav.tabs button.active{background:var(--teal);color:#04241f}
+.side-note{margin:18px 4px 0;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:14px;color:var(--muted);font-size:14px}
+.side-note b{color:var(--amber)}
+main{padding:24px 22px 56px;min-width:0}
+.wrap{max-width:980px;margin:0 auto}
+section.view{display:none}
+section.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:clamp(28px,4.6vw,42px);line-height:1.15;margin:0 0 8px;letter-spacing:-.5px}
+h1 .hl{color:var(--teal)}
+.lead{color:var(--muted);font-size:18px;margin:0;max-width:720px}
+.lead b{color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:16px 0}
+.card h2{margin:0 0 6px;font-size:25px}
+.card h3{margin:0 0 6px;font-size:20px}
+.muted{color:var(--muted)} .small{font-size:14px}
+.badge{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:800;letter-spacing:.3px}
+.badge.m1{background:rgba(56,189,248,.16);color:var(--blue)}
+.badge.m2{background:rgba(251,191,36,.16);color:var(--amber)}
+.badge.m3{background:rgba(251,113,133,.16);color:var(--pink)}
+.badge.done{background:rgba(34,197,94,.18);color:var(--green)}
+.badge.teal{background:rgba(45,212,191,.16);color:var(--teal)}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:12px;
+  padding:10px 18px;font-weight:700}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#052e12;font-size:18px;padding:14px 22px;width:100%}
+.btn.primary.isdone{background:var(--green-d);border-color:var(--green);color:#bbf7d0}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#04241f}
+.btn.amber{background:var(--amber);border-color:var(--amber);color:#3a2a02}
+.btn.danger{background:rgba(248,113,113,.14);border-color:var(--red);color:#fecaca}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.rowbtns .btn{flex:1 1 170px}
+.note{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.4);
+  border-radius:14px;padding:14px 16px;color:#fde68a;margin:12px 0}
+.oknote{background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.45);
+  border-radius:14px;padding:14px 16px;color:#bbf7d0;margin:12px 0}
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.stat .num{font-size:30px;font-weight:800;line-height:1.1}
+.stat .lbl{color:var(--muted);font-size:14px}
+.stat .num.g{color:var(--green)} .stat .num.a{color:var(--amber)} .stat .num.b{color:var(--blue)}
+.pbar{height:16px;background:var(--card3);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.pfill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--green));transition:width .5s ease}
+.plabel{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px;margin-top:6px;flex-wrap:wrap}
+.daynav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.daynav .spacer{flex:1}
+.topic{font-size:clamp(26px,4.4vw,37px);font-weight:800;line-height:1.2;margin:12px 0 6px}
+.goal{color:var(--muted);font-size:18px;margin:0}.goal b{color:var(--amber)}
+.check{display:flex;gap:14px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;margin:10px 0}
+.check input[type=checkbox]{width:28px;height:28px;margin:2px 0 0;accent-color:var(--green);flex:none;cursor:pointer}
+.check .body{flex:1;min-width:0}
+.check label{font-weight:700;font-size:18px;cursor:pointer;display:block}
+.check .desc{color:var(--muted);font-size:15px}
+.check .time{flex:none;background:var(--card3);border:1px solid var(--line);color:var(--amber);
+  font-weight:800;border-radius:10px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.check.ticked{border-color:var(--green);background:rgba(34,197,94,.08)}
+.check.ticked label{color:#bbf7d0}
+.check .timerlink{margin-top:8px;min-height:40px;padding:6px 14px;font-size:14px}
+.speakbox{background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(56,189,248,.10));
+  border:1px solid rgba(45,212,191,.45);border-radius:var(--radius);padding:20px;margin:16px 0}
+.speakbox .prompt{font-size:clamp(20px,3.4vw,26px);font-weight:800;margin:6px 0 4px}
+.sent{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.sent .en{font-size:20px;font-weight:700;line-height:1.35}
+.heard{margin-top:12px;background:var(--card3);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;display:none}
+.heard.show{display:block}
+.score-big{font-size:44px;font-weight:800;line-height:1.1}
+.good{color:var(--green)} .mid{color:var(--amber)} .low{color:var(--pink)}
+.monthhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:26px 0 4px}
+.monthhead h3{margin:0;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:12px}
+.grid button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:12px;
+  padding:8px 2px;font-weight:800;font-size:16px;line-height:1.25;min-height:52px}
+.grid button small{display:block;font-weight:600;font-size:9.5px;line-height:1.3;color:var(--soft);overflow-wrap:break-word}
+.grid button.done{background:var(--green);border-color:var(--green);color:#052e12}
+.grid button.done small{color:#14532d}
+.grid button.today{outline:3px solid var(--amber);outline-offset:1px;color:var(--text)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:14px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+/* transcript + score */
+.transcript{background:var(--card3);border:1px solid var(--line);border-radius:14px;
+  padding:16px;min-height:110px;font-size:19px;line-height:1.6;white-space:pre-wrap;overflow-wrap:break-word}
+.transcript .interim{color:var(--soft)}
+.transcript:empty::before{content:"Your words will appear here as you speak…";color:var(--soft)}
+.rec-dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);
+  margin-right:8px;vertical-align:0;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.scoregrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.scorecell{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.scorecell .v{font-size:26px;font-weight:800}
+.scorecell .k{color:var(--muted);font-size:14px}
+.bar{height:10px;background:var(--card3);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));border-radius:99px}
+ul.tips{margin:8px 0;padding-left:22px;color:var(--muted)}
+ul.tips li{margin:5px 0}
+.hist{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding:9px 2px;color:var(--muted)}
+.hist b{color:var(--text)}
+/* cards lists */
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.pick{text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;
+  padding:16px;color:var(--text)}
+.pick:hover{border-color:var(--teal)}
+.pick.sel{border-color:var(--teal);background:rgba(45,212,191,.12)}
+.pick .t{font-weight:800;font-size:18px}
+.pick .d{color:var(--muted);font-size:14px;margin-top:3px}
+.story-text{font-size:20px;line-height:1.75;background:var(--card3);border:1px solid var(--line);
+  border-radius:14px;padding:20px}
+.quiz-q{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.quiz-q .q{font-weight:700;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;background:var(--card3);
+  border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px}
+.opt:hover{border-color:var(--teal)}
+.opt.right{border-color:var(--green);background:rgba(34,197,94,.14);color:#bbf7d0}
+.opt.wrong{border-color:var(--red);background:rgba(248,113,113,.12);color:#fecaca}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--muted);
+  border-radius:99px;padding:7px 14px;font-weight:700;font-size:15px;min-height:40px}
+.chip.sel{background:var(--teal);color:#04241f;border-color:var(--teal)}
+.chip.hit{border-color:var(--green);color:#bbf7d0;background:rgba(34,197,94,.12)}
+.chip.miss{border-color:rgba(251,191,36,.5);color:#fde68a}
+/* flashcards + vocab */
+.flashwrap{perspective:1200px;margin:16px 0}
+.flash{position:relative;height:270px;cursor:pointer}
+.flash .inner{position:absolute;inset:0;transition:transform .55s;transform-style:preserve-3d}
+.flash.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:var(--radius);border:1px solid var(--line);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:24px;gap:6px}
+.face.front{background:linear-gradient(150deg,#17315e,#12244a)}
+.face.back{background:linear-gradient(150deg,#0d3b34,#0a2e33);transform:rotateY(180deg)}
+.face .word{font-size:clamp(32px,6vw,48px);font-weight:800}
+.face .urdu{font-size:30px;font-weight:700;color:var(--teal)}
+.face .mean{color:var(--text);font-size:18px;max-width:560px}
+.face .ex{color:var(--muted);font-size:17px;max-width:560px}
+.face .hint{color:var(--soft);font-size:14px}
+.vocabgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.vword{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;color:var(--text);width:100%}
+.vword:hover{border-color:var(--teal)}
+.vword .w{font-size:20px;font-weight:800}
+.vword .u{color:var(--teal);font-size:19px}
+.vword .d{color:var(--muted);font-size:14px;margin-top:4px}
+.dict-result{background:var(--card2);border:1px solid var(--teal);border-radius:14px;padding:20px;margin-top:14px}
+.dict-result .w{font-size:32px;font-weight:800}
+.dict-result .u{font-size:26px;color:var(--teal)}
+/* picture talk */
+.scenebox{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#0b152c}
+.scenebox svg{display:block;width:100%;height:auto}
+/* news */
+.newsitem{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.newsitem .t{font-size:19px;font-weight:700;line-height:1.4}
+.newsitem .meta{color:var(--soft);font-size:14px;margin-top:4px}
+/* chat / role play */
+.chat{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:520px;overflow-y:auto;padding-right:4px}
+.msg{max-width:86%;border-radius:16px;padding:12px 16px;line-height:1.5;overflow-wrap:break-word}
+.msg.them{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.45);border-bottom-right-radius:4px}
+.msg .who{font-size:13px;font-weight:800;color:var(--soft);margin-bottom:3px}
+.msg.me .who{color:var(--teal)}
+.chatrow{display:flex;gap:10px;flex-wrap:wrap}
+.chatrow input{flex:1 1 220px}
+.chatrow .btn{flex:0 1 auto}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
+.formgrid label{display:block;font-weight:700;margin-bottom:6px}
+.script-line{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.script-line .en{font-size:19px;font-weight:700}
+.script-line .why{color:var(--muted);font-size:15px;margin-top:3px}
+/* timer */
+.timerface{text-align:center;padding:10px 0 4px}
+.clock{font-size:clamp(64px,14vw,104px);font-weight:800;letter-spacing:2px;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock.ringing{color:var(--green)}
+.tbar{height:12px;background:var(--card3);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:14px 0}
+.tfill{height:100%;width:100%;background:linear-gradient(90deg,var(--amber),var(--teal));transition:width .3s linear}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0}
+.presets button{border:1px solid var(--line);background:var(--card2);color:var(--text);border-radius:14px;
+  padding:12px 8px;font-weight:800;font-size:18px}
+.presets button small{display:block;color:var(--muted);font-weight:600;font-size:13px}
+.presets button.sel{border-color:var(--teal);background:rgba(45,212,191,.14);color:var(--teal)}
+.banner{display:none;background:rgba(34,197,94,.15);border:1px solid var(--green);color:#bbf7d0;
+  border-radius:14px;padding:16px;text-align:center;font-size:20px;font-weight:800;margin:14px 0}
+.banner.show{display:block}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.linkcard{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;color:var(--text)}
+.linkcard:hover{border-color:var(--teal)}
+.linkcard .t{font-size:20px;font-weight:800;margin-bottom:4px}
+.linkcard .d{color:var(--muted);font-size:15px}
+.linkcard .go{color:var(--teal);font-weight:800;margin-top:10px;display:block}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:22px;text-align:center;color:var(--muted)}
+footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#052e12;font-weight:800;
+  text-decoration:none;border-radius:99px;padding:12px 26px}
+@media (max-width:900px){
+  .layout{display:block}
+  aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);
+    padding:12px 12px 10px;overflow:visible}
+  aside .side-label{display:none}
+  .side-note{display:none}
+  nav.tabs{flex-direction:row;flex-wrap:wrap}
+  nav.tabs button{flex:1 1 auto;text-align:center;padding:9px 10px;font-size:15px}
+  main{padding:18px 14px 48px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .stats{gap:8px}.stat{padding:10px 12px}.stat .num{font-size:24px}
+  .check{flex-wrap:wrap}.check .time{order:3}
+  .card{padding:17px}
+  .msg{max-width:94%}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="side-label">English Speaking System</div>
+  <nav class="tabs" id="tabs">
+    <button data-view="dashboard" class="active">Dashboard</button>
+    <button data-view="speak">Speak &amp; Score</button>
+    <button data-view="stories">Stories</button>
+    <button data-view="vocabulary">Vocabulary</button>
+    <button data-view="dictionary">Dictionary</button>
+    <button data-view="picture">Picture Talk</button>
+    <button data-view="news">Tech News</button>
+    <button data-view="cold">Cold Calling Trainer</button>
+    <button data-view="client">Client Role Play</button>
+    <button data-view="timer">Timer &amp; Resources</button>
+  </nav>
+  <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Use Chrome for the microphone features.</div>
+</aside>
+<main><div class="wrap">
+
+<!-- ================= DASHBOARD ================= -->
+<section class="view active" id="view-dashboard">
+  <h1>Speak English with <span class="hl">confidence</span> in 90 days</h1>
+  <p class="lead">One focused hour a day: a guided lesson, sentence practice, speaking with a live
+     score, listening and revision. Follow the day, tick the steps, and keep the streak alive.</p>
+  <div class="stats">
+    <div class="stat"><div class="num b" id="stDay">1</div><div class="lbl">Current day (of 90)</div></div>
+    <div class="stat"><div class="num g" id="stDone">0</div><div class="lbl">Days completed</div></div>
+    <div class="stat"><div class="num a" id="stPct">0%</div><div class="lbl">Course progress</div></div>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill"></div></div>
+  <div class="plabel"><span>Day 1 — Start</span><span id="plabelMid">0 of 90 days</span><span>Day 90 — Final speech</span></div>
+
+  <div class="card">
+    <div class="daynav">
+      <button class="btn" id="prevDay">&larr; Previous</button>
+      <span class="badge m1" id="monthBadge">Month 1</span>
+      <span class="badge done" id="doneBadge" style="display:none">Completed ✓</span>
+      <span class="spacer"></span>
+      <button class="btn" id="nextDay">Next &rarr;</button>
+    </div>
+    <div class="muted" style="margin-top:14px;font-weight:700" id="dayOf">Day 1 of 90</div>
+    <div class="topic" id="topicTitle"></div>
+    <p class="goal" id="topicGoal"></p>
+  </div>
+
+  <div class="card">
+    <h2>Today's 1-Hour Checklist</h2>
+    <p class="muted" style="margin-top:0">Complete each step and tick it off. Need a timer? Use the button under the step.</p>
+    <div id="checklist"></div>
+    <div style="height:14px"></div>
+    <button class="btn primary" id="completeBtn">Mark Day Complete ✓</button>
+    <p class="muted small" id="completeHint" style="text-align:center;margin:10px 0 0"></p>
+  </div>
+
+  <div class="speakbox">
+    <div class="muted" style="font-weight:800">TODAY'S SPEAKING PRACTICE</div>
+    <div class="prompt" id="speakPrompt"></div>
+    <p class="muted" style="margin:0">Listen first, then speak for two minutes without stopping.
+       Mistakes are fine — stopping is the only mistake.</p>
+    <div class="rowbtns">
+      <button class="btn teal" id="speakListen">Listen</button>
+      <button class="btn" id="speakTimerBtn">Start 2-Minute Timer</button>
+      <button class="btn" id="goSpeakScore">Speak &amp; Get My Score</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Today's 5 Sentences</h2>
+    <p class="muted" style="margin-top:0">Listen to each sentence, say it out loud, then press
+       <b>Speak &amp; Check</b> — the system scores how accurately you said it.</p>
+    <div class="note mic-note"></div>
+    <div id="todaySentences"></div>
+  </div>
+
+  <div class="card">
+    <h2>90-Day Roadmap</h2>
+    <p class="muted" style="margin-top:0">Tap any day to open it. <b style="color:var(--green)">Green</b> means completed.
+       One day at a time — consistency beats speed.</p>
+    <div id="roadmap"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--green)"></span>Completed</span>
+      <span><span class="dot" style="background:transparent;border:3px solid var(--amber)"></span>Current day</span>
+      <span><span class="dot" style="background:var(--card2);border:1px solid var(--line)"></span>Not yet</span>
+    </div>
+  </div>
+  <div class="card">
+    <h3>The Three Months</h3>
+    <p class="muted"><b style="color:var(--blue)">Month 1 (Days 1–30) — Foundations:</b>
+       introductions, daily life, tenses, questions, phone and shopping English.</p>
+    <p class="muted"><b style="color:var(--amber)">Month 2 (Days 31–60) — Your Work:</b>
+       talking to clients, explaining services, prices and packages, meetings, complaints, presentations.</p>
+    <p class="muted" style="margin-bottom:0"><b style="color:var(--pink)">Month 3 (Days 61–90) — Fluency:</b>
+       idioms, phrasal verbs, email, sales and role plays — ending with your 10-minute final speech on Day 90.</p>
+  </div>
+</section>
+
+<!-- ================= SPEAK & SCORE ================= -->
+<section class="view" id="view-speak">
+  <h1>Speak &amp; <span class="hl">Score</span></h1>
+  <p class="lead">Press the microphone and speak English. The system writes your words
+     <b>live</b> as you speak, then scores your fluency, vocabulary and sentence control.</p>
+  <div class="card">
+    <h2>Your Topic</h2>
+    <div class="prompt" id="promptTopic" style="font-size:23px;font-weight:800"></div>
+    <div class="rowbtns">
+      <button class="btn" id="newPrompt">New Topic</button>
+      <button class="btn" id="listenPrompt">Listen to Topic</button>
+    </div>
+    <label for="customTopic" style="display:block;font-weight:700;margin:16px 0 6px">Or write your own topic</label>
+    <input id="customTopic" type="text" placeholder="Example: My business plan for this year" />
+  </div>
+  <div class="card">
+    <h2>Live Transcription</h2>
+    <div class="note mic-note"></div>
+    <p class="muted" id="liveMeta">Aim for 60–120 seconds. Speak in full sentences and do not stop for small mistakes.</p>
+    <div class="transcript" id="liveTranscript"></div>
+    <div class="rowbtns">
+      <button class="btn teal" id="speakStart" style="font-size:18px">Start Speaking</button>
+      <button class="btn amber" id="speakStop" style="font-size:18px" disabled>Stop &amp; Get Score</button>
+      <button class="btn" id="speakClear">Clear</button>
+    </div>
+    <div id="speakResult"></div>
+  </div>
+  <div class="card">
+    <h2>Your Speaking History</h2>
+    <p class="muted" style="margin-top:0">Best score: <b id="bestScore" style="color:var(--green)">—</b></p>
+    <div id="historyList"><p class="muted">No scored sessions yet. Your first score will appear here.</p></div>
+  </div>
+</section>
+
+<!-- ================= STORIES ================= -->
+<section class="view" id="view-stories">
+  <h1>Stories to <span class="hl">Read &amp; Speak</span></h1>
+  <p class="lead">Short graded stories about work, business and confidence. Read, listen,
+     read aloud for an accuracy score, then answer the questions.</p>
+  <div class="pickgrid" id="storyList"></div>
+  <div class="card" id="storyDetail"></div>
+</section>
+
+<!-- ================= VOCABULARY ================= -->
+<section class="view" id="view-vocabulary">
+  <h1>Vocabulary <span class="hl">Builder</span></h1>
+  <p class="lead">Daily, business and technology words with Urdu meanings, English definitions
+     and example sentences. Learn five a day, then test yourself.</p>
+  <div class="card">
+    <h2>Flashcards</h2>
+    <div class="chips" id="vocabFilter">
+      <button class="chip sel" data-cat="All">All words</button>
+      <button class="chip" data-cat="Daily">Daily</button>
+      <button class="chip" data-cat="Business">Business</button>
+      <button class="chip" data-cat="Tech">Tech</button>
+    </div>
+    <div class="flashwrap">
+      <div class="flash" id="flash" role="button" aria-label="Flashcard, tap to flip">
+        <div class="inner">
+          <div class="face front">
+            <div class="word" id="flashWord"></div>
+            <div class="hint">Tap the card to see the meaning</div>
+          </div>
+          <div class="face back">
+            <div class="urdu" id="flashUrdu"></div>
+            <div class="mean" id="flashMean"></div>
+            <div class="ex" id="flashEx"></div>
+            <div class="hint">Tap to flip back</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rowbtns">
+      <button class="btn" id="flashPrev">&larr; Previous Word</button>
+      <button class="btn teal" id="flashListen">Listen</button>
+      <button class="btn" id="flashSpeak">Say It &amp; Check</button>
+      <button class="btn" id="flashNext">Next Word &rarr;</button>
+    </div>
+    <div class="heard" id="flashHeard"></div>
+    <p class="muted small" id="flashCount" style="text-align:center"></p>
+  </div>
+  <div class="card">
+    <h2>Vocabulary Test</h2>
+    <p class="muted" style="margin-top:0">10 multiple-choice questions. Best score:
+       <b id="vocabBest" style="color:var(--green)">—</b></p>
+    <div id="vocabTest"></div>
+    <div class="rowbtns"><button class="btn teal" id="startVocabTest">Start Vocabulary Test</button></div>
+  </div>
+  <div class="card">
+    <h2>Word Bank</h2>
+    <input id="vocabSearch" type="search" placeholder="Search a word, meaning or category…" />
+    <div class="vocabgrid" id="vocabGrid"></div>
+  </div>
+</section>
+
+<!-- ================= DICTIONARY ================= -->
+<section class="view" id="view-dictionary">
+  <h1>Dictionary</h1>
+  <p class="lead">English to Urdu, Urdu to English, and English to English — with pronunciation
+     and an example sentence for every word.</p>
+  <div class="card">
+    <div class="chips" id="dictModes">
+      <button class="chip sel" data-mode="en-ur">English → Urdu</button>
+      <button class="chip" data-mode="ur-en">Urdu → English</button>
+      <button class="chip" data-mode="en-en">English → English</button>
+    </div>
+    <label for="dictInput" style="display:block;font-weight:700;margin:8px 0 6px" id="dictLabel">Type an English word</label>
+    <input id="dictInput" type="search" placeholder="Example: customer" autocomplete="off" />
+    <div class="rowbtns"><button class="btn teal" id="dictSearch">Search</button></div>
+    <div id="dictResult"></div>
+    <div id="dictSuggestions"></div>
+  </div>
+  <div class="card">
+    <h3>How to use it while speaking</h3>
+    <p class="muted" style="margin-bottom:0">When you get stuck on a word, search it here, listen to it,
+       say it three times in your own sentence, then continue speaking. Never stop a speaking session
+       for one missing word — describe it in simple English instead.</p>
+  </div>
+</section>
+
+<!-- ================= PICTURE TALK ================= -->
+<section class="view" id="view-picture">
+  <h1>Picture Talk — <span class="hl">Describe the Scene</span></h1>
+  <p class="lead">Generate a new scene, look at it carefully, then describe everything you see
+     in English. The system writes your words live and scores what you covered.</p>
+  <div class="card">
+    <div class="rowbtns" style="margin-top:0">
+      <button class="btn teal" id="generateScene" style="font-size:18px">Generate a New Scene</button>
+    </div>
+    <p class="muted" id="sceneHint">Describe the place, the people, the objects, the weather and what is happening. Aim for 6–10 sentences.</p>
+    <div class="scenebox" id="sceneBox" aria-label="Generated scene to describe"></div>
+    <div class="note mic-note"></div>
+    <div class="transcript" id="picTranscript" style="margin-top:14px"></div>
+    <div class="rowbtns">
+      <button class="btn teal" id="picStart" style="font-size:18px">Start Describing</button>
+      <button class="btn amber" id="picStop" style="font-size:18px" disabled>Stop &amp; Get Score</button>
+      <button class="btn" id="picClear">Clear</button>
+    </div>
+    <div id="picResult"></div>
+  </div>
+</section>
+
+<!-- ================= TECH NEWS ================= -->
+<section class="view" id="view-news">
+  <h1>Daily <span class="hl">Tech News</span></h1>
+  <p class="lead">Today's technology headlines, turned into English practice: read them,
+     listen to them, then speak about one in your own words.</p>
+  <div class="card">
+    <div class="daynav">
+      <h2 style="margin:0">Headlines</h2>
+      <span class="badge teal" id="newsDate"></span>
+      <span class="spacer"></span>
+      <button class="btn" id="refreshNews">Refresh</button>
+    </div>
+    <p class="muted" id="newsStatus">Loading today's headlines…</p>
+    <div id="newsList"></div>
+  </div>
+  <div class="card">
+    <h2>Speak About This News</h2>
+    <p class="muted" style="margin-top:0">Choose “Speak about this” on any headline, then give your opinion:
+       What happened? Why does it matter? What do you think will happen next?</p>
+    <div class="prompt" id="newsTopic" style="font-size:20px;font-weight:800">No headline selected yet.</div>
+    <div class="note mic-note"></div>
+    <div class="transcript" id="newsTranscript" style="margin-top:14px"></div>
+    <div class="rowbtns">
+      <button class="btn teal" id="newsStart">Start Speaking</button>
+      <button class="btn amber" id="newsStop" disabled>Stop &amp; Get Score</button>
+    </div>
+    <div id="newsResult"></div>
+  </div>
+</section>
+
+<!-- ================= COLD CALLING ================= -->
+<section class="view" id="view-cold">
+  <h1>Cold Calling <span class="hl">Trainer</span></h1>
+  <p class="lead">Train yourself to call local businesses and offer social media services —
+     opening lines, objection handling, and a full simulated call with the business owner.</p>
+  <div class="card">
+    <h2>1. Choose Who You Are Calling</h2>
+    <div class="pickgrid" id="coldScenarios"></div>
+    <p class="muted" id="coldGoal" style="margin-bottom:0"></p>
+  </div>
+  <div class="card">
+    <h2>2. Opening Script — Say It Aloud</h2>
+    <p class="muted" style="margin-top:0">Listen to each line, then say it yourself and get an accuracy score.
+       Practise until every line is above 85%.</p>
+    <div class="note mic-note"></div>
+    <div id="coldScript"></div>
+  </div>
+  <div class="card">
+    <h2>3. Objection Handling Drills</h2>
+    <p class="muted" style="margin-top:0">The owner will push back. Practise these calm replies out loud.</p>
+    <div id="coldObjections"></div>
+  </div>
+  <div class="card">
+    <h2>4. Simulated Call</h2>
+    <p class="muted" style="margin-top:0">The system plays the business owner and speaks to you.
+       Reply by voice or typing. Your goal: explain the benefit, handle objections, and book a meeting or a WhatsApp follow-up.</p>
+    <div class="rowbtns" style="margin-top:0">
+      <button class="btn teal" id="coldStartCall">Start Simulated Call</button>
+      <button class="btn danger" id="coldEndCall" disabled>End Call &amp; Get Score</button>
+    </div>
+    <div class="chat" id="coldChat"></div>
+    <div class="chatrow">
+      <input id="coldInput" type="text" placeholder="Type your reply, or use the voice button…" />
+      <button class="btn" id="coldVoice">Speak Reply</button>
+      <button class="btn teal" id="coldSend">Send</button>
+    </div>
+    <div id="coldResult"></div>
+  </div>
+</section>
+
+<!-- ================= CLIENT ROLE PLAY ================= -->
+<section class="view" id="view-client">
+  <h1>Client <span class="hl">Role Play</span></h1>
+  <p class="lead">Warm up before a real client conversation. Tell the system about your client,
+     and it will act as that client — asking questions, raising concerns and negotiating with you.</p>
+  <div class="card">
+    <h2>Set Up Your Client</h2>
+    <div class="formgrid">
+      <div>
+        <label for="cfBusiness">Client's business type</label>
+        <input id="cfBusiness" type="text" placeholder="Example: a restaurant" value="a restaurant" />
+      </div>
+      <div>
+        <label for="cfName">Client's name</label>
+        <input id="cfName" type="text" placeholder="Example: Ahmed" value="Ahmed" />
+      </div>
+      <div>
+        <label for="cfSell">What do you want to sell or discuss?</label>
+        <input id="cfSell" type="text" placeholder="Example: social media management package" value="a social media management package" />
+      </div>
+      <div>
+        <label for="cfDifficulty">Client difficulty</label>
+        <select id="cfDifficulty">
+          <option value="friendly">Friendly — interested and polite</option>
+          <option value="busy" selected>Busy — short on time</option>
+          <option value="tough">Tough — many objections</option>
+        </select>
+      </div>
+    </div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer">
+      <input type="checkbox" id="clientVoiceToggle" checked style="width:24px;height:24px;accent-color:var(--green)" />
+      Client speaks out loud (voice on)
+    </label>
+    <div class="rowbtns">
+      <button class="btn teal" id="startClient" style="font-size:18px">Start Role Play</button>
+      <button class="btn danger" id="endClient" disabled>End Session &amp; Get Score</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Conversation</h2>
+    <p class="muted" style="margin-top:0">Reply by voice for real speaking practice, or type your reply.
+       Try to mention the benefit, the price, and a clear next step.</p>
+    <div class="chat" id="clientChat">
+      <p class="muted">Fill in the client details above and press <b>Start Role Play</b>.</p>
+    </div>
+    <div class="chatrow">
+      <input id="clientInput" type="text" placeholder="Type your reply, or use the voice button…" />
+      <button class="btn" id="clientVoice">Speak Reply</button>
+      <button class="btn teal" id="clientSend">Send</button>
+    </div>
+    <div id="clientResult"></div>
+  </div>
+</section>
+
+<!-- ================= TIMER & RESOURCES ================= -->
+<section class="view" id="view-timer">
+  <h1>Timer &amp; <span class="hl">Free Resources</span></h1>
+  <p class="lead">Run each part of your daily hour with the timer, and use these free resources alongside the system.</p>
+  <div class="card">
+    <h2 style="text-align:center">1-Hour System Timer</h2>
+    <p class="muted" style="text-align:center;margin-top:0" id="timerLabel">Choose a step and press Start</p>
+    <div class="timerface"><div class="clock" id="clock">20:00</div></div>
+    <div class="tbar"><div class="tfill" id="tfill"></div></div>
+    <div class="banner" id="timerBanner">Time is up. Well done — start the next step.</div>
+    <div class="presets" id="presets"></div>
+    <div class="rowbtns">
+      <button class="btn teal" id="timerStart" style="font-size:19px">Start</button>
+      <button class="btn" id="timerPause" style="font-size:19px">Pause</button>
+      <button class="btn" id="timerReset" style="font-size:19px">Reset</button>
+    </div>
+    <p class="muted small" style="text-align:center">A sound plays when the timer finishes. Keep your speaker on.</p>
+  </div>
+  <div class="card">
+    <h3>How to Split Your Daily Hour</h3>
+    <p class="muted" style="margin-bottom:0">
+      <b style="color:var(--amber)">20 min</b> guided lesson &nbsp;·&nbsp;
+      <b style="color:var(--amber)">15 min</b> sentence practice &nbsp;·&nbsp;
+      <b style="color:var(--amber)">15 min</b> speaking practice &nbsp;·&nbsp;
+      <b style="color:var(--amber)">10 min</b> listening and revision.
+      Sixty minutes total — consistency matters more than long sessions.</p>
+  </div>
+  <div class="links">
+    <a class="linkcard" href="https://www.youtube.com/watch?v=lqCj_qsqLfY" target="_blank" rel="noopener">
+      <div class="t">Guided Video Lesson</div>
+      <div class="d">The 20-minute step. One lesson a day, step by step from basic to advanced.</div>
+      <span class="go">Open the lesson &rarr;</span>
+    </a>
+    <a class="linkcard" href="https://learnenglish.britishcouncil.org/level/understand-your-english-level" target="_blank" rel="noopener">
+      <div class="t">British Council — Level Test</div>
+      <div class="d">Check your level first (A1, A2 or B1), then take the free speaking lessons for that level.</div>
+      <span class="go">Take the level test &rarr;</span>
+    </a>
+    <a class="linkcard" href="https://oneplaceenglish.com/" target="_blank" rel="noopener">
+      <div class="t">AI Speaking Practice</div>
+      <div class="d">Extra voice conversation practice to add to your speaking step.</div>
+      <span class="go">Start practising &rarr;</span>
+    </a>
+    <a class="linkcard" href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">
+      <div class="t">BBC Learning English</div>
+      <div class="d">The 10-minute listening step. Listen to <i>6 Minute English</i> and repeat the sentences aloud (shadowing).</div>
+      <span class="go">Open BBC Learning English &rarr;</span>
+    </a>
+  </div>
+  <div class="card">
+    <h3>How to Use This System</h3>
+    <p class="muted"><b>1.</b> Fix a daily time — for example 9 to 10 at night. A fixed time builds the habit.</p>
+    <p class="muted"><b>2.</b> Open the Dashboard, complete the five checklist steps, and tick each one off.</p>
+    <p class="muted"><b>3.</b> Always speak out loud. Reading silently does not build speaking.</p>
+    <p class="muted"><b>4.</b> Use Speak &amp; Score, Picture Talk and the role plays to talk every single day.</p>
+    <p class="muted" style="margin-bottom:0"><b>5.</b> If you miss a day, do that same day next — never two days at once.
+       Your progress and scores are saved in this browser.</p>
+  </div>
+</section>
+
+<footer>
+  <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
+  <div>Developed by <b>Hamid Raza</b></div>
+  <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
+  <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
+</footer>
+</div></main>
+</div>
+<script>
+"use strict";
+/* ================= COURSE DATA ================= */
+var MONTHS = [
+ {name:"Month 1 — Foundations", cls:"m1", days:[
+  "Self Introduction::Say your name, city and work in English",
+  "Greetings and Polite Words::Hello, thank you, sorry and please — polite words for every day",
+  "My Family::Talk about your family in English",
+  "My Daily Routine::Describe your day from morning to night",
+  "Time, Days and Dates::Say the time, days and dates in English",
+  "Numbers and Money::Say numbers and prices clearly — essential for business",
+  "At Home::Names of rooms and things in the house",
+  "Food and Drinks::Order food and talk about what you like",
+  "Shopping Basics::Ask for things, prices and sizes in a shop",
+  "Clothes and Colors::Describe clothes and colors",
+  "Weather and Seasons::Talk about the weather",
+  "Places in My City::Describe places in your city",
+  "Asking Directions::Ask for directions and give directions",
+  "Travel and Transport::English for buses, rickshaws and journeys",
+  "Health and the Doctor::Talk about your health with a doctor",
+  "Phone Call Basics::Greet, introduce yourself and take a message on the phone",
+  "WhatsApp Messages in English::Write short daily WhatsApp messages in English",
+  "Present Tense — I Work::Use the present tense for daily work (I work, he works)",
+  "Present Continuous — I Am Working::Talk about what is happening now (I am working)",
+  "Past Tense — I Went::Talk about the past (I went, I did, I saw)",
+  "Future Tense — I Will Do::Talk about future plans (I will call you)",
+  "Asking Questions::Build questions with what, where, when, why and how",
+  "Can, Could and Should::Use can, could and should correctly",
+  "There Is and There Are::Say what exists in a place",
+  "Comparatives — Bigger, Better::Compare two things (bigger, cheaper, better)",
+  "Likes and Dislikes::Talk about what you like and dislike",
+  "My Work Introduction::Give a short introduction of your digital marketing work",
+  "Talking About My City::Speak for one minute about your city",
+  "Month 1 Revision::Practise everything from the first 28 days again",
+  "Day 30 Review and Test::Introduce yourself for two minutes without stopping — your Month 1 test"
+ ]},
+ {name:"Month 2 — Your Work", cls:"m2", days:[
+  "Describing People::Describe how people look and what they are like",
+  "Describing Places and Things::Describe places and objects in detail",
+  "Giving Opinions::Give your opinion — I think, in my opinion",
+  "Agree and Disagree Politely::Say yes and no politely",
+  "Meeting a New Client::English for your first meeting with a client",
+  "Explaining My Services::Explain your services to a client in English",
+  "Social Media English::Posts, reels, followers and reach — your work words",
+  "Facebook Ads English::English for ads, budgets, leads and campaigns",
+  "Prices and Packages::Explain package prices and details",
+  "Talking About Payment::Talk about advance payment and invoices",
+  "Meeting a Client in Person::Face-to-face meeting English",
+  "Online Meeting English::Speak confidently on Zoom or Google Meet",
+  "Phone Call With a Client::Call a client and talk professionally",
+  "WhatsApp Chat With a Client::Write professional WhatsApp messages to clients",
+  "Asking Client Questions::Ask the right questions to understand a business",
+  "Giving a Short Presentation::Give a clear two-to-three minute presentation",
+  "Handling Complaints::Listen to a complaint and respond calmly",
+  "Saying Sorry and Solving Problems::Apologise for a mistake and offer a solution",
+  "Interview English::Answer common interview questions",
+  "Talking About Experience::Talk about your work experience",
+  "My Business Story::Tell the story of your business in English",
+  "Marketing Words in English::Essential marketing vocabulary",
+  "Video and Content English::English for videos, scripts and content",
+  "Teaching in English::Explain lessons to students in English",
+  "Giving Instructions::Give clear instructions — first do this, then do that",
+  "Making Polite Requests::Ask politely — could you please",
+  "Inviting and Scheduling::Fix a meeting time and invite someone",
+  "Talking About Future Plans::Talk about your plans for the future",
+  "Month 2 Revision::Practise all your client English again",
+  "Day 60 Review and Test::Give a five-minute client presentation — your Month 2 test"
+ ]},
+ {name:"Month 3 — Fluency", cls:"m3", days:[
+  "Common Idioms — Part 1::Everyday idioms such as 'a piece of cake'",
+  "Common Idioms — Part 2::More idioms that native speakers use",
+  "Phrasal Verbs — Part 1::Look after, give up, carry on — meanings and use",
+  "Phrasal Verbs — Part 2::Phrasal verbs used in business",
+  "Formal vs Informal English::The difference between talking to a friend and a client",
+  "Writing a Professional Email::Write a clean, professional email to a client",
+  "Business WhatsApp Messages::Handle a deal professionally on WhatsApp",
+  "Debate — Giving Reasons::Support your point — because, so, therefore",
+  "Sales Conversation::The conversation that sells your service",
+  "Closing a Deal in English::Sentences that confirm the deal",
+  "Public Speaking Basics::Speak in front of people with confidence",
+  "Storytelling in English::Tell a story or an incident in English",
+  "Role Play — New Client::Practise a full conversation with a new client",
+  "Role Play — Price Negotiation::Negotiate price and find the middle ground",
+  "Role Play — Angry Client::Calm an angry client in English",
+  "Role Play — Job Interview::Practise a full interview in English",
+  "Goals and Dreams::Talk about your goals and dreams",
+  "News and Current Topics::Talk about the news and today's topics",
+  "Technology and AI English::English for phones, computers and AI",
+  "Giving Advice::Give advice — you should, I suggest",
+  "Business Comparisons::Compare two packages or services clearly",
+  "Problem-Solving Discussion::Sit together and solve a problem in English",
+  "Team Management English::Give work to your team and take reports in English",
+  "Training Students in English::Teach a class in English",
+  "Confidence and Body Language::Confidence and presence while speaking",
+  "Fast Speaking Practice::Speak faster while staying clear",
+  "Listening and Shadowing Challenge::Listen and speak along — the fluency shortcut",
+  "Full Conversation Challenge::A fifteen-minute conversation with no other language",
+  "Final Speech Preparation::Prepare and rehearse tomorrow's final speech",
+  "Day 90 — Final 10-Minute Speech::Today you give a ten-minute speech in English. Congratulations!"
+ ]}
+];
+var DAYS = [];
+MONTHS.forEach(function(m, mi){
+  m.days.forEach(function(d){
+    var p = d.split("::");
+    DAYS.push({title:p[0], goal:p[1], month:mi});
+  });
+});
+var CHECKS = [
+ {label:"Guided Lesson", desc:"Watch today's guided video lesson and understand it. The link is in Timer & Resources.", mins:20},
+ {label:"Sentence Practice", desc:"Listen to today's 5 sentences below, say them out loud, and check them with the microphone.", mins:15},
+ {label:"Speaking Practice", desc:"Speak on today's topic for 15 minutes — use Speak & Score or Picture Talk.", mins:15},
+ {label:"Listening and Revision", desc:"Listen to BBC 6 Minute English, repeat the sentences, then revise everything from today.", mins:10},
+ {label:"Homework — Write 5 Sentences", desc:"Write five sentences of your own on today's topic in a notebook. This step is not optional.", mins:0}
+];
+var SENTENCES = [
+ "Hello, my name is Hamid Raza.",
+ "I am from Pakistan.",
+ "I help businesses grow on social media.",
+ "I manage Facebook pages for local businesses.",
+ "Our package starts from fifteen thousand rupees.",
+ "I will send you the details on WhatsApp.",
+ "Please tell me about your business.",
+ "We will run ads to bring customers to your shop.",
+ "The ad budget is separate from our service charges.",
+ "We need one hundred percent advance payment.",
+ "I will make twelve posts and four reels every month.",
+ "Your page will look professional.",
+ "Let me explain our three packages.",
+ "The growth package is the most popular.",
+ "We will send you a weekly report.",
+ "When can we start the work?",
+ "I will call you tomorrow morning.",
+ "Sorry for the delay, I was busy.",
+ "Thank you for your time.",
+ "Can we meet at my office?",
+ "I teach digital marketing to students.",
+ "My course is for three months.",
+ "Practice makes you perfect.",
+ "Please speak slowly, I am learning English.",
+ "Could you repeat that, please?",
+ "I did not understand, please explain again.",
+ "How much does it cost?",
+ "Where is your shop located?",
+ "I am working on your page right now.",
+ "The ad is running and people are messaging us.",
+ "We got ten new customers this week.",
+ "Your design is ready, please check it.",
+ "If you have any question, message me anytime.",
+ "I want to speak English fluently.",
+ "Every day I practice for one hour.",
+ "One day I will speak English with full confidence."
+];
+var TOPICS = [
+ "Introduce yourself and your work.",
+ "Describe your daily routine from morning to night.",
+ "Talk about your city and what you like about it.",
+ "Explain your services to a new client.",
+ "Describe your favourite food and how it is made.",
+ "Talk about your goals for this year.",
+ "Tell a short story about a difficult day and what you learned.",
+ "Explain why every business needs social media.",
+ "Describe your family and your home.",
+ "Talk about a technology you use every day.",
+ "Give advice to a student who wants to learn English.",
+ "Describe your dream office and your future team.",
+ "Talk about a trip you want to take one day.",
+ "Explain the difference between your three packages.",
+ "Describe the market near your home.",
+ "Talk about how artificial intelligence is changing work.",
+ "Describe a successful person you admire and why.",
+ "Talk about your childhood and your school days.",
+ "Explain how you handle an unhappy client.",
+ "Describe what a perfect working day looks like for you."
+];
+/* word, Urdu, Roman Urdu (for search), English definition, example, category */
+var VOCAB = [
+["morning","صبح","subah","The early part of the day, before noon.","I practise English every morning.","Daily"],
+["evening","شام","sham","The later part of the day, before night.","We meet clients in the evening.","Daily"],
+["journey","سفر","safar","Travel from one place to another.","The journey to Lahore takes four hours.","Daily"],
+["weather","موسم","mausam","Rain, sun, wind and temperature outside.","The weather is very hot today.","Daily"],
+["healthy","صحت مند","sehat mand","Well and strong, not ill.","Healthy food gives you energy.","Daily"],
+["busy","مصروف","masroof","Having a lot of work to do.","I am busy with a client meeting.","Daily"],
+["careful","محتاط","mohtat","Paying attention to avoid mistakes or danger.","Be careful when you send the invoice.","Daily"],
+["polite","مہذب","mohazzab","Speaking and behaving in a kind, respectful way.","Always be polite with customers.","Daily"],
+["improve","بہتر کرنا","behtar karna","To become better, or make something better.","I want to improve my English.","Daily"],
+["practice","مشق","mashq","Doing something again and again to get better.","Daily practice makes you fluent.","Daily"],
+["confidence","اعتماد","aitmad","Belief in your own ability.","Speaking daily builds confidence.","Daily"],
+["mistake","غلطی","ghalti","Something you do wrong.","A mistake is a lesson, not a failure.","Daily"],
+["learn","سیکھنا","seekhna","To get new knowledge or a new skill.","I learn five new words every day.","Daily"],
+["teach","سکھانا","sikhana","To help someone learn something.","I teach digital marketing to students.","Daily"],
+["speak","بولنا","bolna","To talk and say words.","Please speak slowly and clearly.","Daily"],
+["listen","سننا","sunna","To pay attention to sounds or words.","Listen first, then reply.","Daily"],
+["understand","سمجھنا","samajhna","To know the meaning of something.","I understand your problem now.","Daily"],
+["question","سوال","sawal","Something you ask to get information.","May I ask you a question?","Daily"],
+["answer","جواب","jawab","A reply to a question.","He gave a clear answer.","Daily"],
+["idea","خیال","khayal","A thought or plan in your mind.","That is a great idea for a post.","Daily"],
+["plan","منصوبہ","mansooba","A set of steps decided in advance.","We need a clear plan for this month.","Daily"],
+["goal","مقصد","maqsad","Something you want to achieve.","My goal is to speak fluently.","Daily"],
+["success","کامیابی","kamyabi","Achieving what you wanted.","Hard work brings success.","Daily"],
+["family","خاندان","khandan","Parents, children and close relatives.","My family supports my work.","Daily"],
+["friend","دوست","dost","A person you like and trust.","My friend helps me with designs.","Daily"],
+["market","بازار","bazaar","A place where people buy and sell things.","The market is crowded in the evening.","Daily"],
+["cheap","سستا","sasta","Low in price.","Cheap work is not always good work.","Daily"],
+["expensive","مہنگا","mehnga","High in price.","This phone is too expensive for me.","Daily"],
+["important","اہم","aham","Necessary or valuable.","Trust is important in business.","Daily"],
+["easy","آسان","asan","Not difficult.","English becomes easy with practice.","Daily"],
+["difficult","مشکل","mushkil","Hard to do or understand.","This topic is difficult at first.","Daily"],
+["ready","تیار","tayyar","Prepared to start or use.","Your design is ready to check.","Daily"],
+["early","جلدی","jaldi","Before the usual or expected time.","I wake up early every day.","Daily"],
+["late","دیر سے","dair se","After the expected time.","Sorry, I am late for the meeting.","Daily"],
+["happy","خوش","khush","Feeling pleased and glad.","The client is happy with the result.","Daily"],
+["tired","تھکا ہوا","thaka hua","Needing rest or sleep.","I feel tired after a long day.","Daily"],
+["customer","گاہک","gahak","A person who buys from a shop or business.","We got a new customer today.","Business"],
+["business","کاروبار","karobar","Work done to earn money by selling goods or services.","Tell me about your business.","Business"],
+["package","پیکج","package","A set of services sold together at one price.","Our growth package is the most popular.","Business"],
+["advance","پیشگی","peshgi","Money paid before the work begins.","We take full advance payment.","Business"],
+["discount","رعایت","riayat","A reduction in price.","We give a discount on three months.","Business"],
+["advertisement","اشتہار","ishtihar","A public message that promotes a product or service.","This advertisement is working well.","Business"],
+["audience","ناظرین","nazreen","The people who watch, read or listen to your content.","Our audience grows every day.","Business"],
+["engagement","شمولیت","shamooliat","Likes, comments and shares from your audience.","Engagement shows people care about your posts.","Business"],
+["reach","رسائی","rasai","How many people saw your post or ad.","The reach of this post is very high.","Business"],
+["lead","ممکنہ گاہک","mumkina gahak","A person who shows interest in buying.","This ad brought fifty new leads.","Business"],
+["budget","بجٹ","budget","The amount of money planned for spending.","What is your monthly ad budget?","Business"],
+["report","رپورٹ","report","A written summary of work and results.","I will send the weekly report.","Business"],
+["meeting","ملاقات","mulaqat","People coming together to talk about work.","We have a meeting tomorrow morning.","Business"],
+["schedule","شیڈول","schedule","A plan of times for activities.","Please check the posting schedule.","Business"],
+["deadline","آخری تاریخ","aakhri tareekh","The last date or time to finish something.","The deadline for this design is Friday.","Business"],
+["quality","معیار","mayyar","How good or bad something is.","We never compromise on quality.","Business"],
+["service","خدمت","khidmat","Work done for a customer.","Our service is fast and honest.","Business"],
+["trust","بھروسا","bharosa","Belief that someone is honest and reliable.","Trust is everything in business.","Business"],
+["result","نتیجہ","nateeja","What happens because of an action.","You will see the result in one month.","Business"],
+["growth","ترقی","taraqqi","Increase in size, sales or followers.","Growth takes time and patience.","Business"],
+["design","ڈیزائن","design","A drawing or plan for how something looks.","This design looks professional.","Business"],
+["content","مواد","mawad","Posts, videos and text you publish online.","Good content brings customers.","Business"],
+["strategy","حکمت عملی","hikmat e amli","A careful plan to achieve a goal.","We need a clear strategy for your page.","Business"],
+["sales","فروخت","farokht","The act of selling, or money from selling.","Sales increased after the ad campaign.","Business"],
+["profit","منافع","munafa","Money earned after paying all costs.","A good offer increases profit.","Business"],
+["offer","پیشکش","peshkash","Something you propose to a customer, often a deal.","This offer is valid for one week.","Business"],
+["brand","برانڈ","brand","The name and image of a business.","A strong brand is easy to remember.","Business"],
+["client","گاہک","client","A person or business that pays for your service.","My client owns a restaurant.","Business"],
+["payment","ادائیگی","adaigi","Money given for goods or services.","Payment is required in advance.","Business"],
+["invoice","رسید","raseed","A document that lists what must be paid.","I will send the invoice on WhatsApp.","Business"],
+["contract","معاہدہ","muahida","A written agreement between two sides.","Please read the contract carefully.","Business"],
+["delivery","ترسیل","tarseel","Taking goods to the customer.","Delivery is free in our city.","Business"],
+["support","معاونت","muawanat","Help given to customers.","Our support team replies quickly.","Business"],
+["review","جائزہ","jaiza","An opinion about a product or service.","A good review builds trust.","Business"],
+["feedback","رائے","raye","Comments about how well something was done.","Please share your feedback with us.","Business"],
+["campaign","مہم","muhim","A planned series of ads or posts with one goal.","This campaign brought many calls.","Business"],
+["follower","پیروکار","pairokars","A person who follows your page or account.","We gained five hundred new followers.","Business"],
+["marketing","تشہیر","tashheer","Promoting a product or service to customers.","Marketing brings the right customers.","Business"],
+["promotion","تشہیر","promotion","An activity that advertises or discounts a product.","We are running a weekend promotion.","Business"],
+["competitor","حریف","hareef","A business that sells similar things to yours.","Study your competitor, then do better.","Business"],
+["price","قیمت","qeemat","The amount of money something costs.","The price includes twelve posts.","Business"],
+["shop","دکان","dukan","A place where goods are sold.","Your shop needs a Facebook page.","Business"],
+["computer","کمپیوٹر","computer","An electronic machine for work, study and the internet.","I design posts on my computer.","Tech"],
+["mobile","موبائل","mobile","A phone you can carry anywhere.","Most customers watch videos on mobile.","Tech"],
+["internet","انٹرنیٹ","internet","The global network connecting computers and phones.","The internet changed how businesses sell.","Tech"],
+["website","ویب سائٹ","website","Pages on the internet for a person or business.","Your website should load fast.","Tech"],
+["application","ایپلیکیشن","application","A program on a phone or computer, also called an app.","This application helps me edit videos.","Tech"],
+["software","سافٹ ویئر","software","Programs that run on a computer or phone.","We use design software every day.","Tech"],
+["password","پاس ورڈ","password","A secret word used to open an account.","Never share your password with anyone.","Tech"],
+["account","اکاؤنٹ","account","Your personal space on a website or app.","Protect your account with a strong password.","Tech"],
+["online","آن لائن","online","Connected to the internet.","Customers now buy online first.","Tech"],
+["digital","ڈیجیٹل","digital","Using computers, phones and the internet.","Digital marketing is my profession.","Tech"],
+["data","معلومات","maloomat","Facts and numbers stored or used by computers.","Data shows which ad works best.","Tech"],
+["security","حفاظت","hifazat","Protection from danger or attack.","Account security is very important.","Tech"],
+["update","تازہ کاری","taza kari","A newer version, or the latest information.","Install the update for new features.","Tech"],
+["download","ڈاؤن لوڈ","download","To copy a file from the internet to your device.","Download the report from this link.","Tech"],
+["upload","اپ لوڈ","upload","To send a file from your device to the internet.","Upload the video before evening.","Tech"],
+["device","آلہ","aala","A phone, computer or other electronic tool.","This device has a good camera.","Tech"],
+["screen","اسکرین","screen","The part of a device that shows pictures and text.","The design looks clear on a big screen.","Tech"],
+["keyboard","کی بورڈ","keyboard","The set of keys used to type on a computer.","I type faster on a full keyboard.","Tech"],
+["email","ای میل","email","A message sent over the internet to an address.","Send the details by email, please.","Tech"],
+["message","پیغام","paigham","Words sent to another person.","I received your message on WhatsApp.","Tech"],
+["platform","پلیٹ فارم","platform","A website or app where people share content.","Facebook is a powerful platform for shops.","Tech"],
+["algorithm","الگورتھم","algorithm","Rules a computer follows to decide what to show.","The algorithm rewards regular posting.","Tech"],
+["analytics","تجزیات","tajziyat","Numbers that show how content or ads perform.","Analytics tells us the best posting time.","Tech"],
+["automation","خودکاری","khudkari","Using technology to do repeated work automatically.","Automation saves time every week.","Tech"],
+["chatbot","چیٹ بوٹ","chatbot","A program that replies to messages automatically.","A chatbot can answer common questions.","Tech"],
+["cloud","کلاؤڈ","cloud","Internet storage and services instead of your own device.","We save client files in the cloud.","Tech"],
+["server","سرور","server","A powerful computer that provides websites and data.","The server was down for one hour.","Tech"],
+["network","نیٹ ورک","network","Connected computers, phones or people.","A strong network brings new clients.","Tech"],
+["video","ویڈیو","video","Moving pictures with sound.","Short videos get more views.","Tech"],
+["camera","کیمرہ","camera","A device used to take photos and videos.","A good camera improves your reels.","Tech"],
+["microphone","مائیکروفون","microphone","A device that records your voice.","Speak close to the microphone.","Tech"],
+["speaker","اسپیکر","speaker","A device that plays sound out loud.","Turn on the speaker for the lesson.","Tech"],
+["battery","بیٹری","battery","The part that stores power in a device.","My phone battery is almost empty.","Tech"],
+["charger","چارجر","charger","A device that fills a battery with power.","Please bring your charger to the office.","Tech"],
+["technology","ٹیکنالوجی","technology","Tools, machines and systems made by science.","Technology is changing every business.","Tech"],
+["artificial intelligence","مصنوعی ذہانت","masnooi zahanat","Computer systems that can learn and answer like a human.","Artificial intelligence helps me write faster.","Tech"]
+];
+/* ================= STORIES ================= */
+var STORIES = [
+{title:"The Small Shop and the Big Sign",level:"Beginner",mins:2,
+ text:"Ali had a small shop in a busy market. His products were good, but few people came inside. One day, his daughter said, \"Father, nobody can read our sign. It is old and dark.\" Ali made a new, bright sign with clear words. He also put photos of his best products near the door. The next week, more people stopped and looked. Some of them came in and bought things. Ali smiled and said, \"Good work is important, but people must see it first.\" From that day, he kept his shop clean and bright, and his sales slowly grew.",
+ vocab:["market","customer","sales","design","growth"],
+ quiz:[
+  ["Why did few people come into Ali's shop?",["His products were bad","His sign was old and dark","His shop was closed"],1],
+  ["What did Ali change?",["He moved to a new city","He made a bright sign and showed product photos","He sold the shop"],1],
+  ["What did Ali learn?",["People must see your good work","Signs are not important","Markets are always busy"],0]]},
+{title:"Amina Learns to Speak",level:"Beginner",mins:2,
+ text:"Amina wanted to speak English, but she was afraid of mistakes. In class, she stayed quiet. Her teacher said, \"Amina, speak one sentence every day. Small steps are enough.\" So Amina started. She spoke to her mirror in the morning. She recorded her voice on her phone. Some sentences were wrong, but she did not stop. After two months, a customer asked her a question in English. Amina took a deep breath and answered slowly. Her answer was not perfect, but the customer understood her. That night, Amina wrote in her notebook: \"Today, I spoke. Tomorrow, I will speak again.\"",
+ vocab:["speak","mistake","confidence","practice","learn"],
+ quiz:[
+  ["Why was Amina quiet in class?",["She was afraid of mistakes","She did not like English","She was tired"],0],
+  ["What did her teacher advise?",["Speak one sentence every day","Wait until you are perfect","Only read books"],0],
+  ["What happened after two months?",["She stopped learning","She answered a customer in English","She left her job"],1]]},
+{title:"The Honest Tailor",level:"Beginner",mins:3,
+ text:"Ustad Karim was a tailor in a small street. He was not rich, but everyone trusted him. If a shirt needed one more day, he said so honestly. If he made a mistake, he fixed it free. One winter, a big clothing brand opened near his shop. People said, \"Karim will lose all his customers now.\" But the brand's clothes did not fit well, and their staff did not listen. Slowly, customers returned to Karim. \"A big name is good,\" one customer said, \"but honest work is better.\" Karim's small shop stayed full, because trust is the strongest advertisement.",
+ vocab:["trust","customer","honest","quality","service"],
+ quiz:[
+  ["Why did people trust Karim?",["He was rich","He was honest about time and mistakes","He had a big shop"],1],
+  ["What problem did the big brand have?",["Bad location","Clothes did not fit and staff did not listen","High rent"],1],
+  ["What is the message of the story?",["Big brands always win","Trust is the strongest advertisement","Tailoring is easy"],1]]},
+{title:"One Video Every Day",level:"Elementary",mins:3,
+ text:"Bilal sold shoes from a small store. His friend told him, \"Post one video every day. Show your shoes, your prices, and your happy customers.\" Bilal laughed. \"Who will watch my videos?\" Still, he tried. The first videos got only twenty views. He wanted to stop, but his friend said, \"Give it thirty days.\" Bilal kept posting. On day twenty-five, a video of a customer trying shoes reached fifty thousand people. Orders came from three cities. Bilal learned an important lesson: results often come after the days when you want to quit.",
+ vocab:["video","content","audience","result","growth"],
+ quiz:[
+  ["What did Bilal's friend advise?",["Close the store","Post one video every day","Buy expensive ads"],1],
+  ["How many views did the first videos get?",["Fifty thousand","Twenty","One million"],1],
+  ["What lesson did Bilal learn?",["Results come after hard days","Videos never work","Shoes sell themselves"],0]]},
+{title:"The Restaurant Owner's Question",level:"Elementary",mins:3,
+ text:"Sara managed social media for a restaurant. After one month, the owner asked, \"We got many likes, but did we get customers?\" Sara was ready. She showed him a simple report: forty people messaged the page, twenty-five booked tables, and weekend sales were higher than before. She also showed which posts brought the most calls. The owner nodded slowly. \"Now I understand,\" he said. \"Likes are nice, but bookings pay the rent.\" From that day, Sara always reported results in numbers, not only in likes. Her clients stayed with her for years, because she spoke the language of business.",
+ vocab:["report","result","sales","client","business"],
+ quiz:[
+  ["What did the restaurant owner ask?",["About likes or customers","About the menu","About the staff"],0],
+  ["What did Sara show him?",["Only likes","A report with messages, bookings and sales","A new logo"],1],
+  ["Why did clients stay with Sara?",["She was cheap","She reported results in numbers","She posted every hour"],1]]},
+{title:"The Boy Who Fixed Phones",level:"Intermediate",mins:4,
+ text:"Usman repaired mobile phones in a corner of his uncle's shop. He was skilled, but customers did not know his name. One evening, he recorded a short video: \"Three signs your phone battery is dying.\" He posted it with clear captions. People shared it because it solved a real problem. Soon, customers arrived asking for Usman by name. He started answering questions online every night for fifteen minutes. Within six months, he rented his own small counter. Usman often tells young people, \"Your skill is your product. Your content is your shop window. Build both, every single day.\"",
+ vocab:["mobile","content","customer","skill","online"],
+ quiz:[
+  ["What was Usman's problem at first?",["He had no skill","Customers did not know his name","He had no tools"],1],
+  ["Why did people share his video?",["It was funny","It solved a real problem","It was very long"],1],
+  ["What does Usman advise young people?",["Build your skill and your content daily","Wait for luck","Only work offline"],0]]},
+{title:"A Meeting in the Rain",level:"Intermediate",mins:4,
+ text:"The rain was heavy, and the roads were full of water. Hassan had a meeting with a new client across the city. Many people would cancel, but Hassan called the client and said, \"Sir, the rain is heavy, but I am coming. I may be fifteen minutes late.\" He arrived wet, but on time enough, with his samples safe in a plastic bag. The client watched him carefully and said, \"You came in this rain. That tells me how you will treat my work.\" They signed the agreement that day. Hassan learned that reliability is a silent presentation — it speaks before you open your mouth.",
+ vocab:["meeting","client","trust","agreement","reliable"],
+ quiz:[
+  ["What did Hassan do before the meeting?",["Cancelled it","Called the client and explained the delay","Sent his brother"],1],
+  ["Why did the client sign the agreement?",["Hassan was the cheapest","Hassan's reliability impressed him","The rain stopped"],1],
+  ["What did Hassan learn?",["Rain is good for business","Reliability speaks before you do","Meetings are not important"],1]]},
+{title:"The Team That Listened",level:"Intermediate",mins:4,
+ text:"Fatima led a small marketing team. Every Monday, she asked each member one question: \"What is blocking your work?\" At first, the team stayed silent. Then a young designer said the client always changed the design at the last minute. Fatima created a simple rule: designs were approved in writing before final work began. Another member said reports took too long, so they made a template together. Month by month, the team's work became faster and calmer. Fatima believed leadership was not speaking the most. It was listening carefully, removing problems, and helping good people do their best work.",
+ vocab:["team","report","design","leadership","problem"],
+ quiz:[
+  ["What did Fatima ask every Monday?",["Who is late?","What is blocking your work?","Who wants a holiday?"],1],
+  ["How did she solve the design problem?",["She hired more designers","Designs were approved in writing first","She stopped taking clients"],1],
+  ["What did Fatima believe about leadership?",["Speaking the most","Listening and removing problems","Working alone"],1]]}
+];
+/* ================= COLD CALLING DATA ================= */
+var COLD_SCENARIOS = [
+{id:"restaurant",objs:["table","food stall","shop","flowers"],name:"Restaurant",desc:"Sell social media + WhatsApp orders",
+ goal:"Goal: get the owner to agree to a short meeting or a WhatsApp follow-up about posts, reels and table bookings.",
+ pain:"empty tables on weekdays", benefit:"more table bookings and takeaway orders from Facebook and Instagram"},
+{id:"salon",name:"Salon / Beauty Parlour",desc:"Sell bookings through social media",
+ goal:"Goal: book a meeting to show how before-and-after reels and offers can fill appointment slots.",
+ pain:"empty appointment slots", benefit:"more bookings from nearby women who see your work on social media"},
+{id:"clinic",name:"Clinic / Dental Practice",desc:"Sell patient enquiries on WhatsApp",
+ goal:"Goal: get permission to send details on WhatsApp and fix a short visit to explain patient enquiries.",
+ pain:"patients who do not know your services", benefit:"more patient enquiries on WhatsApp from people in your area"},
+{id:"realestate",name:"Real Estate Office",desc:"Sell property leads from ads",
+ goal:"Goal: fix a meeting to discuss lead ads for plots and houses in their area.",
+ pain:"slow property sales and few serious buyers", benefit:"serious buyer leads from targeted Facebook ads in your area"}
+];
+var OBJECTIONS = [
+{line:"We already have someone doing this.",
+ reply:"That is good, sir. May I ask — are you getting regular enquiries from it? We focus on WhatsApp leads and a weekly report, so you can see clear results. I can share a free sample plan for your business.",
+ why:"Respect their current person, then ask about results and offer a free sample."},
+{line:"It is too expensive.",
+ reply:"I understand. Our starter package is fifteen thousand per month, and the ad budget is separate and controlled by you. Even a few extra customers can cover this cost. Shall I send the package details on WhatsApp?",
+ why:"Stay calm, state the price clearly, connect cost to customers, offer WhatsApp details."},
+{line:"Send the details on WhatsApp.",
+ reply:"Of course. I will send the packages, sample posts and prices on WhatsApp right now. After you see them, can we talk for five minutes tomorrow at this time?",
+ why:"Say yes immediately, then fix the next step — a short call tomorrow."},
+{line:"I am busy, call later.",
+ reply:"No problem at all. I will not take your time. Is tomorrow morning or evening better for a two-minute call?",
+ why:"Respect their time and give two choices for the next call."},
+{line:"Social media does not work for our business.",
+ reply:"Many owners felt the same before. The difference is targeting people near your business with the right offer. I can show you a sample for your area — would you like to see it on WhatsApp?",
+ why:"Agree softly, explain local targeting, offer proof instead of arguing."}
+];
+/* ================= OFFLINE NEWS FALLBACK ================= */
+var NEWS_FALLBACK = [
+{title:"Artificial intelligence tools are helping small businesses write posts, reply to customers and design ads faster.",
+ source:"Offline reading passage", words:["artificial intelligence","business","design","customer"]},
+{title:"Short videos now bring more customers to local shops than printed banners, because people watch them on mobile phones all day.",
+ source:"Offline reading passage", words:["video","mobile","customer","marketing"]},
+{title:"WhatsApp has become a complete shop for many small businesses, with catalogues, orders and payments inside one application.",
+ source:"Offline reading passage", words:["application","sales","payment","online"]},
+{title:"Strong passwords and two-step verification protect business accounts from hackers and fraud.",
+ source:"Offline reading passage", words:["password","security","account","data"]}
+];
+</script>
+<script>
+"use strict";
+VOCAB.push(
+["honest","ایماندار","imandar","Truthful and not cheating.","An honest worker earns trust.","Daily"],
+["skill","مہارت","maharat","An ability you learn through practice.","Speaking is a skill you can build.","Daily"],
+["agreement","معاہدہ","muahida","A decision or contract agreed by two sides.","They signed the agreement today.","Business"],
+["reliable","قابل اعتماد","qabil e aitmad","Able to be trusted to do what is promised.","A reliable person keeps his word.","Daily"],
+["team","ٹیم","team","A group of people working together.","Our team posts content every day.","Business"],
+["leadership","قیادت","qayadat","Guiding and helping a team to succeed.","Good leadership starts with listening.","Business"],
+["problem","مسئلہ","masla","A difficulty that needs a solution.","Tell me the problem, we will solve it.","Daily"]
+);
+/* ================= STATE ================= */
+var KEY = "hamid-english-90-v1";
+var state = { currentDay:1, completed:[], checks:{}, speakHistory:[], bestSpeak:0, vocabBest:0 };
+try {
+  var saved = localStorage.getItem(KEY);
+  if (saved) { var p = JSON.parse(saved); if (p && p.currentDay) state = p; }
+} catch(e){}
+if (!state.speakHistory) state.speakHistory = [];
+if (!state.bestSpeak) state.bestSpeak = 0;
+if (!state.vocabBest) state.vocabBest = 0;
+if (!state.checks) state.checks = {};
+if (!state.completed) state.completed = [];
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+var viewDay = state.currentDay || 1;
+if (viewDay < 1) viewDay = 1; if (viewDay > 90) viewDay = 90;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+
+/* ================= TEXT TO SPEECH ================= */
+function speak(text, rate){
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  var chunks = String(text).match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text];
+  chunks.forEach(function(c){
+    var u = new SpeechSynthesisUtterance(c.trim());
+    u.lang = "en-US"; u.rate = rate || 0.85;
+    var vs = speechSynthesis.getVoices();
+    for (var i=0;i<vs.length;i++){ if (/en[-_]US/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
+    speechSynthesis.speak(u);
+  });
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* ================= SPEECH RECOGNITION ================= */
+var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+document.querySelectorAll(".mic-note").forEach(function(n){
+  n.innerHTML = Recognition ?
+    "Microphone ready. Press a speak button, allow microphone access, and speak clearly in English. Google Chrome works best." :
+    "Voice features need a browser with speech recognition. Please open this system in <b>Google Chrome</b> and allow microphone access. Listening buttons and typing still work here.";
+});
+function normWords(s){
+  return String(s).toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
+}
+function accuracyScore(target, heard){
+  var t = normWords(target), h = normWords(heard), used = {}, hit = 0;
+  t.forEach(function(w){
+    for (var i=0;i<h.length;i++){ if (!used[i] && h[i] === w){ used[i]=1; hit++; break; } }
+  });
+  return t.length ? Math.round(hit / t.length * 100) : 0;
+}
+function listenOnce(target, box){
+  box.className = "heard show";
+  if (!Recognition){
+    box.innerHTML = "<b>Microphone check is not available in this browser.</b><br>Open this system in Google Chrome, allow the microphone, and try again. Until then, say the sentence out loud for practice.";
+    return;
+  }
+  box.innerHTML = "<span class='rec-dot'></span><b>Listening… speak now.</b><br><span class='muted'>Say it clearly and at a natural speed.</span>";
+  var rec = new Recognition();
+  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+  var done = false;
+  rec.onresult = function(ev){
+    done = true;
+    var heard = ev.results[0][0].transcript;
+    var sc = accuracyScore(target, heard);
+    var cls = sc >= 80 ? "good" : (sc >= 50 ? "mid" : "low");
+    var msg = sc >= 90 ? "Excellent. That was clear and accurate." :
+              sc >= 80 ? "Very good. A little more practice and it will be perfect." :
+              sc >= 50 ? "Good try. Listen once more, then say it slowly and try again." :
+                         "No problem — every speaker starts here. Listen, then repeat word by word.";
+    box.innerHTML = "<span class='score-big " + cls + "' style='font-size:30px'>" + sc + "% accurate</span><br>" +
+      "<span class='muted'>The system heard:</span> “" + esc(heard) + "”<br>" + msg;
+  };
+  rec.onerror = function(ev){
+    if (done) return; done = true;
+    box.innerHTML = "<b>" + (ev.error === "not-allowed" ?
+      "Microphone permission was not given. Allow the microphone in your browser, then try again." :
+      "Your voice was not clear. Speak closer to the microphone and try again.") + "</b>";
+  };
+  rec.onend = function(){ if (!done){ done = true; box.innerHTML = "<b>Nothing was heard.</b> Press the button and speak immediately."; } };
+  try { rec.start(); } catch(e){ box.innerHTML = "<b>The microphone could not start.</b> Wait a moment and try again."; }
+}
+/* Live continuous transcription. opts: box, meta, onDone(text, seconds) */
+var liveRec = null, liveState = null;
+function startLive(opts){
+  if (!Recognition){
+    opts.box.innerHTML = "Voice transcription is not available in this browser. Please open this system in <b>Google Chrome</b> and allow microphone access.";
+    if (opts.onDone) opts.onDone("", 0);
+    return false;
+  }
+  stopLive(true);
+  liveState = { finalText:"", startedAt:Date.now(), opts:opts, stopped:false };
+  var rec = new Recognition();
+  liveRec = rec;
+  rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec.onresult = function(ev){
+    if (!liveState) return;
+    var interim = "";
+    for (var i = ev.resultIndex; i < ev.results.length; i++){
+      if (ev.results[i].isFinal) liveState.finalText += ev.results[i][0].transcript + " ";
+      else interim += ev.results[i][0].transcript;
+    }
+    opts.box.innerHTML = esc(liveState.finalText) +
+      (interim ? "<span class='interim'>" + esc(interim) + "</span>" : "");
+    var words = normWords(liveState.finalText + " " + interim).length;
+    var secs = Math.max(1, Math.round((Date.now() - liveState.startedAt)/1000));
+    if (opts.meta) opts.meta.innerHTML = "<span class='rec-dot'></span><b>Recording…</b> " +
+      secs + " seconds · " + words + " words · keep speaking in full sentences.";
+    if (opts.onText) opts.onText((liveState.finalText + interim).trim());
+  };
+  rec.onerror = function(ev){
+    if (ev.error === "not-allowed" && opts.meta)
+      opts.meta.innerHTML = "<b>Microphone permission was not given.</b> Allow the microphone in your browser, then press Start again.";
+  };
+  rec.onend = function(){
+    if (liveState && !liveState.stopped){
+      /* Chrome stops after silence; restart while the session is active */
+      try { rec.start(); } catch(e){}
+    }
+  };
+  try { rec.start(); } catch(e){}
+  if (opts.meta) opts.meta.innerHTML = "<span class='rec-dot'></span><b>Recording…</b> start speaking now.";
+  return true;
+}
+function stopLive(silent){
+  if (!liveState) return null;
+  var st = liveState;
+  st.stopped = true;
+  liveState = null;
+  if (liveRec){ try { liveRec.stop(); } catch(e){} liveRec = null; }
+  var seconds = Math.max(1, Math.round((Date.now() - st.startedAt)/1000));
+  var text = st.finalText.trim();
+  if (!silent && st.opts.onDone){
+    /* give the recogniser a moment to deliver the last words */
+    setTimeout(function(){
+      var finalText = (st.finalText || text).trim();
+      st.opts.box.textContent = finalText;
+      st.opts.onDone(finalText, seconds);
+    }, 450);
+  }
+  return { text:text, seconds:seconds };
+}
+
+/* ================= SPEAKING ANALYSIS ================= */
+var FILLERS = ["um","uh","erm","like","actually","basically","literally","you know"];
+var VERBS = ["am","is","are","was","were","have","has","had","do","does","did","will","can","could","should","go","goes","went","work","works","help","helps","make","makes","want","need","like","love","think","know","get","give","take","see","come","sell","buy","teach","learn","speak","live","run","bring","send","call","meet","start","grow","post","manage","explain","show","tell","ask","answer","look","feel","become","keep","try","use","play","eat","drink","read","write"];
+function analyzeSpeech(text, seconds){
+  var words = normWords(text);
+  var n = words.length;
+  var unique = {}; words.forEach(function(w){ unique[w] = 1; });
+  var uniqueCount = Object.keys(unique).length;
+  var wpm = seconds > 3 ? Math.round(n / seconds * 60) : 0;
+  var lower = " " + text.toLowerCase() + " ";
+  var fillerCount = 0, fillerFound = [];
+  FILLERS.forEach(function(f){
+    var m = lower.match(new RegExp("\\b" + f.replace(" ","\\s+") + "\\b","g"));
+    if (m){ fillerCount += m.length; fillerFound.push(f + " ×" + m.length); }
+  });
+  var sentences = text.split(/[.!?]+/).map(function(s){ return s.trim(); }).filter(function(s){ return normWords(s).length > 1; });
+  if (!sentences.length && n) sentences = [text];
+  var avgLen = sentences.length ? Math.round(n / sentences.length * 10) / 10 : 0;
+  var repeats = 0;
+  for (var i=1;i<words.length;i++) if (words[i] === words[i-1]) repeats++;
+  var hasVerb = words.some(function(w){ return VERBS.indexOf(w) >= 0; });
+  /* component scores */
+  var fluency = 0;
+  if (wpm >= 90 && wpm <= 160) fluency = 100;
+  else if (wpm > 160) fluency = Math.max(55, 100 - (wpm-160));
+  else if (wpm > 0) fluency = Math.round(wpm / 90 * 100);
+  var vocabScore = n ? Math.min(100, Math.round(uniqueCount / Math.max(12, n*0.62) * 100)) : 0;
+  var sentenceScore = avgLen >= 7 && avgLen <= 18 ? 100 :
+    avgLen > 18 ? Math.max(50, 100 - (avgLen-18)*4) : Math.round(avgLen/7*100);
+  var lengthScore = Math.min(100, Math.round(n / 90 * 100));
+  var fillerPenalty = Math.min(25, fillerCount * 4);
+  var total = Math.round(fluency*0.30 + vocabScore*0.25 + sentenceScore*0.20 + lengthScore*0.25) - fillerPenalty - Math.min(10, repeats*3);
+  if (n < 8) total = Math.min(total, 35);
+  total = Math.max(0, Math.min(100, total));
+  var tips = [];
+  if (n < 40) tips.push("Speak longer. Aim for at least 80–100 words so the system can judge your real level.");
+  if (wpm && wpm < 70) tips.push("Your speed is slow (" + wpm + " words per minute). Read a story aloud daily to build natural speed — aim for 90–140.");
+  if (wpm > 170) tips.push("You are speaking very fast (" + wpm + " words per minute). Slow down slightly so every word stays clear.");
+  if (fillerCount >= 3) tips.push("You used filler words (" + fillerFound.join(", ") + "). Pause silently instead — a short pause sounds confident.");
+  if (avgLen && avgLen < 6) tips.push("Your sentences are very short. Join ideas with 'and', 'but' and 'because' to sound more natural.");
+  if (avgLen > 20) tips.push("Some sentences are very long. Break them into two shorter sentences for clarity.");
+  if (repeats >= 2) tips.push("You repeated the same word back-to-back " + repeats + " times. Slow down and finish each sentence calmly.");
+  if (!hasVerb && n >= 5) tips.push("Many sentences seem to miss a verb. Remember: every sentence needs a verb — 'I work', 'She helps', 'We sell'.");
+  if (vocabScore < 55 && n >= 40) tips.push("Try to use more different words. Learn five words in Vocabulary and use them in your next session.");
+  if (!tips.length) tips.push("Strong speaking. Keep this level daily and add one new topic each week to stretch your vocabulary.");
+  return { total:total, words:n, unique:uniqueCount, wpm:wpm, seconds:seconds,
+    sentences:sentences.length, avgLen:avgLen, fillers:fillerCount, fillerFound:fillerFound,
+    fluency:fluency, vocabScore:vocabScore, sentenceScore:sentenceScore, lengthScore:lengthScore, tips:tips };
+}
+function scoreHTML(a, title){
+  var cls = a.total >= 75 ? "good" : (a.total >= 50 ? "mid" : "low");
+  var verdict = a.total >= 85 ? "Excellent — confident, clear speaking." :
+    a.total >= 75 ? "Very good. You sound natural and easy to understand." :
+    a.total >= 60 ? "Good progress. A few fixes will lift you quickly." :
+    a.total >= 40 ? "A fair start. Daily short sessions will raise this fast." :
+                    "Every fluent speaker started here. Speak a little every day.";
+  function cell(k,v,score){
+    return "<div class='scorecell'><div class='v'>" + v + "</div><div class='k'>" + k + "</div>" +
+      (score !== null ? "<div class='bar'><i style='width:" + Math.max(0,Math.min(100,score)) + "%'></i></div>" : "") + "</div>";
+  }
+  return "<div style='margin-top:18px'><h3>" + esc(title || "Your Speaking Score") + "</h3>" +
+    "<div class='score-big " + cls + "'>" + a.total + " / 100</div>" +
+    "<p class='muted' style='margin:4px 0 0'>" + verdict + "</p>" +
+    "<div class='scoregrid'>" +
+      cell("Fluency (words per minute)", a.wpm || "—", a.fluency) +
+      cell("Vocabulary range (unique words)", a.unique, a.vocabScore) +
+      cell("Sentence control (avg words)", a.avgLen, a.sentenceScore) +
+      cell("Speaking length (words)", a.words, a.lengthScore) +
+      cell("Filler words", a.fillers, null) +
+      cell("Sentences spoken", a.sentences, null) +
+    "</div>" +
+    "<b>How to improve next time</b><ul class='tips'>" +
+    a.tips.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+}
+function recordSpeakScore(a, label){
+  state.speakHistory.unshift({ score:a.total, words:a.words, label:label,
+    date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}) });
+  state.speakHistory = state.speakHistory.slice(0,10);
+  if (a.total > state.bestSpeak) state.bestSpeak = a.total;
+  save(); renderHistory();
+}
+function renderHistory(){
+  $("bestScore").textContent = state.bestSpeak ? state.bestSpeak + " / 100" : "—";
+  var box = $("historyList");
+  if (!state.speakHistory.length){
+    box.innerHTML = "<p class='muted'>No scored sessions yet. Your first score will appear here.</p>";
+    return;
+  }
+  box.innerHTML = state.speakHistory.map(function(h){
+    return "<div class='hist'><span><b>" + h.score + " / 100</b> · " + esc(h.label) + "</span>" +
+      "<span>" + h.words + " words · " + esc(h.date) + "</span></div>";
+  }).join("");
+}
+</script>
+<script>
+"use strict";
+/* ================= TABS ================= */
+var VIEWS = ["dashboard","speak","stories","vocabulary","dictionary","picture","news","cold","client","timer"];
+function showView(name){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-view") === name);
+  });
+  VIEWS.forEach(function(v){ $("view-" + v).classList.toggle("active", v === name); });
+  window.scrollTo({top:0, behavior:"smooth"});
+  if (name === "news" && !newsLoaded) loadNews();
+}
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+
+/* ================= DASHBOARD ================= */
+function sentenceCard(text){
+  var div = document.createElement("div"); div.className = "sent";
+  div.innerHTML = "<div class='en'>" + esc(text) + "</div>" +
+    "<div class='rowbtns'><button class='btn teal listen'>Listen</button>" +
+    "<button class='btn speak'>Speak &amp; Check</button></div><div class='heard'></div>";
+  div.querySelector(".listen").addEventListener("click", function(){ speak(text); });
+  div.querySelector(".speak").addEventListener("click", function(){
+    listenOnce(text, div.querySelector(".heard"));
+  });
+  return div;
+}
+function dayChecks(d){
+  if (!state.checks[d]) state.checks[d] = [false,false,false,false,false];
+  return state.checks[d];
+}
+function renderStats(){
+  var done = state.completed.length;
+  var pct = Math.round(done / 90 * 100);
+  $("stDay").textContent = viewDay;
+  $("stDone").textContent = done;
+  $("stPct").textContent = pct + "%";
+  $("pfill").style.width = pct + "%";
+  $("plabelMid").textContent = done + " of 90 days completed";
+}
+function updateCompleteBtn(){
+  var done = state.completed.indexOf(viewDay) >= 0;
+  var ticks = dayChecks(viewDay).filter(Boolean).length;
+  var btn = $("completeBtn");
+  btn.className = "btn primary" + (done ? " isdone" : "");
+  btn.textContent = done ? "Day " + viewDay + " Completed ✓ (tap to undo)"
+                         : "Mark Day " + viewDay + " Complete ✓";
+  $("completeHint").textContent = done ?
+    "Well done. Come back tomorrow at the same time — consistency is the secret." :
+    ticks + " of 5 steps ticked. Finish all steps, then mark the day complete.";
+}
+function renderToday(){
+  var d = DAYS[viewDay - 1], m = MONTHS[d.month];
+  $("monthBadge").textContent = m.name;
+  $("monthBadge").className = "badge " + m.cls;
+  $("doneBadge").style.display = state.completed.indexOf(viewDay) >= 0 ? "" : "none";
+  $("dayOf").textContent = "Day " + viewDay + " of 90";
+  $("topicTitle").textContent = d.title;
+  $("topicGoal").innerHTML = "<b>Today's goal:</b> " + esc(d.goal) + ".";
+  $("prevDay").disabled = viewDay <= 1;
+  $("nextDay").disabled = viewDay >= 90;
+  $("speakPrompt").textContent = "Talk for two minutes about: " + d.title;
+  var box = $("checklist"); box.innerHTML = "";
+  var ticks = dayChecks(viewDay);
+  CHECKS.forEach(function(c, i){
+    var row = document.createElement("div");
+    row.className = "check" + (ticks[i] ? " ticked" : "");
+    var id = "chk" + i;
+    row.innerHTML =
+      "<input type='checkbox' id='" + id + "'" + (ticks[i] ? " checked" : "") + ">" +
+      "<div class='body'><label for='" + id + "'>" + (i+1) + ". " + esc(c.label) + "</label>" +
+      "<div class='desc'>" + esc(c.desc) + "</div>" +
+      (c.mins ? "<button class='btn timerlink'>Start " + c.mins + "-minute timer</button>" : "") +
+      "</div><span class='time'>" + (c.mins ? c.mins + " min" : "Homework") + "</span>";
+    row.querySelector("input").addEventListener("change", function(ev){
+      dayChecks(viewDay)[i] = ev.target.checked;
+      row.className = "check" + (ev.target.checked ? " ticked" : "");
+      save(); updateCompleteBtn();
+    });
+    var tb = row.querySelector(".timerlink");
+    if (tb) tb.addEventListener("click", function(){ setTimer(c.mins, c.label); showView("timer"); startTimer(); });
+    box.appendChild(row);
+  });
+  var sbox = $("todaySentences"); sbox.innerHTML = "";
+  var start = ((viewDay - 1) * 5) % SENTENCES.length;
+  for (var i=0;i<5;i++) sbox.appendChild(sentenceCard(SENTENCES[(start + i) % SENTENCES.length]));
+  updateCompleteBtn();
+  renderStats();
+}
+function renderRoadmap(){
+  var box = $("roadmap"); box.innerHTML = "";
+  MONTHS.forEach(function(m, mi){
+    var head = document.createElement("div"); head.className = "monthhead";
+    head.innerHTML = "<span class='badge " + m.cls + "'>Month " + (mi+1) + "</span><h3>" +
+      esc(m.name.split("—")[1].trim()) + "</h3><span class='muted small'>Days " + (mi*30+1) + "–" + (mi*30+30) + "</span>";
+    box.appendChild(head);
+    var grid = document.createElement("div"); grid.className = "grid";
+    for (var i=0;i<30;i++){
+      (function(dayNum){
+        var b = document.createElement("button");
+        var done = state.completed.indexOf(dayNum) >= 0;
+        b.className = (done ? "done" : "") + (dayNum === viewDay ? " today" : "");
+        b.innerHTML = dayNum + "<small>" + (done ? "done ✓" :
+          esc(DAYS[dayNum-1].title.split("—")[0].split(" ").slice(0,2).join(" "))) + "</small>";
+        b.title = "Day " + dayNum + ": " + DAYS[dayNum-1].title;
+        b.addEventListener("click", function(){
+          viewDay = dayNum; state.currentDay = dayNum; save();
+          renderToday(); renderRoadmap(); showView("dashboard");
+        });
+        grid.appendChild(b);
+      })(mi*30 + i + 1);
+    }
+    box.appendChild(grid);
+  });
+}
+$("completeBtn").addEventListener("click", function(){
+  var i = state.completed.indexOf(viewDay);
+  if (i >= 0){
+    state.completed.splice(i, 1);
+    save(); renderToday(); renderRoadmap();
+    return;
+  }
+  state.completed.push(viewDay);
+  var t = dayChecks(viewDay);
+  for (var k=0;k<5;k++) t[k] = true;
+  if (viewDay < 90){
+    state.currentDay = viewDay + 1;
+    save();
+    viewDay = viewDay + 1;
+    renderToday(); renderRoadmap();
+    $("completeHint").textContent = "Congratulations — yesterday's day is complete and your next day is ready. See you at the same time tomorrow.";
+    window.scrollTo({top:0, behavior:"smooth"});
+  } else {
+    save(); renderToday(); renderRoadmap();
+    $("completeHint").textContent = "90 days complete. You did it — now keep speaking every day to stay fluent.";
+  }
+});
+$("prevDay").addEventListener("click", function(){ if (viewDay > 1){ viewDay--; state.currentDay = viewDay; save(); renderToday(); renderRoadmap(); } });
+$("nextDay").addEventListener("click", function(){ if (viewDay < 90){ viewDay++; state.currentDay = viewDay; save(); renderToday(); renderRoadmap(); } });
+$("speakListen").addEventListener("click", function(){
+  speak("Talk for two minutes about: " + DAYS[viewDay-1].title);
+});
+$("speakTimerBtn").addEventListener("click", function(){
+  setTimer(2, "2-Minute Speaking — " + DAYS[viewDay-1].title); showView("timer"); startTimer();
+});
+$("goSpeakScore").addEventListener("click", function(){
+  setTopic("Talk for two minutes about: " + DAYS[viewDay-1].title);
+  showView("speak");
+});
+
+/* ================= TIMER ================= */
+var PRESETS = [
+ {mins:20,label:"Guided Lesson"},{mins:15,label:"Sentence Practice"},
+ {mins:15,label:"Speaking Practice"},{mins:10,label:"Listening & Revision"},
+ {mins:2,label:"2-Minute Speaking"}
+];
+var tTotal = 20*60, tLeft = tTotal, tInt = null, tSel = 0;
+function fmt(s){ var m = Math.floor(s/60), r = s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
+function drawTimer(){
+  $("clock").textContent = fmt(tLeft);
+  $("tfill").style.width = (tTotal ? (tLeft/tTotal*100) : 0) + "%";
+}
+function renderPresets(){
+  var box = $("presets"); box.innerHTML = "";
+  PRESETS.forEach(function(p, i){
+    var b = document.createElement("button");
+    b.className = i === tSel ? "sel" : "";
+    b.innerHTML = p.mins + " min<small>" + esc(p.label) + "</small>";
+    b.addEventListener("click", function(){ tSel = i; setTimer(p.mins, p.label); });
+    box.appendChild(b);
+  });
+}
+function setTimer(mins, label){
+  stopTimer();
+  tTotal = mins*60; tLeft = tTotal;
+  $("timerLabel").textContent = label + " — " + mins + " minutes";
+  $("clock").classList.remove("ringing");
+  $("timerBanner").className = "banner";
+  PRESETS.forEach(function(p,i){ if (p.mins === mins && p.label === label) tSel = i; });
+  renderPresets(); drawTimer();
+}
+function beep(){
+  try{
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = beep.ctx || (beep.ctx = new AC());
+    if (ctx.state === "suspended") ctx.resume();
+    [0,0.45,0.9].forEach(function(off){
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + off);
+      g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + off + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + off + 0.38);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + off); o.stop(ctx.currentTime + off + 0.4);
+    });
+  }catch(e){}
+  if (navigator.vibrate) navigator.vibrate([250,120,250,120,400]);
+}
+function startTimer(){
+  if (tInt) return;
+  if (tLeft <= 0) tLeft = tTotal;
+  $("timerBanner").className = "banner";
+  $("clock").classList.remove("ringing");
+  var endAt = Date.now() + tLeft*1000;
+  tInt = setInterval(function(){
+    tLeft = Math.max(0, Math.round((endAt - Date.now())/1000));
+    drawTimer();
+    if (tLeft <= 0){
+      stopTimer();
+      $("clock").classList.add("ringing");
+      var b = $("timerBanner");
+      b.textContent = "Time is up. Well done — start the next step.";
+      b.className = "banner show";
+      beep();
+    }
+  }, 250);
+  drawTimer();
+}
+function stopTimer(){ if (tInt){ clearInterval(tInt); tInt = null; } }
+$("timerStart").addEventListener("click", startTimer);
+$("timerPause").addEventListener("click", stopTimer);
+$("timerReset").addEventListener("click", function(){
+  stopTimer(); tLeft = tTotal;
+  $("clock").classList.remove("ringing");
+  $("timerBanner").className = "banner";
+  drawTimer();
+});
+
+/* ================= SPEAK & SCORE ================= */
+var currentTopic = pick(TOPICS);
+function setTopic(t){
+  currentTopic = t;
+  $("promptTopic").textContent = t;
+}
+$("newPrompt").addEventListener("click", function(){
+  var t = pick(TOPICS);
+  if (t === currentTopic) t = pick(TOPICS);
+  setTopic(t);
+});
+$("listenPrompt").addEventListener("click", function(){ speak(currentTopic); });
+$("customTopic").addEventListener("input", function(ev){
+  if (ev.target.value.trim()) setTopic(ev.target.value.trim());
+});
+$("speakStart").addEventListener("click", function(){
+  $("speakResult").innerHTML = "";
+  $("liveTranscript").innerHTML = "";
+  var ok = startLive({
+    box:$("liveTranscript"), meta:$("liveMeta"),
+    onDone:function(text, seconds){
+      $("speakStart").disabled = false; $("speakStop").disabled = true;
+      if (!text){
+        $("liveMeta").textContent = "Nothing was heard. Check your microphone and try again.";
+        return;
+      }
+      var a = analyzeSpeech(text, seconds);
+      $("speakResult").innerHTML = scoreHTML(a, "Your Speaking Score");
+      $("liveMeta").textContent = "Session finished: " + seconds + " seconds, " + a.words + " words.";
+      recordSpeakScore(a, currentTopic.slice(0,42));
+    }
+  });
+  if (ok){ $("speakStart").disabled = true; $("speakStop").disabled = false; }
+});
+$("speakStop").addEventListener("click", function(){ stopLive(false); });
+$("speakClear").addEventListener("click", function(){
+  stopLive(true);
+  $("liveTranscript").innerHTML = "";
+  $("speakResult").innerHTML = "";
+  $("speakStart").disabled = false; $("speakStop").disabled = true;
+  $("liveMeta").textContent = "Aim for 60–120 seconds. Speak in full sentences and do not stop for small mistakes.";
+});
+</script>
+<script>
+"use strict";
+/* ================= STORIES ================= */
+var storyIdx = 0;
+function findWord(w){
+  w = w.toLowerCase();
+  for (var i=0;i<VOCAB.length;i++) if (VOCAB[i][0].toLowerCase() === w) return VOCAB[i];
+  return null;
+}
+function renderStoryList(){
+  var box = $("storyList"); box.innerHTML = "";
+  STORIES.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.className = "pick" + (i === storyIdx ? " sel" : "");
+    b.innerHTML = "<div class='t'>" + esc(s.title) + "</div><div class='d'>" +
+      esc(s.level) + " · about " + s.mins + " minutes · " + normWords(s.text).length + " words</div>";
+    b.addEventListener("click", function(){ storyIdx = i; renderStoryList(); renderStory(); });
+    box.appendChild(b);
+  });
+}
+function renderStory(){
+  var s = STORIES[storyIdx];
+  var vocabHTML = s.vocab.map(function(w){
+    var v = findWord(w);
+    return "<button class='chip' data-word='" + esc(w) + "'>" + esc(w) +
+      (v ? " — " + esc(v[1]) : "") + "</button>";
+  }).join("");
+  var quizHTML = s.quiz.map(function(q, qi){
+    return "<div class='quiz-q'><div class='q'>" + (qi+1) + ". " + esc(q[0]) + "</div>" +
+      q[1].map(function(opt, oi){
+        return "<button class='opt' data-q='" + qi + "' data-o='" + oi + "'>" + esc(opt) + "</button>";
+      }).join("") + "<div class='muted small quiz-fb'></div></div>";
+  }).join("");
+  $("storyDetail").innerHTML =
+    "<span class='badge teal'>" + esc(s.level) + "</span> " +
+    "<span class='muted small'>Reading + speaking practice</span>" +
+    "<h2 style='margin-top:10px'>" + esc(s.title) + "</h2>" +
+    "<div class='story-text'>" + esc(s.text) + "</div>" +
+    "<div class='rowbtns'>" +
+      "<button class='btn teal' id='storyListen'>Listen to the Story</button>" +
+      "<button class='btn' id='storyStopListen'>Stop Listening</button>" +
+    "</div>" +
+    "<h3 style='margin-top:22px'>Key Vocabulary</h3>" +
+    "<p class='muted' style='margin-top:0'>Tap a word to hear it and see its meaning.</p>" +
+    "<div class='chips'>" + vocabHTML + "</div><div id='storyVocabInfo'></div>" +
+    "<h3 style='margin-top:22px'>Read Aloud Test</h3>" +
+    "<p class='muted' style='margin-top:0'>Read the whole story out loud. The system writes your words " +
+    "and scores your reading accuracy.</p>" +
+    "<div class='transcript' id='storyTranscript'></div>" +
+    "<div class='rowbtns'>" +
+      "<button class='btn teal' id='storyReadStart'>Start Reading Aloud</button>" +
+      "<button class='btn amber' id='storyReadStop' disabled>Stop &amp; Get Accuracy</button>" +
+    "</div><div id='storyResult'></div>" +
+    "<h3 style='margin-top:22px'>Comprehension Questions</h3>" + quizHTML +
+    "<div id='quizScore'></div>";
+  $("storyListen").addEventListener("click", function(){ speak(s.text, 0.82); });
+  $("storyStopListen").addEventListener("click", function(){
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+  });
+  document.querySelectorAll("#storyDetail .chip[data-word]").forEach(function(ch){
+    ch.addEventListener("click", function(){
+      var w = ch.getAttribute("data-word"), v = findWord(w);
+      speak(w + (v ? ". " + v[4] : ""));
+      $("storyVocabInfo").innerHTML = v ?
+        "<div class='oknote'><b>" + esc(v[0]) + "</b> — " + esc(v[1]) + "<br>" + esc(v[3]) +
+        "<br><span class='muted'>Example: " + esc(v[4]) + "</span></div>" : "";
+    });
+  });
+  $("storyReadStart").addEventListener("click", function(){
+    $("storyResult").innerHTML = "";
+    $("storyTranscript").innerHTML = "";
+    var ok = startLive({
+      box:$("storyTranscript"), meta:null,
+      onDone:function(text, seconds){
+        $("storyReadStart").disabled = false; $("storyReadStop").disabled = true;
+        if (!text){
+          $("storyResult").innerHTML = "<div class='note'>Nothing was heard. Check your microphone and try again.</div>";
+          return;
+        }
+        var acc = accuracyScore(s.text, text);
+        var a = analyzeSpeech(text, seconds);
+        var cls = acc >= 80 ? "good" : (acc >= 55 ? "mid" : "low");
+        var msg = acc >= 90 ? "Outstanding reading — clear and accurate." :
+          acc >= 80 ? "Very good reading. Keep this pace and clarity." :
+          acc >= 55 ? "Good effort. Listen to the story once, then read it again more slowly." :
+                      "Keep going. Read one paragraph at a time, listen first, then repeat.";
+        var missed = normWords(s.text).filter(function(w, i, arr){
+          return arr.indexOf(w) === i && normWords(text).indexOf(w) < 0 && w.length > 3;
+        }).slice(0,10);
+        $("storyResult").innerHTML =
+          "<div style='margin-top:16px'><div class='score-big " + cls + "'>" + acc + "% reading accuracy</div>" +
+          "<p class='muted'>" + msg + " You read " + a.words + " words in " + seconds +
+          " seconds (" + a.wpm + " words per minute).</p>" +
+          (missed.length ? "<b>Words to practise:</b><div class='chips'>" +
+            missed.map(function(w){ return "<span class='chip miss'>" + esc(w) + "</span>"; }).join("") + "</div>" : "") +
+          "</div>";
+      }
+    });
+    if (ok){ $("storyReadStart").disabled = true; $("storyReadStop").disabled = false; }
+  });
+  $("storyReadStop").addEventListener("click", function(){ stopLive(false); });
+  var answered = {}, correct = 0;
+  document.querySelectorAll("#storyDetail .opt").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var qi = +btn.getAttribute("data-q"), oi = +btn.getAttribute("data-o");
+      if (answered[qi] !== undefined) return;
+      answered[qi] = oi;
+      var right = STORIES[storyIdx].quiz[qi][2];
+      var qbox = btn.closest(".quiz-q");
+      qbox.querySelectorAll(".opt").forEach(function(o){
+        if (+o.getAttribute("data-o") === right) o.classList.add("right");
+        else if (o === btn) o.classList.add("wrong");
+        o.disabled = true;
+      });
+      var fb = qbox.querySelector(".quiz-fb");
+      if (oi === right){ correct++; fb.innerHTML = "<span class='good'><b>Correct.</b></span>"; }
+      else fb.innerHTML = "<span class='low'><b>Not quite.</b></span> The correct answer is highlighted.";
+      if (Object.keys(answered).length === STORIES[storyIdx].quiz.length){
+        $("quizScore").innerHTML = "<div class='oknote'><b>Quiz score: " + correct + " / " +
+          STORIES[storyIdx].quiz.length + ".</b> " +
+          (correct === STORIES[storyIdx].quiz.length ? "Perfect understanding. Move to the next story." :
+           "Read the story once more, then try the next one.") + "</div>";
+      }
+    });
+  });
+}
+
+/* ================= VOCABULARY ================= */
+var vocabCat = "All", flashList = VOCAB.slice(), flashIdx = 0;
+function applyVocabFilter(){
+  flashList = vocabCat === "All" ? VOCAB.slice() :
+    VOCAB.filter(function(v){ return v[5] === vocabCat; });
+  flashIdx = 0;
+  renderFlash();
+  renderVocabGrid();
+}
+function renderFlash(){
+  var v = flashList[flashIdx];
+  if (!v) return;
+  $("flash").classList.remove("flipped");
+  $("flashWord").textContent = v[0];
+  $("flashUrdu").textContent = v[1];
+  $("flashMean").textContent = v[3];
+  $("flashEx").textContent = "“" + v[4] + "”";
+  $("flashHeard").className = "heard";
+  $("flashCount").textContent = "Word " + (flashIdx+1) + " of " + flashList.length +
+    " · " + v[5] + " · " + VOCAB.length + " words in the full bank";
+}
+$("flash").addEventListener("click", function(){ $("flash").classList.toggle("flipped"); });
+$("flashNext").addEventListener("click", function(){ flashIdx = (flashIdx+1) % flashList.length; renderFlash(); });
+$("flashPrev").addEventListener("click", function(){ flashIdx = (flashIdx-1+flashList.length) % flashList.length; renderFlash(); });
+$("flashListen").addEventListener("click", function(){
+  var v = flashList[flashIdx]; speak(v[0] + ". " + v[4]);
+});
+$("flashSpeak").addEventListener("click", function(){
+  listenOnce(flashList[flashIdx][0], $("flashHeard"));
+});
+document.querySelectorAll("#vocabFilter .chip").forEach(function(ch){
+  ch.addEventListener("click", function(){
+    document.querySelectorAll("#vocabFilter .chip").forEach(function(c){ c.classList.remove("sel"); });
+    ch.classList.add("sel");
+    vocabCat = ch.getAttribute("data-cat");
+    applyVocabFilter();
+  });
+});
+function renderVocabGrid(){
+  var q = ($("vocabSearch").value || "").toLowerCase().trim();
+  var list = VOCAB.filter(function(v){
+    if (vocabCat !== "All" && v[5] !== vocabCat) return false;
+    if (!q) return true;
+    return (v[0] + " " + v[1] + " " + v[2] + " " + v[3] + " " + v[5]).toLowerCase().indexOf(q) >= 0;
+  });
+  $("vocabGrid").innerHTML = list.length ? "" :
+    "<p class='muted'>No words match your search. Try a shorter word.</p>";
+  list.forEach(function(v){
+    var b = document.createElement("button");
+    b.className = "vword";
+    b.innerHTML = "<div class='w'>" + esc(v[0]) + " <span class='badge teal'>" + esc(v[5]) + "</span></div>" +
+      "<div class='u'>" + esc(v[1]) + "</div><div class='d'>" + esc(v[3]) + "</div>";
+    b.addEventListener("click", function(){ speak(v[0] + ". " + v[4]); });
+    $("vocabGrid").appendChild(b);
+  });
+}
+$("vocabSearch").addEventListener("input", renderVocabGrid);
+/* vocabulary test */
+var vtest = null;
+$("startVocabTest").addEventListener("click", function(){
+  var qs = shuffle(VOCAB).slice(0,10).map(function(v){
+    var type = Math.random() < 0.5 ? "meaning" : "word";
+    var wrong = shuffle(VOCAB.filter(function(x){ return x[0] !== v[0]; })).slice(0,3);
+    var options = shuffle([v].concat(wrong));
+    return { v:v, type:type, options:options };
+  });
+  vtest = { qs:qs, idx:0, score:0 };
+  renderVocabQuestion();
+});
+function renderVocabQuestion(){
+  var box = $("vocabTest");
+  if (!vtest) return;
+  if (vtest.idx >= vtest.qs.length){
+    var pct = Math.round(vtest.score / vtest.qs.length * 100);
+    if (pct > state.vocabBest){ state.vocabBest = pct; save(); }
+    $("vocabBest").textContent = state.vocabBest + "%";
+    box.innerHTML = "<div class='oknote'><b>Test finished: " + vtest.score + " / " + vtest.qs.length +
+      " (" + pct + "%).</b> " + (pct >= 80 ? "Excellent vocabulary. Try the next level of stories." :
+      pct >= 50 ? "Good work. Review the flashcards and test again tomorrow." :
+      "Keep learning five words a day — your score will climb quickly.") + "</div>";
+    vtest = null;
+    return;
+  }
+  var q = vtest.qs[vtest.idx];
+  var prompt = q.type === "meaning" ?
+    "What does <b>“" + esc(q.v[0]) + "”</b> mean in Urdu?" :
+    "Which English word means <b>“" + esc(q.v[1]) + "”</b>?";
+  box.innerHTML = "<p class='muted'>Question " + (vtest.idx+1) + " of " + vtest.qs.length +
+    " · Score so far: " + vtest.score + "</p>" +
+    "<div class='quiz-q'><div class='q'>" + prompt + "</div>" +
+    q.options.map(function(o, oi){
+      return "<button class='opt' data-o='" + oi + "'>" +
+        esc(q.type === "meaning" ? o[1] : o[0]) + "</button>";
+    }).join("") + "<div class='muted small' id='vtestFb'></div></div>";
+  box.querySelectorAll(".opt").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var chosen = q.options[+btn.getAttribute("data-o")];
+      var right = chosen[0] === q.v[0];
+      box.querySelectorAll(".opt").forEach(function(o){
+        var ov = q.options[+o.getAttribute("data-o")];
+        if (ov[0] === q.v[0]) o.classList.add("right");
+        else if (o === btn) o.classList.add("wrong");
+        o.disabled = true;
+      });
+      if (right) vtest.score++;
+      $("vtestFb").innerHTML = (right ? "<span class='good'><b>Correct.</b></span> " :
+        "<span class='low'><b>Not quite.</b></span> ") +
+        esc(q.v[0]) + " — " + esc(q.v[1]) + ". " + esc(q.v[3]) +
+        "<div class='rowbtns'><button class='btn teal' id='vtestNext'>" +
+        (vtest.idx + 1 >= vtest.qs.length ? "See My Score" : "Next Question") + "</button></div>";
+      speak(q.v[0]);
+      $("vtestNext").addEventListener("click", function(){ vtest.idx++; renderVocabQuestion(); });
+    });
+  });
+}
+
+/* ================= DICTIONARY ================= */
+var dictMode = "en-ur";
+var DICT_LABELS = {
+  "en-ur":["Type an English word","Example: customer"],
+  "ur-en":["Type an Urdu word — Urdu script or Roman Urdu","Example: گاہک  or  gahak"],
+  "en-en":["Type an English word for its English definition","Example: strategy"]
+};
+document.querySelectorAll("#dictModes .chip").forEach(function(ch){
+  ch.addEventListener("click", function(){
+    document.querySelectorAll("#dictModes .chip").forEach(function(c){ c.classList.remove("sel"); });
+    ch.classList.add("sel");
+    dictMode = ch.getAttribute("data-mode");
+    $("dictLabel").textContent = DICT_LABELS[dictMode][0];
+    $("dictInput").placeholder = DICT_LABELS[dictMode][1];
+    $("dictResult").innerHTML = "";
+    $("dictSuggestions").innerHTML = "";
+    if ($("dictInput").value.trim()) searchDictionary();
+  });
+});
+function dictResultHTML(v){
+  var head, sub;
+  if (dictMode === "ur-en"){ head = v[1]; sub = v[0]; }
+  else { head = v[0]; sub = v[1]; }
+  return "<div class='dict-result'>" +
+    "<div class='w'>" + esc(head) + " <span class='badge teal'>" + esc(v[5]) + "</span></div>" +
+    (dictMode === "en-en" ?
+      "<p style='font-size:19px;margin:8px 0'><b>Definition:</b> " + esc(v[3]) + "</p>" :
+      "<div class='u'>" + esc(sub) + "</div><p class='muted' style='margin:6px 0'>" + esc(v[3]) + "</p>") +
+    "<p style='margin:6px 0'><b>Example:</b> “" + esc(v[4]) + "”</p>" +
+    "<div class='rowbtns'><button class='btn teal' id='dictListen'>Listen</button>" +
+    "<button class='btn' id='dictSpeak'>Say It &amp; Check</button></div>" +
+    "<div class='heard' id='dictHeard'></div></div>";
+}
+function bindDictButtons(v){
+  var l = $("dictListen"), s = $("dictSpeak");
+  if (l) l.addEventListener("click", function(){ speak(v[0] + ". " + v[4]); });
+  if (s) s.addEventListener("click", function(){ listenOnce(v[0], $("dictHeard")); });
+}
+function searchDictionary(){
+  var q = $("dictInput").value.trim().toLowerCase();
+  $("dictResult").innerHTML = "";
+  $("dictSuggestions").innerHTML = "";
+  if (!q) return;
+  var exact = null, partial = [];
+  VOCAB.forEach(function(v){
+    var en = v[0].toLowerCase(), ur = v[1], roman = v[2].toLowerCase();
+    if (dictMode === "ur-en"){
+      if (ur === q || roman === q) exact = v;
+      else if (ur.indexOf(q) >= 0 || roman.indexOf(q) >= 0 || q.indexOf(roman) >= 0) partial.push(v);
+    } else {
+      if (en === q) exact = v;
+      else if (en.indexOf(q) >= 0 || q.indexOf(en) >= 0) partial.push(v);
+    }
+  });
+  if (exact){
+    $("dictResult").innerHTML = dictResultHTML(exact);
+    bindDictButtons(exact);
+  } else if (partial.length === 1){
+    $("dictResult").innerHTML = dictResultHTML(partial[0]);
+    bindDictButtons(partial[0]);
+  } else {
+    $("dictResult").innerHTML = "<div class='note'><b>“" + esc(q) + "” was not found</b> in the built-in dictionary of " +
+      VOCAB.length + " daily, business and tech words." +
+      (partial.length ? " Did you mean one of these?" : " Check the spelling, or try a shorter word.") + "</div>";
+  }
+  var sugg = partial.filter(function(v){ return v !== exact; }).slice(0,8);
+  if (sugg.length){
+    $("dictSuggestions").innerHTML = "<p class='muted' style='margin-bottom:4px'>Similar words:</p><div class='chips'>" +
+      sugg.map(function(v){
+        return "<button class='chip' data-w='" + esc(v[0]) + "'>" +
+          esc(dictMode === "ur-en" ? v[1] + " (" + v[0] + ")" : v[0] + " — " + v[1]) + "</button>";
+      }).join("") + "</div>";
+    $("dictSuggestions").querySelectorAll(".chip").forEach(function(ch){
+      ch.addEventListener("click", function(){
+        var v = findWord(ch.getAttribute("data-w"));
+        if (v){ $("dictResult").innerHTML = dictResultHTML(v); bindDictButtons(v); }
+      });
+    });
+  }
+}
+$("dictSearch").addEventListener("click", searchDictionary);
+$("dictInput").addEventListener("input", searchDictionary);
+$("dictInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") searchDictionary(); });
+</script>
+<script>
+"use strict";
+/* ================= PICTURE TALK ================= */
+var SCENE_SETTINGS = [
+ {id:"market",objs:["shop","food stall","bicycle","car","flowers"],label:"a busy market",sky:"#f7c873",ground:"#8a6a4a",backdrop:"shops"},
+ {id:"office",objs:["computer","table","flowers"],label:"an office",sky:"#bcd7f5",ground:"#5b6b82",backdrop:"buildings"},
+ {id:"park",objs:["tree","dog","bicycle","ball","flowers","umbrella"],label:"a green park",sky:"#aee3f5",ground:"#4e9a51",backdrop:"trees"},
+ {id:"street",objs:["car","bicycle","shop","tree","dog"],label:"a city street",sky:"#c9d6f2",ground:"#4a4a55",backdrop:"buildings"},
+ {id:"restaurant",label:"a restaurant",sky:"#f5d7a1",ground:"#7a5a40",backdrop:"shops"},
+ {id:"beach",objs:["boat","umbrella","ball","dog"],label:"a beach",sky:"#9fdcf0",ground:"#eed9a4",backdrop:"sea"},
+ {id:"farm",objs:["tree","dog","flowers","bicycle","car"],label:"a farm",sky:"#b8e6c8",ground:"#6aa84f",backdrop:"trees"},
+ {id:"classroom",objs:["computer","table","ball","flowers"],label:"a classroom",sky:"#d8e6f5",ground:"#8a7a5f",backdrop:"buildings"}
+];
+var SCENE_OBJECTS = [
+ {id:"car",words:["car","vehicle"],draw:function(x,y,c){return "<g><rect x='"+(x-52)+"' y='"+(y-26)+"' width='104' height='30' rx='10' fill='"+c+"'/><rect x='"+(x-32)+"' y='"+(y-48)+"' width='64' height='28' rx='9' fill='"+c+"'/><rect x='"+(x-26)+"' y='"+(y-43)+"' width='24' height='18' rx='4' fill='#cfe8ff'/><rect x='"+(x+4)+"' y='"+(y-43)+"' width='24' height='18' rx='4' fill='#cfe8ff'/><circle cx='"+(x-32)+"' cy='"+(y+6)+"' r='12' fill='#222'/><circle cx='"+(x+32)+"' cy='"+(y+6)+"' r='12' fill='#222'/><circle cx='"+(x-32)+"' cy='"+(y+6)+"' r='5' fill='#bbb'/><circle cx='"+(x+32)+"' cy='"+(y+6)+"' r='5' fill='#bbb'/></g>";}},
+ {id:"tree",words:["tree","trees"],draw:function(x,y){return "<g><rect x='"+(x-6)+"' y='"+(y-52)+"' width='12' height='56' fill='#6b4a2f'/><circle cx='"+x+"' cy='"+(y-86)+"' r='40' fill='#2e7d32'/><circle cx='"+(x-30)+"' cy='"+(y-62)+"' r='27' fill='#388e3c'/><circle cx='"+(x+30)+"' cy='"+(y-62)+"' r='27' fill='#43a047'/></g>";}},
+ {id:"bicycle",words:["bicycle","bike","cycle"],draw:function(x,y,c){return "<g stroke='"+c+"' stroke-width='5' fill='none'><circle cx='"+(x-34)+"' cy='"+y+"' r='20' stroke='#333'/><circle cx='"+(x+36)+"' cy='"+y+"' r='20' stroke='#333'/><path d='M"+(x-34)+" "+y+" L"+(x-4)+" "+(y-34)+" L"+(x+36)+" "+y+" L"+(x+2)+" "+y+" Z'/><path d='M"+(x+36)+" "+y+" L"+(x+28)+" "+(y-40)+"'/></g>";}},
+ {id:"dog",words:["dog","puppy"],draw:function(x,y){return "<g><ellipse cx='"+x+"' cy='"+(y-18)+"' rx='34' ry='18' fill='#b07a45'/><circle cx='"+(x+36)+"' cy='"+(y-34)+"' r='16' fill='#b07a45'/><ellipse cx='"+(x+30)+"' cy='"+(y-46)+"' rx='7' ry='12' fill='#8a5a30'/><circle cx='"+(x+41)+"' cy='"+(y-37)+"' r='3' fill='#222'/><path d='M"+(x-32)+" "+(y-26)+" q-18 -14 -10 -30' stroke='#8a5a30' stroke-width='7' fill='none' stroke-linecap='round'/><rect x='"+(x-26)+"' y='"+(y-8)+"' width='9' height='22' fill='#8a5a30'/><rect x='"+(x+16)+"' y='"+(y-8)+"' width='9' height='22' fill='#8a5a30'/></g>";}},
+ {id:"table",words:["table"],draw:function(x,y){return "<g><rect x='"+(x-56)+"' y='"+(y-40)+"' width='112' height='10' rx='4' fill='#8a5a30'/><rect x='"+(x-48)+"' y='"+(y-30)+"' width='9' height='42' fill='#6b4a2f'/><rect x='"+(x+39)+"' y='"+(y-30)+"' width='9' height='42' fill='#6b4a2f'/><rect x='"+(x-30)+"' y='"+(y-58)+"' width='26' height='18' rx='3' fill='#e8e8e8'/><circle cx='"+(x+24)+"' cy='"+(y-48)+"' r='10' fill='#f2b134'/></g>";}},
+ {id:"computer",words:["computer","laptop","screen"],draw:function(x,y){return "<g><rect x='"+(x-44)+"' y='"+(y-74)+"' width='88' height='58' rx='6' fill='#263238'/><rect x='"+(x-37)+"' y='"+(y-67)+"' width='74' height='44' rx='3' fill='#4fc3f7'/><rect x='"+(x-8)+"' y='"+(y-16)+"' width='16' height='14' fill='#37474f'/><rect x='"+(x-30)+"' y='"+(y-3)+"' width='60' height='7' rx='3' fill='#37474f'/></g>";}},
+ {id:"shop",words:["shop","store"],draw:function(x,y,c){return "<g><rect x='"+(x-58)+"' y='"+(y-92)+"' width='116' height='96' fill='#f3e5cf'/><path d='M"+(x-64)+" "+(y-92)+" L"+x+" "+(y-128)+" L"+(x+64)+" "+(y-92)+" Z' fill='"+c+"'/><rect x='"+(x-44)+"' y='"+(y-78)+"' width='88' height='16' fill='"+c+"'/><rect x='"+(x-40)+"' y='"+(y-54)+"' width='32' height='32' fill='#bfe3ff'/><rect x='"+(x+10)+"' y='"+(y-54)+"' width='28' height='58' fill='#6b4a2f'/></g>";}},
+ {id:"boat",words:["boat","ship"],draw:function(x,y,c){return "<g><path d='M"+(x-58)+" "+(y-12)+" L"+(x+58)+" "+(y-12)+" L"+(x+38)+" "+(y+14)+" L"+(x-38)+" "+(y+14)+" Z' fill='"+c+"'/><rect x='"+(x-3)+"' y='"+(y-92)+"' width='6' height='82' fill='#6b4a2f'/><path d='M"+(x+5)+" "+(y-90)+" L"+(x+5)+" "+(y-18)+" L"+(x+48)+" "+(y-18)+" Z' fill='#ffffff'/><path d='M"+(x-5)+" "+(y-82)+" L"+(x-5)+" "+(y-18)+" L"+(x-40)+" "+(y-18)+" Z' fill='#ffe0b2'/></g>";}},
+ {id:"ball",words:["ball","football"],draw:function(x,y,c){return "<g><circle cx='"+x+"' cy='"+(y-20)+"' r='21' fill='#ffffff' stroke='#999'/><path d='M"+x+" "+(y-41)+" l10 12 l-20 0 Z' fill='"+c+"'/><circle cx='"+(x-13)+"' cy='"+(y-12)+"' r='6' fill='"+c+"'/><circle cx='"+(x+13)+"' cy='"+(y-12)+"' r='6' fill='"+c+"'/></g>";}},
+ {id:"umbrella",words:["umbrella"],draw:function(x,y,c){return "<g><path d='M"+(x-52)+" "+(y-58)+" A52 52 0 0 1 "+(x+52)+" "+(y-58)+" Z' fill='"+c+"'/><rect x='"+(x-3)+"' y='"+(y-58)+"' width='6' height='58' fill='#555'/><path d='M"+x+" "+y+" q0 14 14 10' stroke='#555' stroke-width='6' fill='none'/></g>";}},
+ {id:"flowers",words:["flower","flowers","garden"],draw:function(x,y){var s="<g>";[-34,-12,12,34].forEach(function(dx,i){var cols=["#ef5350","#ab47bc","#ffa726","#ec407a"];s+="<rect x='"+(x+dx-2)+"' y='"+(y-30)+"' width='4' height='32' fill='#2e7d32'/><circle cx='"+(x+dx)+"' cy='"+(y-38)+"' r='11' fill='"+cols[i]+"'/><circle cx='"+(x+dx)+"' cy='"+(y-38)+"' r='4' fill='#fff59d'/>";});return s+"</g>";}},
+ {id:"food stall",words:["food","stall","fruit","fruits"],draw:function(x,y,c){return "<g><rect x='"+(x-56)+"' y='"+(y-34)+"' width='112' height='38' fill='#a1887f'/><path d='M"+(x-64)+" "+(y-72)+" L"+(x+64)+" "+(y-72)+" L"+(x+50)+" "+(y-40)+" L"+(x-50)+" "+(y-40)+" Z' fill='"+c+"'/><circle cx='"+(x-32)+"' cy='"+(y-30)+"' r='11' fill='#ef5350'/><circle cx='"+(x-8)+"' cy='"+(y-30)+"' r='11' fill='#ffa726'/><circle cx='"+(x+16)+"' cy='"+(y-30)+"' r='11' fill='#ffee58'/><circle cx='"+(x+38)+"' cy='"+(y-30)+"' r='11' fill='#66bb6a'/></g>";}}
+];
+var PEOPLE = [
+ {id:"man",words:["man","men","boy","he"],skin:"#c68863"},
+ {id:"woman",words:["woman","women","girl","she","lady"],skin:"#e0ac82"},
+ {id:"child",words:["child","kid","children","boy","girl"],skin:"#d99e73"}
+];
+var CLOTHES = ["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835"];
+var COLOR_NAMES = {"#e53935":"red","#1e88e5":"blue","#43a047":"green","#fb8c00":"orange","#8e24aa":"purple","#00acc1":"teal","#fdd835":"yellow"};
+var ACTIVITIES = [
+ {id:"walking",words:["walking","walk","going"]},
+ {id:"talking",words:["talking","talk","chatting","speaking","conversation"]},
+ {id:"working",words:["working","work","busy"]},
+ {id:"shopping",words:["shopping","buying","shop"]},
+ {id:"playing",words:["playing","play"]},
+ {id:"sitting",words:["sitting","sit","seated"]}
+];
+function personSVG(x, groundY, person, color, scale, activity){
+  var h = 118 * scale, headR = 17 * scale;
+  var headY = groundY - h;
+  var s = "<g>";
+  /* legs */
+  if (activity === "walking"){
+    s += "<path d='M"+x+" "+(groundY-46*scale)+" L"+(x-20*scale)+" "+groundY+"' stroke='#37474f' stroke-width='"+(11*scale)+"' stroke-linecap='round'/>";
+    s += "<path d='M"+x+" "+(groundY-46*scale)+" L"+(x+22*scale)+" "+(groundY-4*scale)+"' stroke='#455a64' stroke-width='"+(11*scale)+"' stroke-linecap='round'/>";
+  } else if (activity === "sitting"){
+    s += "<path d='M"+x+" "+(groundY-34*scale)+" L"+(x+30*scale)+" "+(groundY-34*scale)+" L"+(x+30*scale)+" "+groundY+"' stroke='#37474f' stroke-width='"+(11*scale)+"' fill='none' stroke-linecap='round'/>";
+    s += "<rect x='"+(x-24*scale)+"' y='"+(groundY-30*scale)+"' width='"+(58*scale)+"' height='"+(8*scale)+"' fill='#6b4a2f'/>";
+  } else {
+    s += "<path d='M"+x+" "+(groundY-46*scale)+" L"+(x-14*scale)+" "+groundY+"' stroke='#37474f' stroke-width='"+(11*scale)+"' stroke-linecap='round'/>";
+    s += "<path d='M"+x+" "+(groundY-46*scale)+" L"+(x+14*scale)+" "+groundY+"' stroke='#455a64' stroke-width='"+(11*scale)+"' stroke-linecap='round'/>";
+  }
+  /* body */
+  var bodyTop = headY + headR + 4*scale, bodyBot = groundY - 42*scale;
+  if (person.id === "woman"){
+    s += "<path d='M"+x+" "+bodyTop+" L"+(x-26*scale)+" "+bodyBot+" L"+(x+26*scale)+" "+bodyBot+" Z' fill='"+color+"'/>";
+  } else {
+    s += "<rect x='"+(x-19*scale)+"' y='"+bodyTop+"' width='"+(38*scale)+"' height='"+(bodyBot-bodyTop)+"' rx='"+(9*scale)+"' fill='"+color+"'/>";
+  }
+  /* arms */
+  var armY = bodyTop + 12*scale;
+  if (activity === "talking" || activity === "playing"){
+    s += "<path d='M"+(x-16*scale)+" "+armY+" L"+(x-38*scale)+" "+(armY+22*scale)+"' stroke='"+color+"' stroke-width='"+(10*scale)+"' stroke-linecap='round'/>";
+    s += "<path d='M"+(x+16*scale)+" "+armY+" L"+(x+40*scale)+" "+(armY-8*scale)+"' stroke='"+color+"' stroke-width='"+(10*scale)+"' stroke-linecap='round'/>";
+  } else {
+    s += "<path d='M"+(x-16*scale)+" "+armY+" L"+(x-30*scale)+" "+(armY+38*scale)+"' stroke='"+color+"' stroke-width='"+(10*scale)+"' stroke-linecap='round'/>";
+    s += "<path d='M"+(x+16*scale)+" "+armY+" L"+(x+30*scale)+" "+(armY+38*scale)+"' stroke='"+color+"' stroke-width='"+(10*scale)+"' stroke-linecap='round'/>";
+  }
+  /* head + hair */
+  s += "<circle cx='"+x+"' cy='"+headY+"' r='"+headR+"' fill='"+person.skin+"'/>";
+  if (person.id === "woman"){
+    s += "<path d='M"+(x-headR)+" "+headY+" A"+headR+" "+headR+" 0 0 1 "+(x+headR)+" "+headY+" L"+(x+headR)+" "+(headY+30*scale)+" L"+(x+headR-7*scale)+" "+(headY+30*scale)+" L"+(x+headR-7*scale)+" "+(headY-2*scale)+" L"+(x-headR+7*scale)+" "+(headY-2*scale)+" L"+(x-headR+7*scale)+" "+(headY+30*scale)+" L"+(x-headR)+" "+(headY+30*scale)+" Z' fill='#3e2723'/>";
+  } else {
+    s += "<path d='M"+(x-headR)+" "+(headY-2*scale)+" A"+headR+" "+headR+" 0 0 1 "+(x+headR)+" "+(headY-2*scale)+" Z' fill='#263238'/>";
+  }
+  s += "<circle cx='"+(x-6*scale)+"' cy='"+headY+"' r='"+(2.2*scale)+"' fill='#222'/>";
+  s += "<circle cx='"+(x+6*scale)+"' cy='"+headY+"' r='"+(2.2*scale)+"' fill='#222'/>";
+  s += "<path d='M"+(x-6*scale)+" "+(headY+8*scale)+" Q"+x+" "+(headY+13*scale)+" "+(x+6*scale)+" "+(headY+8*scale)+"' stroke='#7a4a2b' stroke-width='"+(2.4*scale)+"' fill='none' stroke-linecap='round'/>";
+  return s + "</g>";
+}
+var currentScene = null;
+function generateScene(){
+  var setting = pick(SCENE_SETTINGS);
+  var weather = pick(["sunny","cloudy","rainy","sunny"]);
+  var activity = pick(ACTIVITIES);
+  var peopleCount = 2 + Math.floor(Math.random()*3); /* 2-4 */
+  var people = [];
+  for (var i=0;i<peopleCount;i++){
+    people.push({ person:pick(PEOPLE), color:pick(CLOTHES) });
+  }
+  var pool = SCENE_OBJECTS.filter(function(o){ return !setting.objs || setting.objs.indexOf(o.id) >= 0; });
+  var objectPool = shuffle(pool).slice(0, Math.min(pool.length, 3 + Math.floor(Math.random()*2)));
+  if (setting.id === "beach" && !objectPool.some(function(o){return o.id==="boat";}))
+    objectPool[0] = SCENE_OBJECTS.filter(function(o){return o.id==="boat";})[0];
+  if (setting.id === "office" && !objectPool.some(function(o){return o.id==="computer";}))
+    objectPool[0] = SCENE_OBJECTS.filter(function(o){return o.id==="computer";})[0];
+  var W = 880, H = 480, groundY = 392;
+  var svg = "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='Illustrated scene: " + esc(setting.label) + "'>";
+  svg += "<defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'>" +
+    "<stop offset='0' stop-color='" + setting.sky + "'/><stop offset='1' stop-color='#ffffff' stop-opacity='.55'/></linearGradient></defs>";
+  svg += "<rect width='" + W + "' height='" + H + "' fill='url(#sky)'/>";
+  /* weather */
+  if (weather === "sunny"){
+    svg += "<circle cx='790' cy='72' r='38' fill='#ffd54f'/><circle cx='790' cy='72' r='52' fill='#ffd54f' opacity='.3'/>";
+  } else {
+    svg += "<g fill='#eceff1'><ellipse cx='720' cy='70' rx='74' ry='30'/><ellipse cx='770' cy='54' rx='52' ry='26'/><ellipse cx='180' cy='58' rx='64' ry='25'/></g>";
+  }
+  if (weather === "rainy"){
+    svg += "<g stroke='#5b8fd6' stroke-width='4' stroke-linecap='round' opacity='.75'>";
+    for (var r=0;r<46;r++){
+      var rx = 20 + Math.random()*840, ry = 30 + Math.random()*300;
+      svg += "<line x1='" + rx + "' y1='" + ry + "' x2='" + (rx-9) + "' y2='" + (ry+24) + "'/>";
+    }
+    svg += "</g>";
+  }
+  /* backdrop */
+  if (setting.backdrop === "buildings"){
+    var bx = 18;
+    while (bx < W - 90){
+      var bw = 92 + Math.random()*70, bh = 150 + Math.random()*130;
+      var bcol = pick(["#90a4c4","#a8b8d4","#7e93b8","#b6c4dc"]);
+      svg += "<rect x='" + bx + "' y='" + (groundY-bh) + "' width='" + bw + "' height='" + bh + "' fill='" + bcol + "'/>";
+      for (var wy = groundY-bh+16; wy < groundY-24; wy += 34)
+        for (var wx = bx+12; wx < bx+bw-16; wx += 30)
+          svg += "<rect x='" + wx + "' y='" + wy + "' width='17' height='20' fill='#eaf4ff' opacity='.9'/>";
+      bx += bw + 14;
+    }
+  } else if (setting.backdrop === "shops"){
+    for (var sx = 30; sx < W - 120; sx += 168){
+      svg += SCENE_OBJECTS.filter(function(o){return o.id==="shop";})[0]
+        .draw(sx+62, groundY, pick(CLOTHES));
+    }
+  } else if (setting.backdrop === "trees"){
+    for (var tx = 70; tx < W; tx += 150 + Math.random()*60){
+      svg += SCENE_OBJECTS.filter(function(o){return o.id==="tree";})[0].draw(tx, groundY - 6);
+    }
+  } else if (setting.backdrop === "sea"){
+    svg += "<rect x='0' y='" + (groundY-118) + "' width='" + W + "' height='118' fill='#29b6f6'/>";
+    svg += "<path d='M0 " + (groundY-118) + " Q110 " + (groundY-134) + " 220 " + (groundY-118) +
+      " T440 " + (groundY-118) + " T660 " + (groundY-118) + " T880 " + (groundY-118) +
+      " L880 " + (groundY-96) + " L0 " + (groundY-96) + " Z' fill='#81d4fa'/>";
+  }
+  svg += "<rect x='0' y='" + groundY + "' width='" + W + "' height='" + (H-groundY) + "' fill='" + setting.ground + "'/>";
+  if (setting.id === "street" || setting.id === "market"){
+    svg += "<g fill='#ffffff' opacity='.65'>";
+    for (var dx = 30; dx < W; dx += 110) svg += "<rect x='" + dx + "' y='" + (groundY+38) + "' width='56' height='8' rx='4'/>";
+    svg += "</g>";
+  }
+  /* objects spread across the scene */
+  var slots = shuffle([120, 300, 480, 660, 790]);
+  objectPool.forEach(function(o, i){
+    svg += o.draw(slots[i], groundY + 34 + (i%2)*22, pick(CLOTHES));
+  });
+  /* people in front */
+  var pSlots = shuffle([190, 360, 530, 700]);
+  people.forEach(function(p, i){
+    var scale = p.person.id === "child" ? 0.68 : 1;
+    svg += personSVG(pSlots[i], groundY + 66 + (i%2)*14, p.person, p.color, scale, activity.id);
+  });
+  svg += "</svg>";
+  $("sceneBox").innerHTML = svg;
+  /* keywords for scoring */
+  var keywords = [];
+  keywords.push({ label:setting.id, words:[setting.id].concat(setting.label.split(" ").filter(function(w){return w.length>3;})) });
+  keywords.push({ label:weather + " weather", words:[weather, weather==="sunny"?"sun":weather==="rainy"?"rain":"clouds"] });
+  keywords.push({ label:activity.id, words:activity.words });
+  var seenPeople = {};
+  people.forEach(function(p){
+    if (!seenPeople[p.person.id]){
+      seenPeople[p.person.id] = 1;
+      keywords.push({ label:"a " + p.person.id, words:p.person.words });
+    }
+    var cn = COLOR_NAMES[p.color];
+    if (cn && !keywords.some(function(k){return k.label === cn + " clothes";}))
+      keywords.push({ label:cn + " clothes", words:[cn] });
+  });
+  keywords.push({ label:peopleCount + " people", words:["people","persons",
+    ["","","two","three","four"][peopleCount]] });
+  objectPool.forEach(function(o){
+    if (!keywords.some(function(k){return k.label === o.id;}))
+      keywords.push({ label:o.id, words:o.words });
+  });
+  currentScene = { setting:setting, weather:weather, activity:activity, keywords:keywords };
+  $("sceneHint").innerHTML = "New scene generated. Describe the place, the people, their clothes, " +
+    "the objects, the weather and what is happening. Aim for 6–10 sentences.";
+  $("picTranscript").innerHTML = "";
+  $("picResult").innerHTML = "";
+}
+$("generateScene").addEventListener("click", generateScene);
+$("picStart").addEventListener("click", function(){
+  if (!currentScene) generateScene();
+  $("picResult").innerHTML = "";
+  $("picTranscript").innerHTML = "";
+  var ok = startLive({
+    box:$("picTranscript"), meta:null,
+    onDone:function(text, seconds){
+      $("picStart").disabled = false; $("picStop").disabled = true;
+      if (!text){
+        $("picResult").innerHTML = "<div class='note'>Nothing was heard. Check your microphone and try again.</div>";
+        return;
+      }
+      var spoken = normWords(text);
+      var hit = [], missed = [];
+      currentScene.keywords.forEach(function(k){
+        var found = k.words.some(function(w){ return spoken.indexOf(w.toLowerCase()) >= 0; });
+        (found ? hit : missed).push(k.label);
+      });
+      var coverage = Math.round(hit.length / currentScene.keywords.length * 100);
+      var a = analyzeSpeech(text, seconds);
+      var total = Math.round(coverage*0.55 + a.total*0.45);
+      var cls = total >= 75 ? "good" : (total >= 50 ? "mid" : "low");
+      $("picResult").innerHTML =
+        "<div style='margin-top:16px'><h3>Picture Talk Score</h3>" +
+        "<div class='score-big " + cls + "'>" + total + " / 100</div>" +
+        "<p class='muted'>Scene coverage: <b>" + coverage + "%</b> (" + hit.length + " of " +
+        currentScene.keywords.length + " details) · Speaking quality: <b>" + a.total + "/100</b> · " +
+        a.words + " words in " + a.sentences + " sentences.</p>" +
+        "<b>You mentioned:</b><div class='chips'>" +
+        (hit.length ? hit.map(function(h){ return "<span class='chip hit'>" + esc(h) + "</span>"; }).join("") :
+          "<span class='muted'>Nothing from the scene yet.</span>") + "</div>" +
+        "<b>You missed:</b><div class='chips'>" +
+        (missed.length ? missed.map(function(m){ return "<span class='chip miss'>" + esc(m) + "</span>"; }).join("") :
+          "<span class='muted'>Nothing — you covered the whole scene.</span>") + "</div>" +
+        "<b>How to improve</b><ul class='tips'>" +
+        "<li>Use this order: place → weather → people → clothes and colours → objects → activity.</li>" +
+        a.tips.slice(0,2).map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") +
+        "</ul></div>";
+      recordSpeakScore({ total:total, words:a.words }, "Picture Talk: " + currentScene.setting.id);
+    }
+  });
+  if (ok){ $("picStart").disabled = true; $("picStop").disabled = false; }
+});
+$("picStop").addEventListener("click", function(){ stopLive(false); });
+$("picClear").addEventListener("click", function(){
+  stopLive(true);
+  $("picTranscript").innerHTML = "";
+  $("picResult").innerHTML = "";
+  $("picStart").disabled = false; $("picStop").disabled = true;
+});
+
+/* ================= TECH NEWS ================= */
+var newsLoaded = false, newsTopicText = "";
+function techWordsIn(text){
+  var found = [];
+  VOCAB.forEach(function(v){
+    if (v[5] !== "Tech") return;
+    if (text.toLowerCase().indexOf(v[0].toLowerCase()) >= 0) found.push(v);
+  });
+  return found.slice(0,6);
+}
+function renderNews(items, statusText){
+  $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
+    { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  $("newsStatus").textContent = statusText;
+  var box = $("newsList"); box.innerHTML = "";
+  items.forEach(function(item){
+    var div = document.createElement("div"); div.className = "newsitem";
+    var words = techWordsIn(item.title);
+    div.innerHTML = "<div class='t'>" + esc(item.title) + "</div>" +
+      "<div class='meta'>" + esc(item.source || "") +
+      (item.url ? " · <a href='" + esc(item.url) + "' target='_blank' rel='noopener'>Read the full story</a>" : "") + "</div>" +
+      (words.length ? "<div class='chips'>" + words.map(function(v){
+        return "<button class='chip' data-w='" + esc(v[0]) + "'>" + esc(v[0]) + " — " + esc(v[1]) + "</button>";
+      }).join("") + "</div>" : "") +
+      "<div class='rowbtns'><button class='btn teal listen'>Read Aloud</button>" +
+      "<button class='btn speak'>Speak About This</button></div>";
+    div.querySelector(".listen").addEventListener("click", function(){ speak(item.title, 0.85); });
+    div.querySelector(".speak").addEventListener("click", function(){
+      newsTopicText = item.title;
+      $("newsTopic").textContent = item.title;
+      $("newsResult").innerHTML = "";
+      $("newsTranscript").innerHTML = "";
+      $("newsTopic").scrollIntoView({ behavior:"smooth", block:"center" });
+    });
+    div.querySelectorAll(".chip[data-w]").forEach(function(ch){
+      ch.addEventListener("click", function(){
+        var v = findWord(ch.getAttribute("data-w"));
+        if (v) speak(v[0] + ". " + v[3] + " " + v[4]);
+      });
+    });
+    box.appendChild(div);
+  });
+}
+function loadNews(){
+  newsLoaded = true;
+  $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
+    { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+  $("newsStatus").textContent = "Loading today's technology headlines…";
+  var done = false;
+  var timer = setTimeout(function(){
+    if (!done){ done = true; renderNews(NEWS_FALLBACK,
+      "You are offline or headlines could not load, so here are built-in tech reading passages. Practice works the same way."); }
+  }, 7000);
+  fetch("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=12")
+    .then(function(r){ if (!r.ok) throw new Error("bad response"); return r.json(); })
+    .then(function(data){
+      if (done) return; done = true; clearTimeout(timer);
+      var items = (data.hits || []).filter(function(h){ return h.title; }).slice(0,8).map(function(h){
+        return { title:h.title, url:h.url || "", source:"Hacker News · " + (h.points || 0) + " points" };
+      });
+      if (!items.length) throw new Error("empty");
+      renderNews(items, "Today's technology headlines from Hacker News. Read one, listen to it, then speak about it in your own words.");
+    })
+    .catch(function(){
+      if (done) return; done = true; clearTimeout(timer);
+      renderNews(NEWS_FALLBACK,
+        "You are offline or headlines could not load, so here are built-in tech reading passages. Practice works the same way.");
+    });
+}
+$("refreshNews").addEventListener("click", loadNews);
+$("newsStart").addEventListener("click", function(){
+  if (!newsTopicText){
+    $("newsResult").innerHTML = "<div class='note'>Choose “Speak About This” on a headline first, then start speaking.</div>";
+    return;
+  }
+  $("newsResult").innerHTML = "";
+  $("newsTranscript").innerHTML = "";
+  var ok = startLive({
+    box:$("newsTranscript"), meta:null,
+    onDone:function(text, seconds){
+      $("newsStart").disabled = false; $("newsStop").disabled = true;
+      if (!text){
+        $("newsResult").innerHTML = "<div class='note'>Nothing was heard. Check your microphone and try again.</div>";
+        return;
+      }
+      var a = analyzeSpeech(text, seconds);
+      var opinion = ["think","believe","opinion","important","future","because","will","should"]
+        .filter(function(w){ return normWords(text).indexOf(w) >= 0; }).length;
+      $("newsResult").innerHTML = scoreHTML(a, "Your News Speaking Score") +
+        "<div class='" + (opinion >= 3 ? "oknote" : "note") + "'>" +
+        (opinion >= 3 ? "You gave your opinion and reasons — exactly what strong speakers do." :
+          "Next time, add your opinion: “I think…”, “because…”, “in the future…”.") + "</div>";
+      recordSpeakScore(a, "Tech News speaking");
+    }
+  });
+  if (ok){ $("newsStart").disabled = true; $("newsStop").disabled = false; }
+});
+$("newsStop").addEventListener("click", function(){ stopLive(false); });
+</script>
+<script>
+"use strict";
+/* ================= CHAT HELPERS ================= */
+function addMsg(box, who, text, mine){
+  var d = document.createElement("div");
+  d.className = "msg " + (mine ? "me" : "them");
+  d.innerHTML = "<div class='who'>" + esc(who) + "</div>" + esc(text);
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  return d;
+}
+function hasAny(text, words){
+  var t = " " + text.toLowerCase() + " ";
+  return words.some(function(w){ return t.indexOf(w) >= 0; });
+}
+function voiceReply(btn, input, sendFn){
+  if (btn.getAttribute("data-rec") === "1"){
+    btn.removeAttribute("data-rec");
+    btn.textContent = "Speak Reply";
+    stopLive(false);
+    return;
+  }
+  input.value = "";
+  var ok = startLive({
+    box:document.createElement("div"), meta:null,
+    onText:function(t){ input.value = t; },
+    onDone:function(text){
+      btn.removeAttribute("data-rec");
+      btn.textContent = "Speak Reply";
+      if (text){ input.value = text; sendFn(); }
+    }
+  });
+  if (ok){
+    btn.setAttribute("data-rec","1");
+    btn.innerHTML = "<span class='rec-dot'></span>Stop &amp; Send";
+  } else {
+    input.placeholder = "Voice needs Chrome with microphone access — please type your reply here.";
+    input.focus();
+  }
+}
+
+/* ================= COLD CALLING TRAINER ================= */
+var coldScenario = COLD_SCENARIOS[0];
+var coldCall = null;
+function coldScriptLines(sc){
+  var who = {restaurant:"restaurants",salon:"salons",clinic:"clinics",realestate:"real estate offices"}[sc.id];
+  return [
+   {line:"Hello, my name is Hamid Raza. I help " + who + " in our area get more customers through Facebook and Instagram.",
+    why:"Introduce yourself and the benefit in the first ten seconds."},
+   {line:"I saw your business online, and I have one simple idea that can help with " + sc.pain + ".",
+    why:"Show you did your homework and name their real problem."},
+   {line:"May I take just thirty seconds to explain it?",
+    why:"Ask permission. It shows respect and keeps them listening."},
+   {line:"We create posts and reels, run targeted ads, and send you a weekly report, so you can see clear results.",
+    why:"Explain what you do in one clear sentence."},
+   {line:"Our starter package is fifteen thousand rupees per month, and the ad budget is separate and controlled by you.",
+    why:"State the price honestly, with no surprises later."},
+   {line:"Can I send you the details and a free sample on WhatsApp, and then we talk for five minutes tomorrow?",
+    why:"Always end with a clear, small next step."}
+  ];
+}
+function renderCold(){
+  var box = $("coldScenarios"); box.innerHTML = "";
+  COLD_SCENARIOS.forEach(function(sc){
+    var b = document.createElement("button");
+    b.className = "pick" + (sc.id === coldScenario.id ? " sel" : "");
+    b.innerHTML = "<div class='t'>" + esc(sc.name) + "</div><div class='d'>" + esc(sc.desc) + "</div>";
+    b.addEventListener("click", function(){ coldScenario = sc; renderCold(); });
+    box.appendChild(b);
+  });
+  $("coldGoal").innerHTML = "<b style='color:var(--amber)'>" + esc(coldScenario.goal) + "</b>";
+  var sbox = $("coldScript"); sbox.innerHTML = "";
+  coldScriptLines(coldScenario).forEach(function(item, i){
+    var div = document.createElement("div"); div.className = "script-line";
+    div.innerHTML = "<div class='en'>" + (i+1) + ". " + esc(item.line) + "</div>" +
+      "<div class='why'>" + esc(item.why) + "</div>" +
+      "<div class='rowbtns'><button class='btn teal listen'>Listen</button>" +
+      "<button class='btn speak'>Say It &amp; Check</button></div><div class='heard'></div>";
+    div.querySelector(".listen").addEventListener("click", function(){ speak(item.line); });
+    div.querySelector(".speak").addEventListener("click", function(){
+      listenOnce(item.line, div.querySelector(".heard"));
+    });
+    sbox.appendChild(div);
+  });
+  var obox = $("coldObjections"); obox.innerHTML = "";
+  OBJECTIONS.forEach(function(ob){
+    var div = document.createElement("div"); div.className = "script-line";
+    div.innerHTML = "<div class='en'>Owner: “" + esc(ob.line) + "”</div>" +
+      "<p style='margin:10px 0 4px'><b style='color:var(--teal)'>Your reply:</b> " + esc(ob.reply) + "</p>" +
+      "<div class='why'>" + esc(ob.why) + "</div>" +
+      "<div class='rowbtns'><button class='btn teal listen'>Listen to Reply</button>" +
+      "<button class='btn speak'>Practise This Reply</button></div><div class='heard'></div>";
+    div.querySelector(".listen").addEventListener("click", function(){ speak(ob.reply); });
+    div.querySelector(".speak").addEventListener("click", function(){
+      listenOnce(ob.reply, div.querySelector(".heard"));
+    });
+    obox.appendChild(div);
+  });
+}
+function coldOwnerSay(text){
+  addMsg($("coldChat"), "Business Owner (" + coldScenario.name + ")", text, false);
+  speak(text, 0.92);
+}
+$("coldStartCall").addEventListener("click", function(){
+  coldCall = { stage:0, turns:0, words:0, intro:false, benefit:false, price:false,
+    whatsapp:false, meeting:false, question:false, polite:false, handled:0 };
+  $("coldChat").innerHTML = "";
+  $("coldResult").innerHTML = "";
+  $("coldEndCall").disabled = false;
+  coldOwnerSay(pick([
+    "Hello, who is this?",
+    "Hello. Yes, speaking. Who is calling?",
+    "Hello, this is the owner. How can I help you?"
+  ]));
+  $("coldInput").focus();
+});
+function coldSend(){
+  var text = $("coldInput").value.trim();
+  if (!text) return;
+  if (!coldCall){
+    $("coldResult").innerHTML = "<div class='note'>Press <b>Start Simulated Call</b> first, then reply to the owner.</div>";
+    return;
+  }
+  $("coldInput").value = "";
+  addMsg($("coldChat"), "You", text, true);
+  var c = coldCall, low = text.toLowerCase();
+  c.turns++; c.words += normWords(text).length;
+  if (hasAny(low,["my name","i am","this is","hamid","i help","we help","social media","facebook","instagram"])) c.intro = true;
+  if (hasAny(low,["customer","booking","lead","enquir","sales","order","patient","buyer","result","grow","more"])) c.benefit = true;
+  if (hasAny(low,["thousand","price","package","rupees","cost","15","fifteen"])) c.price = true;
+  if (hasAny(low,["whatsapp","send you","send the details","message you"])) c.whatsapp = true;
+  if (hasAny(low,["meeting","meet","tomorrow","call you","five minutes","visit","time"])) c.meeting = true;
+  if (text.indexOf("?") >= 0 || hasAny(low,["may i","can i","would you","shall i","is it okay"])) c.question = true;
+  if (hasAny(low,["please","thank","sorry","sir","madam","no problem","i understand","of course"])) c.polite = true;
+  if (normWords(text).length >= 10 && hasAny(low,["result","report","sample","understand","customer","whatsapp","meeting","free"])) c.handled++;
+  c.stage++;
+  var reply;
+  if (c.stage === 1){
+    reply = c.intro ?
+      pick(["Okay. We already post sometimes ourselves. What exactly would you do differently?",
+            "Hmm. We are quite busy here. Tell me quickly — what are you offering?"]) :
+      "Sorry, I did not catch that. Who are you, and what is this about? I am a little busy.";
+  } else if (c.stage === 2){
+    if (c.price) reply = "Fifteen thousand? That sounds expensive for social media. What will I actually get for that?";
+    else if (c.whatsapp) reply = "You can send details on WhatsApp, but tell me first — what results do businesses like mine usually see?";
+    else reply = pick(["We already have someone doing this for us.",
+                       "Social media does not really work for a business like ours.",
+                       "I am busy right now. Can you call later?"]);
+  } else if (c.stage === 3){
+    reply = (c.benefit && c.handled >= 1) ?
+      "Alright, that sounds more clear. What are your charges, and how would we start?" :
+      "I am still not convinced. Why should I trust this will bring me customers?";
+  } else if (c.stage === 4){
+    reply = (c.price || c.whatsapp || c.meeting) ?
+      "Okay. Send me the details and a sample on WhatsApp. If it looks good, we can meet this week." :
+      "Send me something in writing first. What is the price, and what is the next step?";
+  } else if (c.stage === 5){
+    reply = (c.meeting || c.whatsapp) ?
+      "Good. I will check your message and reply. Thank you for calling." :
+      "Alright, I need to go now. Send the details and we will see.";
+  } else {
+    reply = pick(["Okay, thank you. I will think about it.",
+                  "Fine, send it on WhatsApp and I will reply there.",
+                  "I have to go — customers are waiting. Talk on WhatsApp."]);
+  }
+  setTimeout(function(){ coldOwnerSay(reply); }, 650);
+}
+$("coldSend").addEventListener("click", coldSend);
+$("coldInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") coldSend(); });
+$("coldVoice").addEventListener("click", function(){ voiceReply($("coldVoice"), $("coldInput"), coldSend); });
+$("coldEndCall").addEventListener("click", function(){
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopLive(true);
+  $("coldEndCall").disabled = true;
+  if (!coldCall || coldCall.turns === 0){
+    $("coldResult").innerHTML = "<div class='note'>Start the call and reply to the owner a few times, then end the call for your score.</div>";
+    return;
+  }
+  var c = coldCall;
+  var avgWords = Math.round(c.words / c.turns);
+  var confidence = Math.min(100, 30 + (c.intro?20:0) + (c.polite?15:0) + (c.question?15:0) + Math.min(20, avgWords));
+  var fluency = Math.min(100, 25 + Math.min(45, avgWords*2) + (c.turns>=4?20:0) + (c.benefit?10:0));
+  var objection = Math.min(100, 20 + c.handled*28 + (c.benefit?18:0) + (c.polite?12:0));
+  var closing = (c.whatsapp?40:0) + (c.meeting?40:0) + (c.price?20:0);
+  var total = Math.round((confidence + fluency + objection + closing) / 4);
+  var cls = total >= 75 ? "good" : (total >= 50 ? "mid" : "low");
+  var tips = [];
+  if (!c.intro) tips.push("Introduce yourself and your service in the first reply: your name, who you help, and the benefit.");
+  if (!c.benefit) tips.push("Talk about customers and results, not only posts. Owners buy bookings, orders and leads.");
+  if (!c.price) tips.push("State your price clearly before the call ends. Hiding the price creates distrust.");
+  if (!c.whatsapp && !c.meeting) tips.push("Always close with a next step: WhatsApp details, a five-minute call, or a meeting time.");
+  if (!c.question) tips.push("Ask at least one question. Questions keep the owner talking and show respect.");
+  if (!c.polite) tips.push("Add polite words: please, thank you, I understand. Calm politeness wins cold calls.");
+  if (!tips.length) tips.push("Complete call structure. Now practise the same call with a different business type.");
+  $("coldResult").innerHTML =
+    "<div style='margin-top:16px'><h3>Simulated Call Score — " + esc(coldScenario.name) + "</h3>" +
+    "<div class='score-big " + cls + "'>" + total + " / 100</div>" +
+    "<div class='scoregrid'>" +
+    "<div class='scorecell'><div class='v'>" + confidence + "</div><div class='k'>Confidence</div><div class='bar'><i style='width:" + confidence + "%'></i></div></div>" +
+    "<div class='scorecell'><div class='v'>" + fluency + "</div><div class='k'>Fluency</div><div class='bar'><i style='width:" + fluency + "%'></i></div></div>" +
+    "<div class='scorecell'><div class='v'>" + objection + "</div><div class='k'>Objection handling</div><div class='bar'><i style='width:" + objection + "%'></i></div></div>" +
+    "<div class='scorecell'><div class='v'>" + closing + "</div><div class='k'>Closing the next step</div><div class='bar'><i style='width:" + closing + "%'></i></div></div>" +
+    "</div><b>Coach's tips</b><ul class='tips'>" +
+    tips.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+  coldCall = null;
+});
+
+/* ================= CLIENT ROLE PLAY ================= */
+var client = null;
+function clientSay(text){
+  addMsg($("clientChat"), client.name + " (" + client.business + ")", text, false);
+  if ($("clientVoiceToggle").checked) speak(text, 0.92);
+}
+$("startClient").addEventListener("click", function(){
+  var business = $("cfBusiness").value.trim() || "a local business";
+  var name = $("cfName").value.trim() || "Ahmed";
+  var sell = $("cfSell").value.trim() || "a social media management package";
+  var difficulty = $("cfDifficulty").value;
+  client = { business:business, name:name, sell:sell, difficulty:difficulty,
+    stage:0, turns:0, words:0, price:false, benefit:false, nextStep:false,
+    meeting:false, questions:0, listening:false, overpromise:false, asked:{} };
+  $("clientChat").innerHTML = "";
+  $("clientResult").innerHTML = "";
+  $("endClient").disabled = false;
+  var greetings = {
+    friendly:"Hello! Thank you for coming. I run " + business + ", and I am interested in " + sell + ". Please tell me how it works.",
+    busy:"Hello. I run " + business + " and I am very busy today, so please be quick. You wanted to talk about " + sell + "?",
+    tough:"Hello. I will be honest with you — I have heard many offers for " + business + " before. Why should I listen to you about " + sell + "?"
+  };
+  clientSay(greetings[difficulty]);
+  $("clientInput").focus();
+});
+function clientQuestions(){
+  var d = client.difficulty;
+  if (d === "friendly") return [
+    "That sounds good. What results can a business like mine expect in the first month?",
+    "And what is the price? Please explain what is included.",
+    "How much of my time will this need every week?",
+    "Okay. How do we start, and when can we begin?"];
+  if (d === "busy") return [
+    "Quickly tell me — what benefit will my business actually get?",
+    "What is the price? I do not have time for long explanations.",
+    "Will this need my time every day? I am already overloaded.",
+    "Fine. Send me the details on WhatsApp, and tell me the next step."];
+  return [
+    "We already have someone posting for us. Why are you different?",
+    "That price sounds high. Can you guarantee customers for that money?",
+    "How do I know I can trust you? Many people take advance and disappear.",
+    "Give me a discount and maybe I will think about it. What is your best offer?"];
+}
+function clientSend(){
+  var text = $("clientInput").value.trim();
+  if (!text) return;
+  if (!client){
+    $("clientResult").innerHTML = "<div class='note'>Set up your client above and press <b>Start Role Play</b> first.</div>";
+    return;
+  }
+  $("clientInput").value = "";
+  addMsg($("clientChat"), "You", text, true);
+  var c = client, low = text.toLowerCase();
+  c.turns++; c.words += normWords(text).length;
+  if (hasAny(low,["thousand","price","package","rupees","cost","fifteen","25","twenty"])) c.price = true;
+  if (hasAny(low,["customer","booking","lead","enquir","sales","order","result","grow","more people","report"])) c.benefit = true;
+  if (hasAny(low,["whatsapp","send you","next step","start","begin","tomorrow","this week"])) c.nextStep = true;
+  if (hasAny(low,["meeting","meet","monday","tuesday","wednesday","thursday","friday","saturday","morning","evening","o'clock","time"])) c.meeting = true;
+  if (text.indexOf("?") >= 0) c.questions++;
+  if (hasAny(low,["understand","of course","sure","no problem","thank you","good question"])) c.listening = true;
+  if (hasAny(low,["guarantee","100%","hundred percent sure","definitely double"])) c.overpromise = true;
+  /* contextual reaction first */
+  var reaction = "";
+  if (hasAny(low,["guarantee","100%"]))
+    reaction = "Guarantee is a strong word. I prefer honest expectations. ";
+  else if (hasAny(low,["discount","cheaper","less price"]))
+    reaction = "A discount is interesting, but quality matters more to me. ";
+  else if (hasAny(low,["advance","payment first","pay first"]))
+    reaction = "Advance payment makes me careful. I need trust first. ";
+  else if (hasAny(low,["whatsapp"]))
+    reaction = "WhatsApp is easy for me, yes. ";
+  else if (hasAny(low,["report","weekly"]))
+    reaction = "A weekly report sounds professional. ";
+  else if (hasAny(low,["sorry","delay","mistake"]))
+    reaction = "Thank you for being honest about that. ";
+  var qs = clientQuestions();
+  var reply;
+  if (c.stage < qs.length){
+    reply = reaction + qs[c.stage];
+    c.stage++;
+  } else if (c.price && c.benefit && (c.nextStep || c.meeting)){
+    reply = reaction + pick([
+      "Okay, you have explained it well. Send me the full details on WhatsApp and let us fix a meeting this week.",
+      "Alright. I am ready to try for one month. Send the package details and tell me how we start."]);
+  } else {
+    reply = reaction + pick([
+      "Hmm, I still need clarity. What exactly do I get, what is the price, and what is the next step?",
+      "Before I decide, explain the benefit for my business in simple words.",
+      "I am interested, but convince me: why should I choose you?"]);
+  }
+  setTimeout(function(){ clientSay(reply); }, 650);
+}
+$("clientSend").addEventListener("click", clientSend);
+$("clientInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") clientSend(); });
+$("clientVoice").addEventListener("click", function(){ voiceReply($("clientVoice"), $("clientInput"), clientSend); });
+$("endClient").addEventListener("click", function(){
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopLive(true);
+  $("endClient").disabled = true;
+  if (!client || client.turns === 0){
+    $("clientResult").innerHTML = "<div class='note'>Start the role play and reply to the client a few times, then end the session for your warm-up score.</div>";
+    return;
+  }
+  var c = client;
+  var avgWords = Math.round(c.words / c.turns);
+  var score = 0;
+  score += c.benefit ? 25 : 0;
+  score += c.price ? 20 : 0;
+  score += c.nextStep ? 20 : 0;
+  score += c.meeting ? 15 : 0;
+  score += Math.min(10, c.questions * 5);
+  score += c.listening ? 10 : 0;
+  if (avgWords < 6) score = Math.max(0, score - 10);
+  if (c.overpromise) score = Math.max(0, score - 10);
+  var cls = score >= 75 ? "good" : (score >= 50 ? "mid" : "low");
+  var verdict = score >= 85 ? "You are warmed up and ready for the real client." :
+    score >= 65 ? "Good warm-up. One more round will make you sharper." :
+    score >= 45 ? "A useful start. Practise the missing points below and try again." :
+                  "Keep practising here first — that is exactly what this warm-up is for.";
+  function row(label, ok){
+    return "<div class='hist'><span>" + label + "</span><b class='" + (ok ? "good" : "low") + "'>" +
+      (ok ? "Done ✓" : "Missing") + "</b></div>";
+  }
+  var tips = [];
+  if (!c.benefit) tips.push("Lead with the benefit: more customers, bookings or enquiries — not only posts and reels.");
+  if (!c.price) tips.push("Say the price clearly and calmly. Clients respect honesty about money.");
+  if (!c.nextStep) tips.push("Close with a next step: WhatsApp details, a start date, or a short follow-up call.");
+  if (!c.meeting) tips.push("Suggest a meeting day and time. A fixed time turns interest into action.");
+  if (c.questions === 0) tips.push("Ask the client questions about their business. Listening sells more than talking.");
+  if (!c.listening) tips.push("Acknowledge concerns: 'I understand', 'Good question', 'Of course'.");
+  if (c.overpromise) tips.push("Avoid guarantees. Promise honest work, clear reports and full effort instead.");
+  if (!tips.length) tips.push("Complete structure. Try the Tough difficulty next for a harder warm-up.");
+  $("clientResult").innerHTML =
+    "<div style='margin-top:16px'><h3>Warm-Up Score — " + esc(c.name) + " (" + esc(c.difficulty) + " client)</h3>" +
+    "<div class='score-big " + cls + "'>" + score + " / 100</div>" +
+    "<p class='muted'>" + verdict + " You spoke " + c.words + " words across " + c.turns + " replies.</p>" +
+    row("Explained the benefit (customers / results)", c.benefit) +
+    row("Mentioned the price clearly", c.price) +
+    row("Gave a clear next step", c.nextStep) +
+    row("Suggested a meeting time", c.meeting) +
+    row("Asked the client questions", c.questions > 0) +
+    row("Listened and acknowledged concerns", c.listening) +
+    "<b style='display:block;margin-top:14px'>Coach's tips</b><ul class='tips'>" +
+    tips.map(function(t){ return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>";
+  client = null;
+});
+
+/* ================= INIT ================= */
+setTopic(currentTopic);
+renderToday();
+renderRoadmap();
+renderHistory();
+renderStoryList();
+renderStory();
+applyVocabFilter();
+$("vocabBest").textContent = state.vocabBest ? state.vocabBest + "%" : "—";
+generateScene();
+renderCold();
+setTimer(20, "Guided Lesson");
+$("newsDate").textContent = new Date().toLocaleDateString("en-GB",
+  { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+</script>
+</body>
+</html>

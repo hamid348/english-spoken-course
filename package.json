@@ -1,0 +1,43 @@
+{
+  "name": "english-spoken-course",
+  "version": "1.0.0",
+  "description": "90-Day English Spoken Course System by Hamid Raza - speaking practice, stories, vocabulary, dictionary, picture talk, tech news, cold calling and client role play.",
+  "main": "main.js",
+  "author": "Hamid Raza",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish always"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
+  },
+  "build": {
+    "appId": "com.hamidraza.englishspokencourse",
+    "productName": "English Spoken Course",
+    "files": [
+      "index.html",
+      "main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "hamid348",
+        "repo": "english-spoken-course"
+      }
+    ]
+  }
+}
