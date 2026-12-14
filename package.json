@@ -36,7 +36,8 @@
       {
         "provider": "github",
         "owner": "hamid348",
-        "repo": "english-spoken-course"
+        "repo": "english-spoken-course",
+        "releaseType": "release"
       }
     ]
   }
