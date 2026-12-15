@@ -320,7 +320,7 @@ nav.tabs button{position:relative}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.3.0</div>
+  <div class="version" id="sideVersion">v1.3.1</div>
 </aside>
 <main><div class="wrap">
 
@@ -353,7 +353,7 @@ nav.tabs button{position:relative}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.3.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.3.1</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -476,9 +476,10 @@ nav.tabs button{position:relative}
           <button class="btn teal" id="modelBtn">Download Speech Model</button>
         </div>
         <p class="muted small">Tip: start the download now, test your microphone while it finishes,
-           then speak. The model also preloads by itself when you open Speak &amp; Score,
-           Client Role Play or Cold Calling. Words appear as you talk and finish within a
-           second or two of each sentence.</p>
+           then speak. If the model server is busy, the app retries by itself, tries a mirror
+           server, and switches to the Fast model so you can practice right away — that is a
+           server problem, not your internet. The model also preloads by itself when you open
+           Speak &amp; Score, Client Role Play or Cold Calling.</p>
       </div>
     </div>
     <h3 style="margin-top:22px">3. Speaking Voice</h3>
@@ -876,7 +877,7 @@ nav.tabs button{position:relative}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.3.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.3.1</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -897,7 +898,7 @@ nav.tabs button{position:relative}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.3.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.3.1</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1522,11 +1523,18 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.3.0) =================
+/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.3.1) =================
    Browser speech recognition (webkitSpeechRecognition) does not work inside
    the Electron Windows app, because it depends on Google's speech service.
    So speech is transcribed inside the app with Whisper (transformers.js).
 
+   v1.3.1: the model server (Hugging Face) sometimes rate-limits the
+   download with HTTP 429 even when the user's internet is fine. The
+   download now retries with backoff (5s/15s/30s, 4 tries), falls back
+   to the hf-mirror.com mirror, and if Accurate still cannot download,
+   loads the Fast model so the user can talk immediately while Accurate
+   retries in the background / next start. The successful host + model
+   are remembered so later starts load from cache.
    v1.3.0 fixes for real-time conversation:
    - Accurate model by default (whisper-base.en, quantized, ~140 MB one-time
      download) — the old tiny model misheard accented speech as "*chuckles*".
@@ -1549,14 +1557,29 @@ var SPEECH_MODELS = {
   base: { id:"Xenova/whisper-base.en", label:"Accurate", size:"about 140 MB" },
   tiny: { id:"Xenova/whisper-tiny.en", label:"Fast", size:"about 40 MB" }
 };
+/* Model files live on Hugging Face. That server sometimes rate-limits
+   downloads with HTTP 429 ("too many requests") even when the user's
+   internet is perfectly fine, so downloads retry with backoff and then
+   fall back to the hf-mirror.com mirror of the same files. */
+var MODEL_HOSTS = [
+  { id:"huggingface", label:"main server", url:"https://huggingface.co/" },
+  { id:"mirror", label:"mirror server", url:"https://hf-mirror.com/" }
+];
+var FALLBACK_NOTICE = "Accurate model server is busy. Fast model is active so you can " +
+  "practice now. Accurate will retry next time — or press Try Download Again later.";
 var SPEECH_KEY = "english-speech-settings-v1";
-var speechSettings = { quality:"base", sensitivity:1.4 };
+var speechSettings = { quality:"base", sensitivity:1.4, host:"", cachedQuality:"", fallback:false };
 try {
   var savedSpeech = JSON.parse(localStorage.getItem(SPEECH_KEY) || "null");
   if (savedSpeech){
     if (SPEECH_MODELS[savedSpeech.quality]) speechSettings.quality = savedSpeech.quality;
     if (savedSpeech.sensitivity)
       speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +savedSpeech.sensitivity));
+    if (MODEL_HOSTS.some(function(h){ return h.id === savedSpeech.host; }))
+      speechSettings.host = savedSpeech.host;
+    if (SPEECH_MODELS[savedSpeech.cachedQuality])
+      speechSettings.cachedQuality = savedSpeech.cachedQuality;
+    speechSettings.fallback = !!savedSpeech.fallback;
   }
 } catch(e){}
 function saveSpeechSettings(){
@@ -1564,34 +1587,93 @@ function saveSpeechSettings(){
 }
 function modelInfo(){ return SPEECH_MODELS[speechSettings.quality]; }
 var whisperPipe = null, whisperPromise = null, loadedQuality = "", promiseQuality = "";
-var modelState = { status:"not-downloaded", pct:0, msg:"" };
+var upgradePromise = null, upgradeQuality = "", upgradeTriedThisSession = false;
+var transformersPromise = null;
+var modelState = { status:"not-downloaded", pct:0, msg:"", quality:"", host:"" };
 
-function modelErrorMessage(err){
+/* Error text is always plain text here; anything inserting it into HTML
+   must pass it through esc() at that point (never before), otherwise the
+   user sees raw entities like &quot; on screen. */
+function cleanErrorText(err){
+  var s = String(err && err.message ? err.message : (err || "download failed"));
+  s = s.replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
+       .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  /* Shorten long file URLs to just the file name for readability. */
+  s = s.replace(/https?:\/\/[^\s"']+\/([^\s"'\/]+)/g, "$1");
+  return s.trim();
+}
+function errorHttpStatus(err){
+  var s = cleanErrorText(err);
+  var m = s.match(/\((\d{3})\)/) || s.match(/\b(429|5\d\d)\b/);
+  if (m) return +m[1];
+  if (/too many requests|rate.?limit/i.test(s)) return 429;
+  if (/service unavailable/i.test(s)) return 503;
+  if (/bad gateway/i.test(s)) return 502;
+  if (/gateway time/i.test(s)) return 504;
+  return 0;
+}
+function isRetryableModelError(err){
+  var status = errorHttpStatus(err);
+  if (status === 429 || status >= 500) return true;
+  return /failed to fetch|network|load failed|timed? ?out|connection/i
+    .test(cleanErrorText(err));
+}
+function modelErrorMessage(err, quality){
+  var info = SPEECH_MODELS[quality] || modelInfo();
+  var status = errorHttpStatus(err);
   if (navigator.onLine === false)
-    return "You are offline. The speech model needs internet for its first download (one time only, " +
-      modelInfo().size + "). Connect to the internet, then press Download Speech Model.";
-  return "The speech model could not download. Check your internet connection, then press Download Speech Model to try again. (" +
-    esc(err && err.message ? err.message : "download failed") + ")";
+    return "You are offline. The " + info.label + " speech model needs internet for its " +
+      "first download (one time only, " + info.size + "). Connect to the internet, then " +
+      "press Try Download Again.";
+  if (status === 429)
+    return "The speech model server is busy (error 429 — too many requests). This is not " +
+      "your internet connection. Wait a few minutes, then press Try Download Again.";
+  if (status >= 500)
+    return "The speech model server has a problem (error " + status + "). This is not your " +
+      "internet connection. Wait a few minutes, then press Try Download Again.";
+  return "The speech model could not download. Check your internet connection, then press " +
+    "Try Download Again. (" + cleanErrorText(err) + ")";
+}
+function orderedModelHosts(){
+  /* The host that worked last time goes first: its files are already in
+     the browser cache, so the model loads without re-downloading. */
+  var first = MODEL_HOSTS.filter(function(h){ return h.id === speechSettings.host; });
+  var rest = MODEL_HOSTS.filter(function(h){ return h.id !== speechSettings.host; });
+  return first.concat(rest);
 }
 function renderModelStatus(){
   var statusEl = $("modelStatus"), btn = $("modelBtn"),
       wrap = $("modelProgressWrap"), bar = $("modelProgressBar"),
       dash = $("dashModelStatus"), sizeEl = $("modelSizeText");
-  var info = modelInfo(), text = "", cls = "statusline";
+  var info = modelInfo();
+  var activeInfo = SPEECH_MODELS[modelState.quality] ||
+    SPEECH_MODELS[loadedQuality] || info;
+  var text = "", cls = "statusline";
   if (sizeEl) sizeEl.textContent = info.size;
   if (modelState.status === "ready"){
-    text = "Speech model: Ready ✓ (" + info.label + ") — your voice is written inside the app, even offline.";
+    text = "Speech model: Ready ✓ (" + activeInfo.label + ") — your voice is written " +
+      "inside the app, even offline.";
     cls += " status-ok";
+  } else if (modelState.status === "fallback-ready"){
+    text = "Speech model: " + (modelState.msg || FALLBACK_NOTICE);
+    cls += " status-warn";
   } else if (modelState.status === "downloading"){
-    text = "Downloading " + info.label + " speech model (one time only, " + info.size + ")… " +
-      modelState.pct + "% — please keep the internet on.";
+    text = modelState.msg ||
+      ("Downloading " + activeInfo.label + " speech model (one time only, " +
+       activeInfo.size + ")… " + modelState.pct + "% — please keep the internet on.");
     cls += " status-warn";
   } else if (modelState.status === "preparing"){
-    text = "Speech model downloaded. Preparing it for fast first use…";
+    text = modelState.msg || "Speech model downloaded. Preparing it for fast first use…";
     cls += " status-warn";
   } else if (modelState.status === "error"){
     text = "Speech model: " + modelState.msg;
     cls += " status-bad";
+  } else if (speechSettings.cachedQuality === speechSettings.quality){
+    text = "Speech model: " + info.label + " model is saved on this device. It loads " +
+      "from cache when you open a speaking screen — no download needed.";
+  } else if (speechSettings.fallback && speechSettings.cachedQuality === "tiny"){
+    text = "Speech model: Fast model is saved on this device, so you can practice right " +
+      "away. The Accurate model will retry by itself in the background.";
   } else {
     text = "Speech model: not downloaded yet. The " + info.label + " model downloads once (" +
       info.size + ", internet needed), then works offline from cache.";
@@ -1599,11 +1681,11 @@ function renderModelStatus(){
   if (statusEl){ statusEl.textContent = text; statusEl.className = cls; }
   if (dash) dash.textContent = text;
   if (btn){
-    btn.disabled = modelState.status === "downloading" || modelState.status === "preparing" ||
-      modelState.status === "ready";
+    var busy = modelState.status === "downloading" || modelState.status === "preparing";
+    btn.disabled = busy || modelState.status === "ready";
     btn.textContent = modelState.status === "ready" ? "Speech Model Ready ✓" :
-      modelState.status === "downloading" ? "Downloading… " + modelState.pct + "%" :
-      modelState.status === "preparing" ? "Preparing…" :
+      modelState.status === "fallback-ready" ? "Try Accurate Download Again" :
+      busy ? "Downloading… " + modelState.pct + "%" :
       modelState.status === "error" ? "Try Download Again" : "Download Speech Model";
   }
   if (wrap) wrap.style.display =
@@ -1619,23 +1701,33 @@ function renderModelStatus(){
 }
 function updateMicNotes(){
   var html, info = modelInfo();
+  var testBtn = " <button type='button' class='btn goto-mic-test' " +
+    "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
   if (modelState.status === "ready")
     html = "<b>Microphone ready.</b> Press a speak button and talk — your words are written live " +
-      "while you speak. For a real conversation, use <b>Start Live Conversation</b> in Client Role Play. " +
-      "<button type='button' class='btn goto-mic-test' " +
-      "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
-  else if (modelState.status === "downloading" || modelState.status === "preparing")
-    html = "<b>Downloading speech model (one time only, " + info.size + ")… " + modelState.pct + "%</b> " +
-      "You can test your microphone now; speaking starts working when the download finishes. " +
-      "The app is not listening yet.";
+      "while you speak. For a real conversation, use <b>Start Live Conversation</b> in Client Role Play." +
+      testBtn;
+  else if (modelState.status === "fallback-ready")
+    html = "<b>Fast model active — you can practice now.</b> " +
+      esc(modelState.msg || FALLBACK_NOTICE) + testBtn;
+  else if (modelState.status === "downloading" || modelState.status === "preparing"){
+    if (whisperPipe)
+      html = "<b>Fast model active — you can practice now.</b> The Accurate model is " +
+        "downloading in the background (" + modelState.pct + "%). " +
+        esc(modelState.msg || "") + testBtn;
+    else
+      html = "<b>" + esc(modelState.msg ||
+          ("Downloading speech model (one time only, " + info.size + ")… " + modelState.pct + "%")) +
+        "</b> You can test your microphone now; speaking starts working when the model is " +
+        "ready. The app is not listening yet." + testBtn;
+  }
   else if (modelState.status === "error")
-    html = "<b>Speech model problem.</b> " + modelState.msg +
+    html = "<b>Speech model problem.</b> " + esc(modelState.msg) +
       " <button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Open Mic Test</button>";
   else
     html = "<b>Before you speak:</b> test your microphone first. The first speaking session downloads " +
       "the " + info.label + " speech model once (" + info.size + ", internet needed), then your words " +
-      "are written live inside the app. " +
-      "<button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
+      "are written live inside the app." + testBtn;
   document.querySelectorAll(".mic-note").forEach(function(n){ n.innerHTML = html; });
 }
 document.addEventListener("click", function(ev){
@@ -1647,81 +1739,294 @@ document.addEventListener("click", function(ev){
     }, 80);
   }
 });
-function ensureModel(){
-  var quality = speechSettings.quality;
-  if (whisperPipe && loadedQuality === quality) return Promise.resolve(whisperPipe);
-  if (whisperPromise && promiseQuality === quality) return whisperPromise;
-  var previous = whisperPromise;
-  promiseQuality = quality;
-  modelState = { status:"downloading", pct:0, msg:"" };
-  renderModelStatus();
-  whisperPromise = (async function(){
-    if (previous){ try { await previous; } catch(e){} }
-    if (whisperPipe && loadedQuality !== quality){
-      try { if (whisperPipe.dispose) await whisperPipe.dispose(); } catch(e){}
-      whisperPipe = null; loadedQuality = "";
+function loadTransformers(){
+  if (!transformersPromise){
+    transformersPromise = import(WHISPER_CDN).catch(function(err){
+      transformersPromise = null;
+      throw err;
+    });
+  }
+  return transformersPromise;
+}
+function waitWithStatus(seconds, makeText, quality){
+  return new Promise(function(resolve){
+    var left = seconds;
+    function tick(){
+      modelState = { status:"downloading", pct:modelState.pct || 0,
+        msg:makeText(left), quality:quality, host:modelState.host || "" };
+      renderModelStatus();
+      if (left <= 0){ resolve(); return; }
+      left--;
+      setTimeout(tick, 1000);
     }
-    if (whisperPipe && loadedQuality === quality) return whisperPipe;
-    var mod = await import(WHISPER_CDN);
-    var env = mod.env;
-    env.allowLocalModels = false;
-    env.useBrowserCache = true;
+    tick();
+  });
+}
+/* One full load of a model quality, with retry + mirror fallback.
+   Attempt plan (online): main host, main host again after 5s, mirror
+   after 15s, mirror again after 30s — 4 tries in total. A remembered
+   successful host goes first so cached files are reused. The Fast
+   fallback load uses a shorter plan (both hosts, one short wait) so the
+   user can talk as soon as possible. Offline, each host is tried once
+   with no waits, purely to hit the cache. */
+async function loadModelQuality(quality, opts){
+  opts = opts || {};
+  var info = SPEECH_MODELS[quality];
+  var hosts = orderedModelHosts();
+  var plan;
+  if (navigator.onLine === false)
+    plan = [{ host:hosts[0], wait:0 }, { host:hosts[1], wait:0 }];
+  else if (opts.fallbackAttempt)
+    plan = [{ host:hosts[0], wait:0 }, { host:hosts[1], wait:5 }];
+  else
+    plan = [{ host:hosts[0], wait:0 }, { host:hosts[0], wait:5 },
+            { host:hosts[1], wait:15 }, { host:hosts[1], wait:30 }];
+  var lastErr = null;
+  for (var i = 0; i < plan.length; i++){
+    var host = plan[i].host;
+    if (i > 0 && plan[i].wait > 0){
+      var status = errorHttpStatus(lastErr);
+      var reason = status === 429 ?
+          "Server is busy (error 429 — too many requests). This is not your internet." :
+        status >= 500 ?
+          "Model server has a problem (error " + status + "). This is not your internet." :
+          "Connection to the model server failed.";
+      var switching = plan[i].host.id !== plan[i - 1].host.id ?
+        " Switching to the " + host.label + "." : "";
+      var tryNo = i + 1, tryTotal = plan.length;
+      await waitWithStatus(plan[i].wait, function(left){
+        return reason + switching + " Retrying in " + left + "s (try " + tryNo +
+          " of " + tryTotal + ")…";
+      }, quality);
+    }
     try {
-      env.backends.onnx.wasm.wasmPaths = WHISPER_CDN + "/dist/";
-      env.backends.onnx.wasm.proxy = false;
-      env.backends.onnx.wasm.numThreads =
-        window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
-    } catch(e){}
-    var files = {};
-    var pipe = await mod.pipeline("automatic-speech-recognition", SPEECH_MODELS[quality].id, {
-      quantized: true,
-      progress_callback: function(p){
-        if (p && p.file && p.total){
-          files[p.file] = { loaded:p.loaded || 0, total:p.total };
-          var loaded = 0, total = 0;
-          Object.keys(files).forEach(function(k){ loaded += files[k].loaded; total += files[k].total; });
-          if (total > 0 && promiseQuality === quality){
-            modelState.pct = Math.min(99, Math.round(loaded / total * 100));
-            renderModelStatus();
+      modelState = { status:"downloading", pct:0, quality:quality, host:host.id,
+        msg:(opts.fallbackAttempt ?
+          "Loading the Fast speech model so you can practice now" :
+          "Downloading the " + info.label + " speech model (one time only, " + info.size + ")") +
+          " from the " + host.label + "… 0%" };
+      renderModelStatus();
+      var mod = await loadTransformers();
+      var env = mod.env;
+      env.allowLocalModels = false;
+      env.useBrowserCache = true;
+      env.remoteHost = host.url;
+      env.remotePathTemplate = "{model}/resolve/{revision}/";
+      try {
+        env.backends.onnx.wasm.wasmPaths = WHISPER_CDN + "/dist/";
+        env.backends.onnx.wasm.proxy = false;
+        env.backends.onnx.wasm.numThreads =
+          window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+      } catch(e){}
+      var files = {};
+      var pipe = await mod.pipeline("automatic-speech-recognition", info.id, {
+        quantized: true,
+        progress_callback: function(p){
+          if (p && p.file && p.total){
+            files[p.file] = { loaded:p.loaded || 0, total:p.total };
+            var loaded = 0, total = 0;
+            Object.keys(files).forEach(function(k){
+              loaded += files[k].loaded; total += files[k].total;
+            });
+            if (total > 0 && modelState.status === "downloading" &&
+                modelState.quality === quality){
+              modelState.pct = Math.min(99, Math.round(loaded / total * 100));
+              modelState.msg = (opts.fallbackAttempt ?
+                "Loading the Fast speech model so you can practice now" :
+                "Downloading the " + info.label + " speech model (one time only, " +
+                  info.size + ")") +
+                " from the " + host.label + "… " + modelState.pct + "%" +
+                (whisperPipe ? " You can keep practicing with the Fast model meanwhile." :
+                  " Keep the internet on — you can test your microphone while it downloads.");
+              renderModelStatus();
+            }
           }
         }
-      }
-    });
-    /* Warm up the engine on half a second of silence so the first real
-       sentence is transcribed without a long first-run delay. */
-    modelState = { status:"preparing", pct:99, msg:"" };
-    renderModelStatus();
-    try {
-      await pipe(new Float32Array(8000), {
-        chunk_length_s:30, stride_length_s:5,
-        language:"english", task:"transcribe", return_timestamps:false
       });
-    } catch(e){}
-    whisperPipe = pipe;
-    loadedQuality = quality;
-    if (speechSettings.quality === quality){
-      modelState = { status:"ready", pct:100, msg:"" };
+      /* Warm up the engine on half a second of silence so the first real
+         sentence is transcribed without a long first-run delay. */
+      modelState = { status:"preparing", pct:99, quality:quality, host:host.id,
+        msg:"Speech model downloaded. Preparing it for fast first use…" };
       renderModelStatus();
+      try {
+        await pipe(new Float32Array(8000), {
+          chunk_length_s:30, stride_length_s:5,
+          language:"english", task:"transcribe", return_timestamps:false
+        });
+      } catch(e){}
+      return { pipe:pipe, host:host.id };
+    } catch(err){
+      lastErr = err;
+      /* A non-retryable error (e.g. file not found) will not fix itself
+         on the same host — jump straight to the other host's attempt. */
+      if (!isRetryableModelError(err) && navigator.onLine !== false){
+        var nextOther = -1;
+        for (var j = i + 1; j < plan.length; j++)
+          if (plan[j].host.id !== host.id){ nextOther = j; break; }
+        if (nextOther === -1) break;
+        plan[nextOther].wait = 0;
+        i = nextOther - 1;
+      }
     }
-    return pipe;
-  })().catch(function(err){
-    if (promiseQuality === quality){ whisperPromise = null; promiseQuality = ""; }
-    modelState = { status:"error", pct:0, msg:modelErrorMessage(err) };
-    renderModelStatus();
-    throw err;
-  });
+  }
+  throw lastErr || new Error("download failed");
+}
+function activateModel(result, quality, isFallback){
+  var old = whisperPipe;
+  whisperPipe = result.pipe;
+  loadedQuality = quality;
+  /* Remember what worked, so the next start loads from cache on the
+     same host instead of downloading again. */
+  speechSettings.host = result.host;
+  speechSettings.cachedQuality = quality;
+  speechSettings.fallback = !!isFallback;
+  saveSpeechSettings();
+  modelState = isFallback ?
+    { status:"fallback-ready", pct:100, msg:FALLBACK_NOTICE, quality:quality, host:result.host } :
+    { status:"ready", pct:100, msg:"", quality:quality, host:result.host };
+  renderModelStatus();
+  if (old && old !== result.pipe){
+    /* Dispose the replaced model later, not instantly, so a sentence
+       still being transcribed with it is not cut off. */
+    setTimeout(function(){
+      try { if (old.dispose) old.dispose(); } catch(e){}
+    }, 20000);
+  }
+  return result.pipe;
+}
+/* Retry the preferred (Accurate) model while the Fast fallback keeps
+   working, then swap over silently when it arrives. */
+function startBackgroundUpgrade(){
+  var quality = speechSettings.quality;
+  if (upgradePromise) return upgradePromise;
+  if (!whisperPipe || loadedQuality === quality)
+    return Promise.resolve(whisperPipe);
+  upgradeTriedThisSession = true;
+  upgradeQuality = quality;
+  upgradePromise = (async function(){
+    try {
+      var result = await loadModelQuality(quality, {});
+      return activateModel(result, quality, false);
+    } catch(err){
+      if (whisperPipe && loadedQuality !== speechSettings.quality){
+        modelState = { status:"fallback-ready", pct:100, quality:loadedQuality,
+          host:speechSettings.host,
+          msg:FALLBACK_NOTICE + " (Last try: " +
+            modelErrorMessage(err, quality).replace(/,?\s*(then\s+)?press Try Download Again\.?/i, "") + ")" };
+      } else if (whisperPipe){
+        modelState = { status:"ready", pct:100, msg:"", quality:loadedQuality,
+          host:speechSettings.host };
+      }
+      renderModelStatus();
+      throw err;
+    } finally {
+      upgradePromise = null;
+      upgradeQuality = "";
+    }
+  })();
+  return upgradePromise;
+}
+function ensureModel(opts){
+  opts = opts || {};
+  var quality = speechSettings.quality;
+  if (whisperPipe && loadedQuality === quality) return Promise.resolve(whisperPipe);
+  if (whisperPipe && !opts.force){
+    /* Fast fallback is active: talk now, never block on Accurate. */
+    return Promise.resolve(whisperPipe);
+  }
+  if (upgradePromise){
+    if (opts.force && upgradeQuality !== quality)
+      return upgradePromise.catch(function(){}).then(function(){
+        return ensureModel({ force:true });
+      });
+    return opts.force ? upgradePromise : Promise.resolve(whisperPipe);
+  }
+  if (whisperPipe && opts.force) return startBackgroundUpgrade();
+  if (whisperPromise){
+    if (opts.force && promiseQuality !== quality)
+      return whisperPromise.catch(function(){}).then(function(){
+        return ensureModel({ force:true });
+      });
+    return whisperPromise;
+  }
+  promiseQuality = quality;
+  whisperPromise = (async function(){
+    /* Known fallback from a previous session: load the cached Fast model
+       first so the user can talk immediately, then retry Accurate in
+       the background and swap over when it downloads. */
+    if (!opts.force && quality === "base" && speechSettings.fallback &&
+        speechSettings.cachedQuality === "tiny"){
+      try {
+        var fast = await loadModelQuality("tiny", { fallbackAttempt:true });
+        var pipe = activateModel(fast, "tiny", true);
+        if (!upgradeTriedThisSession)
+          startBackgroundUpgrade().catch(function(){});
+        return pipe;
+      } catch(e){ /* Fast cache missed too — fall through to Accurate. */ }
+    }
+    try {
+      var result = await loadModelQuality(quality, {});
+      return activateModel(result, quality, false);
+    } catch(err){
+      if (quality === "base"){
+        upgradeTriedThisSession = true; /* just tried — retry next start / manually */
+        /* Accurate could not download (e.g. server busy with 429):
+           load Fast instead so practice can start right away. */
+        try {
+          var fb = await loadModelQuality("tiny", { fallbackAttempt:true });
+          return activateModel(fb, "tiny", true);
+        } catch(fbErr){
+          modelState = { status:"error", pct:0, quality:quality, host:"",
+            msg:modelErrorMessage(err, quality) +
+              " The Fast model also could not load (" + cleanErrorText(fbErr) + ")." };
+          renderModelStatus();
+          throw err;
+        }
+      }
+      modelState = { status:"error", pct:0, quality:quality, host:"",
+        msg:modelErrorMessage(err, quality) };
+      renderModelStatus();
+      throw err;
+    }
+  })();
+  var mine = whisperPromise;
+  function clearMine(){
+    if (whisperPromise === mine){ whisperPromise = null; promiseQuality = ""; }
+  }
+  mine.then(clearMine, clearMine);
   return whisperPromise;
 }
 /* Preload/warm the model when entering a speaking screen, so it is ready
    before the first sentence instead of downloading on first speak. */
-function warmModel(){ ensureModel().catch(function(){}); }
+function warmModel(){
+  if (whisperPipe && loadedQuality !== speechSettings.quality &&
+      !upgradeTriedThisSession && !upgradePromise)
+    startBackgroundUpgrade().catch(function(){});
+  else
+    ensureModel().catch(function(){});
+}
 function setSpeechQuality(quality){
-  if (!SPEECH_MODELS[quality] || quality === speechSettings.quality) return;
+  if (!SPEECH_MODELS[quality]) return;
+  if (quality === speechSettings.quality && whisperPipe &&
+      loadedQuality === quality) return;
   speechSettings.quality = quality;
+  if (whisperPipe && loadedQuality === quality){
+    /* The already-active model is now the chosen one (e.g. user picks
+       Fast while the Fast fallback is running). */
+    speechSettings.fallback = false;
+    speechSettings.cachedQuality = quality;
+    saveSpeechSettings();
+    modelState = { status:"ready", pct:100, msg:"", quality:quality,
+      host:speechSettings.host };
+    renderModelStatus();
+    return;
+  }
   saveSpeechSettings();
-  modelState = { status:"not-downloaded", pct:0, msg:"" };
-  renderModelStatus();
-  ensureModel().catch(function(){});
+  if (!whisperPipe && !whisperPromise && !upgradePromise){
+    modelState = { status:"not-downloaded", pct:0, msg:"", quality:"", host:"" };
+    renderModelStatus();
+  }
+  ensureModel({ force:true }).catch(function(){});
 }
 function setMicSensitivity(v){
   speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +v || 1.4));
@@ -1888,9 +2193,11 @@ function updateLiveMeta(sess){
   var secs = Math.max(0, Math.round((Date.now() - sess.startedAt) / 1000));
   var words = normWords(sess.text).length;
   var state;
-  if (modelState.status === "downloading" || modelState.status === "preparing")
-    state = "Downloading speech model (one time only)… " + modelState.pct +
-      "% — keep speaking, your voice is being recorded and will be written when it is ready.";
+  if (!whisperPipe &&
+      (modelState.status === "downloading" || modelState.status === "preparing"))
+    state = (modelState.msg || ("Downloading speech model (one time only)… " +
+      modelState.pct + "%")) +
+      " Keep speaking, your voice is being recorded and will be written when it is ready.";
   else if (sess.pending > 0) state = "Listening… writing your words…";
   else if (sess.speaking && sess.recentPeak < speechThreshold(sess) * 1.7)
     state = "Listening… speak a little closer to the microphone.";
@@ -2343,8 +2650,10 @@ function createLiveConversation(cfg){
   function stateLabel(state){
     var who = cfg.personaLabel;
     if (state === "downloading")
-      return "Downloading speech model (one time only, " + modelInfo().size + ")… " +
-        modelState.pct + "% — the conversation starts when it is ready. Not listening yet.";
+      return (modelState.msg ||
+        ("Downloading speech model (one time only, " + modelInfo().size + ")… " +
+         modelState.pct + "%")) +
+        " The conversation starts when it is ready. Not listening yet.";
     if (state === "speaking") return who + " speaking… listen, or speak / press Interrupt to reply.";
     if (state === "listening") return "Listening… speak now. Stop talking for a moment and your reply sends by itself.";
     if (state === "writing") return "Writing your words…";
@@ -2423,12 +2732,13 @@ function createLiveConversation(cfg){
     if (ctl.active) return;
     ctl.active = true;
     ctl.errorMsg = "";
-    if (modelState.status !== "ready"){
+    if (!whisperPipe){
       ctl.render("downloading");
       try { await ensureModel(); }
       catch(e){
         ctl.active = false;
-        ctl.errorMsg = modelState.msg || "The speech model could not download. Check your internet and try again.";
+        ctl.errorMsg = modelState.msg ||
+          "The speech model could not download. Open Speak & Score and press Try Download Again.";
         ctl.render("error");
         return;
       }
@@ -2643,11 +2953,22 @@ async function recordAndPlayBack(){
   $("micRecordBtn").addEventListener("click", recordAndPlayBack);
   $("modelBtn").addEventListener("click", function(){
     setMicStatus("Downloading the " + modelInfo().label + " speech model (one time only, " +
-      modelInfo().size + "). Keep the internet on — you can test your microphone while it downloads.");
-    ensureModel().then(function(){
-      setMicStatus("<b>Speech model ready ✓</b> Now test your microphone, then start speaking — " +
-        "your words will be written live.", "status-ok");
-    }).catch(function(){});
+      modelInfo().size + "). If the server is busy the app retries and tries a mirror " +
+      "server by itself — you can test your microphone while it downloads.");
+    ensureModel({ force:true }).then(function(){
+      if (loadedQuality !== speechSettings.quality)
+        setMicStatus("<b>Fast model active — you can practice now.</b> " +
+          esc(FALLBACK_NOTICE), "status-warn");
+      else
+        setMicStatus("<b>Speech model ready ✓</b> Now test your microphone, then start speaking — " +
+          "your words will be written live.", "status-ok");
+    }).catch(function(){
+      if (whisperPipe)
+        setMicStatus("<b>Fast model active — you can practice now.</b> " +
+          esc(modelState.msg || FALLBACK_NOTICE), "status-warn");
+      else
+        setMicStatus("<b>Speech model problem.</b> " + esc(modelState.msg), "status-bad");
+    });
   });
   var dashBtn = $("dashMicBtn");
   if (dashBtn) dashBtn.addEventListener("click", function(){
@@ -4125,7 +4446,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.3.0";
+  var FALLBACK_VERSION = "1.3.1";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
