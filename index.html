@@ -249,6 +249,25 @@ input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
 .voicegrid label{display:block;font-weight:700;margin-bottom:6px}
 #micPlayback{width:100%;margin-top:12px}
 .version{color:var(--soft);font-size:13px;padding:10px;text-align:center}
+/* app update */
+nav.tabs button{position:relative}
+.update-dot{display:none;position:absolute;top:8px;right:10px;width:11px;height:11px;border-radius:50%;
+  background:var(--amber);border:2px solid var(--bg)}
+.update-dot.show{display:block}
+.update-banner{display:none;background:rgba(251,191,36,.13);border:1px solid var(--amber);
+  border-radius:var(--radius);padding:16px 18px;margin:18px 0;color:#fde68a}
+.update-banner.show{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.update-banner .grow{flex:1 1 240px;min-width:0}
+.update-banner b{color:var(--text);font-size:19px}
+.update-card{border-color:rgba(45,212,191,.5)}
+.update-status{font-size:20px;font-weight:800;margin:10px 0 4px;overflow-wrap:break-word}
+.update-progress{display:none;height:18px;background:var(--card3);border:1px solid var(--line);
+  border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.update-progress.show{display:block}
+.update-progress i{display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,var(--teal),var(--green));transition:width .3s ease}
+.btn.big{font-size:19px;padding:14px 24px}
+@media (max-width:900px){.update-dot{top:5px;right:6px}}
 @media (max-width:900px){
   .layout{display:block}
   aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);
@@ -283,9 +302,10 @@ input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
     <button data-view="cold">Cold Calling Trainer</button>
     <button data-view="client">Client Role Play</button>
     <button data-view="timer">Timer &amp; Resources</button>
+    <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version">v1.1.0</div>
+  <div class="version" id="sideVersion">v1.2.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -294,6 +314,11 @@ input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
   <h1>Speak English with <span class="hl">confidence</span> in 90 days</h1>
   <p class="lead">One focused hour a day: a guided lesson, sentence practice, speaking with a live
      score, listening and revision. Follow the day, tick the steps, and keep the streak alive.</p>
+  <div class="update-banner" id="updateBanner" role="status">
+    <div class="grow"><b id="updateBannerTitle">A new update is available.</b><br>
+      <span id="updateBannerText">Open App Update to download it.</span></div>
+    <button class="btn amber big" id="updateBannerBtn">Update Now</button>
+  </div>
   <div class="stats">
     <div class="stat"><div class="num b" id="stDay">1</div><div class="lbl">Current day (of 90)</div></div>
     <div class="stat"><div class="num g" id="stDone">0</div><div class="lbl">Days completed</div></div>
@@ -308,6 +333,18 @@ input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
     <p class="muted" id="dashModelStatus" style="margin:0"></p>
     <div class="rowbtns">
       <button class="btn teal" id="dashMicBtn" style="font-size:18px">Test My Microphone</button>
+    </div>
+  </div>
+
+  <div class="card update-card">
+    <h2>App Update</h2>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.2.0</b></p>
+    <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
+    <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
+    <div class="rowbtns">
+      <button class="btn teal big" id="dashCheckBtn">Check for Updates</button>
+      <button class="btn amber big" id="dashDownloadBtn" style="display:none">Download Update</button>
+      <button class="btn primary big" id="dashInstallBtn" style="display:none;width:auto">Restart &amp; Install</button>
     </div>
   </div>
 
@@ -762,9 +799,35 @@ input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
   </div>
 </section>
 
+<!-- ================= APP UPDATE ================= -->
+<section class="view" id="view-update">
+  <h1>App <span class="hl">Update</span></h1>
+  <p class="lead">Keep the app up to date. When a new version is released, download it here
+     and restart — your progress stays saved.</p>
+  <div class="card update-card">
+    <h2>Software Update</h2>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.2.0</b></p>
+    <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
+    <p class="muted" id="updateDetail" style="margin:0"></p>
+    <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
+    <div class="rowbtns">
+      <button class="btn teal big" id="checkUpdateBtn">Check for Updates</button>
+      <button class="btn amber big" id="downloadUpdateBtn" style="display:none">Download Update</button>
+      <button class="btn primary big" id="installUpdateBtn" style="display:none;width:auto">Restart &amp; Install</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>How Updating Works</h3>
+    <p class="muted"><b>1.</b> Press <b>Check for Updates</b>. The app checks for a new version.</p>
+    <p class="muted"><b>2.</b> If an update is available, press <b>Download Update</b> and wait for the download to finish.</p>
+    <p class="muted" style="margin-bottom:0"><b>3.</b> Press <b>Restart &amp; Install</b>. The app restarts with the new version.
+       The app also checks once by itself when it starts.</p>
+  </div>
+</section>
+
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · v1.1.0</div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.2.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -2110,7 +2173,7 @@ function renderHistory(){
 <script>
 "use strict";
 /* ================= TABS ================= */
-var VIEWS = ["dashboard","speak","stories","vocabulary","dictionary","picture","news","cold","client","timer"];
+var VIEWS = ["dashboard","speak","stories","vocabulary","dictionary","picture","news","cold","client","timer","update"];
 function showView(name){
   document.querySelectorAll("#tabs button").forEach(function(b){
     b.classList.toggle("active", b.getAttribute("data-view") === name);
@@ -3424,6 +3487,191 @@ renderCold();
 setTimer(20, "Guided Lesson");
 $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
   { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+</script>
+<script>
+"use strict";
+/* ================= APP UPDATE ================= */
+(function(){
+  var FALLBACK_VERSION = "1.2.0";
+  var api = (typeof window !== "undefined") ? window.appUpdater : null;
+  var supported = !!(api && typeof api.check === "function");
+  var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
+  var userChecked = false;
+
+  function $(id){ return document.getElementById(id); }
+  function fmtVersion(v){
+    v = String(v == null ? "" : v).trim();
+    if (!v) return "";
+    return v.charAt(0) === "v" || v.charAt(0) === "V" ? v : "v" + v;
+  }
+  function setCurrentVersion(v){
+    var label = fmtVersion(v) || ("v" + FALLBACK_VERSION);
+    ["currentVersion","dashCurrentVersion","sideVersion","footVersion"].forEach(function(id){
+      var el = $(id); if (el) el.textContent = label;
+    });
+  }
+
+  function render(){
+    var status = state.status;
+    var ver = fmtVersion(state.version);
+    var title = "", detail = "";
+    if (status === "unsupported"){
+      title = "Updates work in the installed Windows app.";
+      detail = "You are using the browser preview, so there is nothing to update here.";
+    } else if (status === "checking"){
+      title = "Checking for updates…";
+      detail = "Please wait a moment.";
+    } else if (status === "not-available"){
+      title = "You are up to date ✓";
+      detail = "You already have the latest version.";
+    } else if (status === "available"){
+      title = "Update available" + (ver ? ": " + ver : "") + " 🎉";
+      detail = "Press Download Update to get the new version.";
+    } else if (status === "downloading"){
+      title = "Downloading update… " + Math.round(state.percent) + "%";
+      detail = "Please keep the app open until the download finishes.";
+    } else if (status === "downloaded"){
+      title = "Update ready" + (ver ? ": " + ver : "") + " ✓";
+      detail = "Press Restart & Install to finish. Your progress stays saved.";
+    } else if (status === "error"){
+      title = "Could not check for updates.";
+      detail = (state.message ? state.message + " " : "") +
+        "Check your internet connection, then press Check for Updates to try again.";
+    } else {
+      title = "Press Check for Updates to see if a new version is ready.";
+      detail = state.message || "";
+    }
+
+    [["updateStatus","updateDetail"],["dashUpdateStatus",null]].forEach(function(pair){
+      var t = $(pair[0]); if (t) t.textContent = title;
+      if (pair[1]){ var d = $(pair[1]); if (d) d.textContent = detail; }
+    });
+
+    var busy = status === "checking" || status === "downloading";
+    [["checkUpdateBtn","downloadUpdateBtn","installUpdateBtn"],
+     ["dashCheckBtn","dashDownloadBtn","dashInstallBtn"]].forEach(function(ids){
+      var check = $(ids[0]), dl = $(ids[1]), inst = $(ids[2]);
+      if (check){
+        check.disabled = !supported || busy;
+        check.textContent = status === "checking" ? "Checking…" :
+          status === "error" ? "Try Again — Check for Updates" : "Check for Updates";
+        check.style.display = (status === "available" || status === "downloaded" || status === "downloading") ? "none" : "";
+      }
+      if (dl){
+        dl.style.display = status === "available" ? "" : "none";
+        dl.disabled = !supported;
+      }
+      if (inst){
+        inst.style.display = status === "downloaded" ? "" : "none";
+        inst.disabled = !supported;
+      }
+    });
+
+    [["updateProgress","updateFill"],["dashUpdateProgress","dashUpdateFill"]].forEach(function(pair){
+      var bar = $(pair[0]), fill = $(pair[1]);
+      if (bar) bar.classList.toggle("show", status === "downloading");
+      if (fill) fill.style.width = Math.max(0, Math.min(100, state.percent || 0)) + "%";
+    });
+
+    var hasUpdate = status === "available" || status === "downloaded";
+    var dot = $("updateDot"); if (dot) dot.classList.toggle("show", hasUpdate);
+    var banner = $("updateBanner");
+    if (banner){
+      banner.classList.toggle("show", hasUpdate);
+      var bt = $("updateBannerTitle"), bx = $("updateBannerText"), bb = $("updateBannerBtn");
+      if (status === "downloaded"){
+        if (bt) bt.textContent = "Update ready" + (ver ? ": " + ver : "") + " ✓";
+        if (bx) bx.textContent = "Restart the app to finish installing.";
+        if (bb) bb.textContent = "Restart & Install";
+      } else {
+        if (bt) bt.textContent = "A new update is available" + (ver ? ": " + ver : "") + ".";
+        if (bx) bx.textContent = "Download it now to get the latest improvements.";
+        if (bb) bb.textContent = "Update Now";
+      }
+    }
+  }
+
+  function applyStatus(s, fromAuto){
+    if (!s || typeof s !== "object") return;
+    var status = s.status || "idle";
+    if (status === "error" && fromAuto && !userChecked){
+      /* Silent auto-check: no alarm banner, just a calm hint. */
+      state = { status:"idle", version:"", percent:0,
+        message:"Automatic check could not finish. Press Check for Updates to try again." };
+    } else {
+      state = {
+        status: status,
+        version: s.version || state.version || "",
+        percent: (typeof s.percent === "number" && isFinite(s.percent)) ? s.percent :
+          (status === "downloaded" ? 100 : state.percent || 0),
+        message: s.message || ""
+      };
+      if (status === "checking" || status === "not-available") state.percent = 0;
+    }
+    render();
+  }
+
+  function doCheck(fromAuto){
+    if (!supported){ render(); return; }
+    if (!fromAuto) userChecked = true;
+    applyStatus({status:"checking"});
+    var result;
+    try { result = api.check(); }
+    catch (e){ applyStatus({status:"error", message:String(e && e.message || e || "")}, fromAuto); return; }
+    if (result && typeof result.then === "function"){
+      result.then(function(s){ applyStatus(s, fromAuto); },
+        function(e){ applyStatus({status:"error", message:String(e && e.message || e || "")}, fromAuto); });
+    }
+  }
+  function doDownload(){
+    if (!supported) return;
+    applyStatus({status:"downloading", percent:0, version:state.version});
+    try {
+      var r = api.download();
+      if (r && typeof r.catch === "function")
+        r.catch(function(e){ applyStatus({status:"error", message:String(e && e.message || e || "")}); });
+    } catch (e){ applyStatus({status:"error", message:String(e && e.message || e || "")}); }
+  }
+  function doInstall(){
+    if (!supported || typeof api.install !== "function") return;
+    try { api.install(); }
+    catch (e){ applyStatus({status:"error", message:String(e && e.message || e || "")}); }
+  }
+
+  ["checkUpdateBtn","dashCheckBtn"].forEach(function(id){
+    var el = $(id); if (el) el.addEventListener("click", function(){ doCheck(false); });
+  });
+  ["downloadUpdateBtn","dashDownloadBtn"].forEach(function(id){
+    var el = $(id); if (el) el.addEventListener("click", doDownload);
+  });
+  ["installUpdateBtn","dashInstallBtn"].forEach(function(id){
+    var el = $(id); if (el) el.addEventListener("click", doInstall);
+  });
+  var bannerBtn = $("updateBannerBtn");
+  if (bannerBtn) bannerBtn.addEventListener("click", function(){
+    if (state.status === "downloaded") doInstall();
+    else if (typeof showView === "function") showView("update");
+  });
+
+  setCurrentVersion(FALLBACK_VERSION);
+  render();
+
+  if (supported){
+    if (typeof api.getVersion === "function"){
+      try {
+        var gv = api.getVersion();
+        if (gv && typeof gv.then === "function")
+          gv.then(function(v){ if (v) setCurrentVersion(v); }, function(){});
+        else if (gv) setCurrentVersion(gv);
+      } catch (e){ /* keep fallback version */ }
+    }
+    if (typeof api.onStatus === "function"){
+      try { api.onStatus(function(s){ applyStatus(s, false); }); } catch (e){}
+    }
+    /* Auto-check once on start: silent if up to date, banner + badge if an update is ready. */
+    doCheck(true);
+  }
+})();
 </script>
 </body>
 </html>

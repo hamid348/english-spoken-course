@@ -1,6 +1,6 @@
 {
   "name": "english-spoken-course",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "90-Day English Spoken Course System by Hamid Raza - speaking practice, stories, vocabulary, dictionary, picture talk, tech news, cold calling and client role play.",
   "main": "main.js",
   "author": "Hamid Raza",
@@ -22,6 +22,7 @@
     "files": [
       "index.html",
       "main.js",
+      "preload.js",
       "package.json"
     ],
     "win": {

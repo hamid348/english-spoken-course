@@ -1,36 +1,74 @@
-const { app, BrowserWindow, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 let autoUpdater = null;
 try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
+let mainWindow = null;
+let updateDownloaded = false;
+
+function sendStatus(data) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('update:status', data);
+  }
+}
 
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1280, height: 860, minWidth: 900, minHeight: 620,
     title: 'English Spoken Course - By Hamid Raza',
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false }
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: path.join(__dirname, 'preload.js')
+    }
   });
-  win.loadFile(path.join(__dirname, 'index.html'));
-  // Allow microphone for speaking practice
-  win.webContents.session.setPermissionRequestHandler((wc, permission, callback) => {
+  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  mainWindow.webContents.session.setPermissionRequestHandler((wc, permission, callback) => {
     callback(permission === 'media' || permission === 'microphone');
   });
-  return win;
+  return mainWindow;
 }
 
+function setupUpdater() {
+  if (!autoUpdater) return;
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('checking-for-update', () => sendStatus({ status: 'checking' }));
+  autoUpdater.on('update-available', (info) => sendStatus({ status: 'available', version: info.version }));
+  autoUpdater.on('update-not-available', (info) => sendStatus({ status: 'not-available', version: info.version }));
+  autoUpdater.on('download-progress', (p) => sendStatus({ status: 'downloading', percent: Math.round(p.percent) }));
+  autoUpdater.on('update-downloaded', (info) => {
+    updateDownloaded = true;
+    sendStatus({ status: 'downloaded', version: info.version });
+  });
+  autoUpdater.on('error', (err) => sendStatus({ status: 'error', message: String(err && err.message || err) }));
+}
+
+ipcMain.handle('app:getVersion', () => app.getVersion());
+ipcMain.handle('update:check', async () => {
+  if (!autoUpdater || !app.isPackaged) return { status: 'error', message: 'Updates work in the installed Windows app.' };
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    const latest = result && result.updateInfo && result.updateInfo.version;
+    if (latest && latest !== app.getVersion()) return { status: 'available', version: latest };
+    return { status: 'not-available', version: app.getVersion() };
+  } catch (err) {
+    return { status: 'error', message: String(err && err.message || err) };
+  }
+});
+ipcMain.handle('update:download', async () => {
+  if (!autoUpdater || !app.isPackaged) return;
+  await autoUpdater.downloadUpdate();
+});
+ipcMain.handle('update:install', () => {
+  if (autoUpdater && updateDownloaded) autoUpdater.quitAndInstall();
+});
+
 app.whenReady().then(() => {
+  setupUpdater();
   createWindow();
   if (autoUpdater && app.isPackaged) {
-    autoUpdater.autoDownload = true;
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
-    autoUpdater.on('update-downloaded', () => {
-      dialog.showMessageBox({
-        type: 'info',
-        title: 'Update Ready',
-        message: 'A new version has been downloaded. Restart the app to update?',
-        buttons: ['Restart Now', 'Later']
-      }).then(r => { if (r.response === 0) autoUpdater.quitAndInstall(); });
-    });
+    setTimeout(() => { autoUpdater.checkForUpdates().catch(() => {}); }, 4000);
   }
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
