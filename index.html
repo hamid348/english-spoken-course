@@ -231,6 +231,24 @@ ul.tips li{margin:5px 0}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:22px;text-align:center;color:var(--muted)}
 footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#052e12;font-weight:800;
   text-decoration:none;border-radius:99px;padding:12px 26px}
+/* mic test, model download, voice settings */
+.micgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:14px}
+.micpanel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.micpanel h3{margin:0 0 8px}
+.levelmeter{height:24px;background:var(--card3);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.levelfill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--green) 55%,var(--amber) 80%,var(--red));transition:width .08s linear}
+.modelbar{height:16px;background:var(--card3);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.modelbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--green));transition:width .3s ease}
+.statusline{font-weight:700;margin:10px 0}
+.status-ok{color:#bbf7d0}.status-warn{color:#fde68a}.status-bad{color:#fecaca}
+.transcript.recording{border-color:var(--red)}
+.transcript .writing{color:var(--amber);font-style:italic}
+.live-meta{min-height:26px}
+input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
+.voicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.voicegrid label{display:block;font-weight:700;margin-bottom:6px}
+#micPlayback{width:100%;margin-top:12px}
+.version{color:var(--soft);font-size:13px;padding:10px;text-align:center}
 @media (max-width:900px){
   .layout{display:block}
   aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line);
@@ -266,7 +284,8 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
     <button data-view="client">Client Role Play</button>
     <button data-view="timer">Timer &amp; Resources</button>
   </nav>
-  <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Use Chrome for the microphone features.</div>
+  <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
+  <div class="version">v1.1.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -282,6 +301,15 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
   </div>
   <div class="pbar"><div class="pfill" id="pfill"></div></div>
   <div class="plabel"><span>Day 1 — Start</span><span id="plabelMid">0 of 90 days</span><span>Day 90 — Final speech</span></div>
+
+  <div class="card">
+    <h2>Microphone &amp; Voice Check</h2>
+    <p class="statusline" id="dashMicStatus">Before speaking, test your microphone so you know your voice is coming through clearly.</p>
+    <p class="muted" id="dashModelStatus" style="margin:0"></p>
+    <div class="rowbtns">
+      <button class="btn teal" id="dashMicBtn" style="font-size:18px">Test My Microphone</button>
+    </div>
+  </div>
 
   <div class="card">
     <div class="daynav">
@@ -352,6 +380,65 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
   <h1>Speak &amp; <span class="hl">Score</span></h1>
   <p class="lead">Press the microphone and speak English. The system writes your words
      <b>live</b> as you speak, then scores your fluency, vocabulary and sentence control.</p>
+  <div class="card" id="micCard">
+    <h2>Microphone Test &amp; Voice Settings</h2>
+    <p class="muted" style="margin-top:0">Do this once before speaking: test the microphone,
+       hear your own voice back, and download the speech model. After that, your words are
+       written <b>live</b> while you speak, in every speaking exercise.</p>
+    <div class="micgrid">
+      <div class="micpanel">
+        <h3>1. Test Your Microphone</h3>
+        <div class="levelmeter" aria-label="Microphone level"><div class="levelfill" id="micLevelFill"></div></div>
+        <div class="muted small" id="micLevelText">Press Test Microphone, then speak — this bar must move.</div>
+        <p class="statusline" id="micStatus">Microphone not tested yet.</p>
+        <p class="muted small" id="micDevices"></p>
+        <div class="rowbtns">
+          <button class="btn teal" id="micTestBtn">Test Microphone</button>
+          <button class="btn" id="micStopBtn" disabled>Stop Test</button>
+        </div>
+        <div class="rowbtns">
+          <button class="btn amber" id="micRecordBtn">Record 3 Seconds &amp; Play Back</button>
+        </div>
+        <audio id="micPlayback" controls style="display:none"></audio>
+      </div>
+      <div class="micpanel">
+        <h3>2. Speech Model</h3>
+        <p class="muted" style="margin-top:0">Your voice is turned into text inside the app by a
+           speech model. It downloads <b>once</b> (about 40 MB, internet needed), then works offline.</p>
+        <p class="statusline" id="modelStatus">Speech model: not downloaded yet.</p>
+        <div class="modelbar" id="modelProgressWrap" style="display:none"><i id="modelProgressBar"></i></div>
+        <div class="rowbtns">
+          <button class="btn teal" id="modelBtn">Download Speech Model</button>
+        </div>
+        <p class="muted small">Tip: start the download now, test your microphone while it finishes,
+           then speak. Words appear a few seconds behind your voice — keep talking naturally.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">3. Speaking Voice</h3>
+    <p class="muted" style="margin-top:0" id="voiceNote">The most natural English voice on this device is selected automatically.</p>
+    <div class="voicegrid">
+      <div>
+        <label for="voiceSelect">Teacher voice</label>
+        <select id="voiceSelect"></select>
+      </div>
+      <div>
+        <label for="voiceRate">Speaking speed — <span id="voiceRateVal">95%</span></label>
+        <input type="range" id="voiceRate" min="0.7" max="1.2" step="0.01" value="0.95" />
+      </div>
+      <div>
+        <label for="voicePitch">Voice pitch — <span id="voicePitchVal">100%</span></label>
+        <input type="range" id="voicePitch" min="0.7" max="1.3" step="0.01" value="1" />
+      </div>
+    </div>
+    <div class="rowbtns">
+      <button class="btn teal" id="voiceTest">Test Voice</button>
+      <button class="btn persona-btn" data-persona="teacher">Teacher Voice</button>
+      <button class="btn persona-btn" data-persona="client">Client Voice</button>
+      <button class="btn persona-btn" data-persona="owner">Business Owner Voice</button>
+    </div>
+    <p class="muted small">Client Role Play automatically uses the Client voice, and the Cold Calling
+       simulated call uses the Business Owner voice, so conversations feel like real people.</p>
+  </div>
   <div class="card">
     <h2>Your Topic</h2>
     <div class="prompt" id="promptTopic" style="font-size:23px;font-weight:800"></div>
@@ -365,7 +452,7 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
   <div class="card">
     <h2>Live Transcription</h2>
     <div class="note mic-note"></div>
-    <p class="muted" id="liveMeta">Aim for 60–120 seconds. Speak in full sentences and do not stop for small mistakes.</p>
+    <p class="muted live-meta" id="liveMeta">Aim for 60–120 seconds. Speak in full sentences and do not stop for small mistakes.</p>
     <div class="transcript" id="liveTranscript"></div>
     <div class="rowbtns">
       <button class="btn teal" id="speakStart" style="font-size:18px">Start Speaking</button>
@@ -479,6 +566,7 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
     <p class="muted" id="sceneHint">Describe the place, the people, the objects, the weather and what is happening. Aim for 6–10 sentences.</p>
     <div class="scenebox" id="sceneBox" aria-label="Generated scene to describe"></div>
     <div class="note mic-note"></div>
+    <p class="muted live-meta" id="picMeta">Press Start Describing and talk about the scene. Your words will be written live.</p>
     <div class="transcript" id="picTranscript" style="margin-top:14px"></div>
     <div class="rowbtns">
       <button class="btn teal" id="picStart" style="font-size:18px">Start Describing</button>
@@ -510,6 +598,7 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
        What happened? Why does it matter? What do you think will happen next?</p>
     <div class="prompt" id="newsTopic" style="font-size:20px;font-weight:800">No headline selected yet.</div>
     <div class="note mic-note"></div>
+    <p class="muted live-meta" id="newsMeta">Press Start Speaking and give your opinion. Your words will be written live.</p>
     <div class="transcript" id="newsTranscript" style="margin-top:14px"></div>
     <div class="rowbtns">
       <button class="btn teal" id="newsStart">Start Speaking</button>
@@ -675,7 +764,7 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b></div>
+  <div>Developed by <b>Hamid Raza</b> · v1.1.0</div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1107,28 +1196,355 @@ function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
 
-/* ================= TEXT TO SPEECH ================= */
-function speak(text, rate){
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  var chunks = String(text).match(/[^.!?]+[.!?]+|\S[^.!?]*$/g) || [text];
-  chunks.forEach(function(c){
-    var u = new SpeechSynthesisUtterance(c.trim());
-    u.lang = "en-US"; u.rate = rate || 0.85;
-    var vs = speechSynthesis.getVoices();
-    for (var i=0;i<vs.length;i++){ if (/en[-_]US/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
-    speechSynthesis.speak(u);
-  });
+/* ================= VOICE SETTINGS + TEXT TO SPEECH ================= */
+/* Natural-voice text to speech: best available English voice is picked
+   automatically (neural/natural voices first), the user can choose a voice,
+   speed and pitch, and client / business-owner personas sound different
+   from the teacher voice. */
+var IS_ELECTRON = /Electron/i.test(navigator.userAgent || "");
+var VOICE_KEY = "english-voice-settings-v1";
+var voiceSettings = { voiceName:"", rate:0.95, pitch:1.0 };
+try {
+  var savedVoice = JSON.parse(localStorage.getItem(VOICE_KEY) || "null");
+  if (savedVoice) {
+    if (savedVoice.voiceName) voiceSettings.voiceName = savedVoice.voiceName;
+    if (savedVoice.rate) voiceSettings.rate = Math.min(1.2, Math.max(0.7, +savedVoice.rate));
+    if (savedVoice.pitch) voiceSettings.pitch = Math.min(1.3, Math.max(0.7, +savedVoice.pitch));
+  }
+} catch(e){}
+function saveVoiceSettings(){ try { localStorage.setItem(VOICE_KEY, JSON.stringify(voiceSettings)); } catch(e){} }
+var allVoices = [];
+function voiceScore(v){
+  var name = (v.name || "").toLowerCase(), score = 0;
+  if (/natural|neural|online/.test(name)) score += 60;
+  if (/(aria|jenny|guy|christopher|eric|ryan|michelle|ana|emma|brian|amy|joanna|salli|matthew|ivy|kendra|kimberly|justin|joey)/.test(name)) score += 45;
+  if (/google us english/.test(name)) score += 42;
+  if (/google/.test(name)) score += 30;
+  if (/microsoft/.test(name)) score += 14;
+  if (/(zira|david|mark|hazel|susan|george)/.test(name)) score += 8;
+  if (/^en[-_]us/i.test(v.lang)) score += 22;
+  else if (/^en[-_]gb/i.test(v.lang)) score += 14;
+  else if (/^en/i.test(v.lang)) score += 8;
+  if (v.localService === false) score += 6;
+  return score;
 }
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
+function englishVoices(){
+  return allVoices.filter(function(v){ return /^en/i.test(v.lang || ""); })
+    .sort(function(a,b){ return voiceScore(b) - voiceScore(a); });
+}
+function findVoiceByNames(names, excludeName){
+  var vs = englishVoices();
+  for (var n = 0; n < names.length; n++)
+    for (var i = 0; i < vs.length; i++)
+      if (vs[i].name.toLowerCase().indexOf(names[n]) >= 0 && vs[i].name !== excludeName) return vs[i];
+  return null;
+}
+function pickVoice(persona){
+  var vs = englishVoices();
+  if (!vs.length) return null;
+  var chosen = null, i;
+  for (i = 0; i < vs.length; i++) if (vs[i].name === voiceSettings.voiceName) chosen = vs[i];
+  if (persona === "client")
+    return findVoiceByNames(["guy","christopher","eric","ryan","david","mark","google us english"], null) || chosen || vs[0];
+  if (persona === "owner")
+    return findVoiceByNames(["ryan","eric","mark","david","guy","christopher","google uk english male","google us english"], null) || chosen || vs[0];
+  return chosen || vs[0];
+}
+var speakToken = 0, liveUtterances = [];
+function stopSpeaking(){
+  speakToken++;
+  liveUtterances = [];
+  if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch(e){} }
+}
+function speak(text, opts){
+  if (!("speechSynthesis" in window) || !text) return;
+  if (typeof opts === "number") opts = { rate: opts };
+  opts = opts || {};
+  var persona = opts.persona || "teacher";
+  /* Existing slow rates (story 0.82 etc.) scale with the user's speed setting. */
+  var rate = opts.rate ? opts.rate * (voiceSettings.rate / 0.95) : voiceSettings.rate;
+  var pitch = voiceSettings.pitch;
+  if (persona === "client"){ rate *= 1.0;  pitch *= 0.88; }
+  if (persona === "owner"){  rate *= 1.04; pitch *= 0.80; }
+  rate = Math.min(1.35, Math.max(0.6, rate));
+  pitch = Math.min(1.5, Math.max(0.6, pitch));
+  var voice = pickVoice(persona);
+  /* Natural chunks: one sentence at a time, long sentences split at commas,
+     with a short human pause between sentences. */
+  var sentences = String(text).replace(/\s+/g, " ").match(/[^.!?]+[.!?]+["']?|\S[^.!?]*$/g) || [String(text)];
+  var chunks = [];
+  sentences.forEach(function(s){
+    s = s.trim(); if (!s) return;
+    if (s.length <= 150) { chunks.push(s); return; }
+    var parts = s.split(/,\s+/), cur = "";
+    parts.forEach(function(p){
+      if ((cur + ", " + p).length > 130 && cur){ chunks.push(cur + ","); cur = p; }
+      else cur = cur ? cur + ", " + p : p;
+    });
+    if (cur) chunks.push(cur);
+  });
+  stopSpeaking();
+  var token = speakToken;
+  var idx = 0;
+  function next(){
+    if (token !== speakToken || idx >= chunks.length) return;
+    var u = new SpeechSynthesisUtterance(chunks[idx]);
+    u.lang = voice ? voice.lang : "en-US";
+    if (voice) u.voice = voice;
+    u.rate = rate; u.pitch = pitch; u.volume = 1;
+    liveUtterances.push(u);
+    var pause = /[.!?]["']?$/.test(chunks[idx]) ? 220 : 110;
+    idx++;
+    u.onend = function(){ setTimeout(next, pause); };
+    u.onerror = function(){ setTimeout(next, 60); };
+    try { speechSynthesis.speak(u); } catch(e){}
+  }
+  next();
+}
+function refreshVoices(){
+  if (!("speechSynthesis" in window)) return;
+  allVoices = speechSynthesis.getVoices() || [];
+  var sel = $("voiceSelect");
+  if (!sel) return;
+  var vs = englishVoices();
+  if (!vs.length){
+    sel.innerHTML = "<option value=''>No English voice found on this device</option>";
+    return;
+  }
+  if (!voiceSettings.voiceName || !vs.some(function(v){ return v.name === voiceSettings.voiceName; }))
+    voiceSettings.voiceName = vs[0].name;
+  sel.innerHTML = vs.map(function(v, i){
+    return "<option value='" + esc(v.name) + "'" +
+      (v.name === voiceSettings.voiceName ? " selected" : "") + ">" +
+      esc(v.name) + " (" + esc(v.lang) + ")" + (i === 0 ? " — recommended" : "") + "</option>";
+  }).join("");
+  var note = $("voiceNote");
+  if (note) note.textContent = vs.length + " English voice" + (vs.length === 1 ? "" : "s") +
+    " found on this device. The most natural one is selected automatically — try Test Voice, " +
+    "and pick another if you like it more.";
+}
+if ("speechSynthesis" in window){
+  refreshVoices();
+  speechSynthesis.onvoiceschanged = refreshVoices;
+  /* Chrome sometimes pauses long speech; nudge it awake. */
+  setInterval(function(){
+    try { if (speechSynthesis.speaking && !speechSynthesis.paused) speechSynthesis.resume(); } catch(e){}
+  }, 9000);
+}
+(function initVoiceUI(){
+  var sel = $("voiceSelect"), rate = $("voiceRate"), pitch = $("voicePitch");
+  if (!sel) return;
+  rate.value = voiceSettings.rate; pitch.value = voiceSettings.pitch;
+  function labels(){
+    $("voiceRateVal").textContent = Math.round(voiceSettings.rate * 100) + "%";
+    $("voicePitchVal").textContent = Math.round(voiceSettings.pitch * 100) + "%";
+  }
+  labels();
+  sel.addEventListener("change", function(){
+    voiceSettings.voiceName = sel.value; saveVoiceSettings();
+    speak("Hello. This is the voice you selected. Speak English with confidence, one sentence at a time.");
+  });
+  rate.addEventListener("input", function(){
+    voiceSettings.rate = +rate.value; saveVoiceSettings(); labels();
+  });
+  pitch.addEventListener("input", function(){
+    voiceSettings.pitch = +pitch.value; saveVoiceSettings(); labels();
+  });
+  $("voiceTest").addEventListener("click", function(){
+    speak("Hello, I am your English teacher. Today we will practise speaking slowly, clearly, and with confidence. Are you ready? Let us begin.");
+  });
+  document.querySelectorAll(".persona-btn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = b.getAttribute("data-persona");
+      if (p === "client")
+        speak("Hello, I run a restaurant. I am interested, but please tell me clearly how your service will help my business.", { persona:"client" });
+      else if (p === "owner")
+        speak("Hello, who is this? I am busy right now, so please tell me quickly what this is about.", { persona:"owner" });
+      else
+        speak("Hello, I am your English teacher. Listen carefully, then repeat after me, slowly and clearly.", { persona:"teacher" });
+    });
+  });
+})();
 
-/* ================= SPEECH RECOGNITION ================= */
+/* ================= SPEECH-TO-TEXT: IN-APP WHISPER =================
+   Browser speech recognition (webkitSpeechRecognition) does not work inside
+   the Electron Windows app, because it depends on Google's speech service.
+   So speech is transcribed inside the app with Whisper (transformers.js):
+   audio is captured in short segments while the user speaks, each segment
+   is transcribed in a queue, and the words are written live. The model
+   (about 40 MB) downloads once, then works offline from cache.
+   Browser recognition is kept only as a fallback outside Electron. */
 var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-document.querySelectorAll(".mic-note").forEach(function(n){
-  n.innerHTML = Recognition ?
-    "Microphone ready. Press a speak button, allow microphone access, and speak clearly in English. Google Chrome works best." :
-    "Voice features need a browser with speech recognition. Please open this system in <b>Google Chrome</b> and allow microphone access. Listening buttons and typing still work here.";
+var WHISPER_CDN = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
+var whisperPipe = null, whisperPromise = null;
+var modelState = { status:"not-downloaded", pct:0, msg:"" };
+
+function modelErrorMessage(err){
+  if (navigator.onLine === false)
+    return "You are offline. The speech model needs internet for its first download (one time only, about 40 MB). Connect to the internet, then press Download Speech Model.";
+  return "The speech model could not download. Check your internet connection, then press Download Speech Model to try again. (" +
+    esc(err && err.message ? err.message : "download failed") + ")";
+}
+function renderModelStatus(){
+  var statusEl = $("modelStatus"), btn = $("modelBtn"),
+      wrap = $("modelProgressWrap"), bar = $("modelProgressBar"),
+      dash = $("dashModelStatus");
+  var text = "", cls = "statusline";
+  if (modelState.status === "ready"){
+    text = "Speech model: Ready ✓ — your voice is written inside the app, even offline.";
+    cls += " status-ok";
+  } else if (modelState.status === "downloading"){
+    text = "Downloading speech model (one time only)… " + modelState.pct + "%";
+    cls += " status-warn";
+  } else if (modelState.status === "error"){
+    text = "Speech model: " + modelState.msg;
+    cls += " status-bad";
+  } else {
+    text = "Speech model: not downloaded yet. First download is about 40 MB and needs internet; after that it works offline.";
+  }
+  if (statusEl){ statusEl.textContent = text; statusEl.className = cls; }
+  if (dash) dash.textContent = text;
+  if (btn){
+    btn.disabled = modelState.status === "downloading" || modelState.status === "ready";
+    btn.textContent = modelState.status === "ready" ? "Speech Model Ready ✓" :
+      modelState.status === "downloading" ? "Downloading… " + modelState.pct + "%" :
+      modelState.status === "error" ? "Try Download Again" : "Download Speech Model";
+  }
+  if (wrap) wrap.style.display = modelState.status === "downloading" ? "block" : "none";
+  if (bar) bar.style.width = modelState.pct + "%";
+  updateMicNotes();
+}
+function updateMicNotes(){
+  var html;
+  if (modelState.status === "ready")
+    html = "<b>Microphone ready.</b> Press a speak button and talk — your words are written live " +
+      "while you speak, a few seconds behind your voice. <button type='button' class='btn goto-mic-test' " +
+      "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
+  else if (modelState.status === "downloading")
+    html = "<b>Downloading speech model (one time only)… " + modelState.pct + "%</b> " +
+      "You can test your microphone now; writing starts automatically when the download finishes.";
+  else if (modelState.status === "error")
+    html = "<b>Speech model problem.</b> " + modelState.msg +
+      " <button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Open Mic Test</button>";
+  else
+    html = "<b>Before you speak:</b> test your microphone first. The first speaking session downloads " +
+      "the speech model once (about 40 MB, internet needed), then your words are written live inside the app. " +
+      "<button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
+  document.querySelectorAll(".mic-note").forEach(function(n){ n.innerHTML = html; });
+}
+document.addEventListener("click", function(ev){
+  if (ev.target && ev.target.classList && ev.target.classList.contains("goto-mic-test")){
+    if (typeof showView === "function") showView("speak");
+    setTimeout(function(){
+      var card = $("micCard");
+      if (card) card.scrollIntoView({ behavior:"smooth", block:"start" });
+    }, 80);
+  }
 });
+function ensureModel(){
+  if (whisperPipe) return Promise.resolve(whisperPipe);
+  if (whisperPromise) return whisperPromise;
+  modelState = { status:"downloading", pct:0, msg:"" };
+  renderModelStatus();
+  whisperPromise = (async function(){
+    var mod = await import(WHISPER_CDN);
+    var env = mod.env;
+    env.allowLocalModels = false;
+    env.useBrowserCache = true;
+    try {
+      env.backends.onnx.wasm.wasmPaths = WHISPER_CDN + "/dist/";
+      env.backends.onnx.wasm.proxy = false;
+      env.backends.onnx.wasm.numThreads =
+        window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+    } catch(e){}
+    var files = {};
+    var pipe = await mod.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
+      quantized: true,
+      progress_callback: function(p){
+        if (p && p.file && p.total){
+          files[p.file] = { loaded:p.loaded || 0, total:p.total };
+          var loaded = 0, total = 0;
+          Object.keys(files).forEach(function(k){ loaded += files[k].loaded; total += files[k].total; });
+          if (total > 0){
+            modelState.pct = Math.min(99, Math.round(loaded / total * 100));
+            renderModelStatus();
+          }
+        }
+      }
+    });
+    whisperPipe = pipe;
+    modelState = { status:"ready", pct:100, msg:"" };
+    renderModelStatus();
+    return pipe;
+  })().catch(function(err){
+    whisperPromise = null;
+    modelState = { status:"error", pct:0, msg:modelErrorMessage(err) };
+    renderModelStatus();
+    throw err;
+  });
+  return whisperPromise;
+}
+
+/* ---------- microphone errors in simple English ---------- */
+function micErrorMessage(err){
+  var name = err && err.name ? err.name : "";
+  if (name === "NotAllowedError" || name === "SecurityError" || name === "PermissionDeniedError")
+    return IS_ELECTRON ?
+      "Microphone permission was denied. In Windows, open Settings → Privacy & security → Microphone, " +
+      "turn on microphone access and allow desktop apps to use it. Then restart the app and press Test Microphone." :
+      "Microphone permission was denied. Click the lock/microphone icon in the address bar, allow the microphone for this page, then press Test Microphone again.";
+  if (name === "NotFoundError" || name === "DevicesNotFoundError")
+    return "No microphone was found. Connect a headset or microphone, check it is not muted, then press Test Microphone again.";
+  if (name === "NotReadableError" || name === "TrackStartError")
+    return "The microphone is busy in another app (for example Zoom, Teams or a browser tab). Close that app, then press Test Microphone again.";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return "Microphone access is not available here. Open the app (or this page over a secure connection) and press Test Microphone.";
+  return "The microphone could not start. Check your microphone connection and Windows sound settings, then press Test Microphone again.";
+}
+var NO_SOUND_MSG = "No sound was detected from your microphone. Check: 1) the microphone is not muted " +
+  "(headset switch), 2) Windows Settings → System → Sound → Input has the correct microphone selected " +
+  "and its level moves when you speak, 3) speak closer to the microphone. Then press Test Microphone.";
+
+/* ---------- audio helpers ---------- */
+function rmsOf(samples){
+  var sum = 0;
+  for (var i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+  return samples.length ? Math.sqrt(sum / samples.length) : 0;
+}
+function downsampleTo16k(samples, inRate){
+  if (inRate === 16000) return samples;
+  var ratio = inRate / 16000;
+  var outLen = Math.floor(samples.length / ratio);
+  var out = new Float32Array(outLen);
+  for (var i = 0; i < outLen; i++){
+    var start = Math.floor(i * ratio), end = Math.floor((i + 1) * ratio), sum = 0;
+    for (var j = start; j < end; j++) sum += samples[j];
+    out[i] = sum / Math.max(1, end - start);
+  }
+  return out;
+}
+function encodeWav(samples, sampleRate){
+  var buffer = new ArrayBuffer(44 + samples.length * 2);
+  var view = new DataView(buffer);
+  function writeStr(off, s){ for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); }
+  writeStr(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, "WAVE"); writeStr(12, "fmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  writeStr(36, "data"); view.setUint32(40, samples.length * 2, true);
+  for (var i = 0; i < samples.length; i++){
+    var s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([view], { type:"audio/wav" });
+}
+function cleanWhisperText(t){
+  t = String(t || "").replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*\)/g, " ")
+    .replace(/\s+/g, " ").trim();
+  if (/^(thank you\.?|thanks\.?|you\.?|bye\.?)$/i.test(t)) return "";
+  return t;
+}
 function normWords(s){
   return String(s).toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
 }
@@ -1139,97 +1555,463 @@ function accuracyScore(target, heard){
   });
   return t.length ? Math.round(hit / t.length * 100) : 0;
 }
-function listenOnce(target, box){
-  box.className = "heard show";
-  if (!Recognition){
-    box.innerHTML = "<b>Microphone check is not available in this browser.</b><br>Open this system in Google Chrome, allow the microphone, and try again. Until then, say the sentence out loud for practice.";
-    return;
-  }
-  box.innerHTML = "<span class='rec-dot'></span><b>Listening… speak now.</b><br><span class='muted'>Say it clearly and at a natural speed.</span>";
-  var rec = new Recognition();
-  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
-  var done = false;
-  rec.onresult = function(ev){
-    done = true;
-    var heard = ev.results[0][0].transcript;
-    var sc = accuracyScore(target, heard);
-    var cls = sc >= 80 ? "good" : (sc >= 50 ? "mid" : "low");
-    var msg = sc >= 90 ? "Excellent. That was clear and accurate." :
-              sc >= 80 ? "Very good. A little more practice and it will be perfect." :
-              sc >= 50 ? "Good try. Listen once more, then say it slowly and try again." :
-                         "No problem — every speaker starts here. Listen, then repeat word by word.";
-    box.innerHTML = "<span class='score-big " + cls + "' style='font-size:30px'>" + sc + "% accurate</span><br>" +
-      "<span class='muted'>The system heard:</span> “" + esc(heard) + "”<br>" + msg;
-  };
-  rec.onerror = function(ev){
-    if (done) return; done = true;
-    box.innerHTML = "<b>" + (ev.error === "not-allowed" ?
-      "Microphone permission was not given. Allow the microphone in your browser, then try again." :
-      "Your voice was not clear. Speak closer to the microphone and try again.") + "</b>";
-  };
-  rec.onend = function(){ if (!done){ done = true; box.innerHTML = "<b>Nothing was heard.</b> Press the button and speak immediately."; } };
-  try { rec.start(); } catch(e){ box.innerHTML = "<b>The microphone could not start.</b> Wait a moment and try again."; }
+
+/* ---------- live capture + transcription session ---------- */
+var activeSession = null;
+function sessionStatus(sess, html){
+  if (sess.opts.meta) sess.opts.meta.innerHTML = html;
+  if (sess.opts.onStatus) sess.opts.onStatus(html.replace(/<[^>]*>/g, ""));
 }
-/* Live continuous transcription. opts: box, meta, onDone(text, seconds) */
-var liveRec = null, liveState = null;
-function startLive(opts){
-  if (!Recognition){
-    opts.box.innerHTML = "Voice transcription is not available in this browser. Please open this system in <b>Google Chrome</b> and allow microphone access.";
-    if (opts.onDone) opts.onDone("", 0);
-    return false;
-  }
-  stopLive(true);
-  liveState = { finalText:"", startedAt:Date.now(), opts:opts, stopped:false };
+function renderTranscript(sess){
+  if (!sess.opts.box) return;
+  var writing = sess.pending > 0 ?
+    " <span class='writing'>✍ writing your words…</span>" : "";
+  sess.opts.box.innerHTML = esc(sess.text) + writing;
+  if (sess.opts.onText) sess.opts.onText(sess.text.trim());
+}
+function levelBars(rms){
+  var n = Math.max(0, Math.min(8, Math.round(rms * 90)));
+  var s = "";
+  for (var i = 0; i < 8; i++) s += i < n ? "▰" : "▱";
+  return s;
+}
+function updateLiveMeta(sess){
+  if (sess.finishing || sess.done) return;
+  var secs = Math.max(0, Math.round((Date.now() - sess.startedAt) / 1000));
+  var words = normWords(sess.text).length;
+  var state = modelState.status === "downloading" ?
+    "Downloading speech model (one time only)… " + modelState.pct + "% — keep speaking, your words are being recorded." :
+    sess.pending > 0 ? "Listening… writing your words…" : "Listening… speak now.";
+  sessionStatus(sess, "<span class='rec-dot'></span><b>" + state + "</b> " +
+    secs + "s · " + words + " words · mic " + levelBars(sess.level));
+}
+function enqueueSegment(sess, audio16){
+  sess.pending++;
+  renderTranscript(sess);
+  sess.queue = sess.queue.then(async function(){
+    try {
+      var pipe = await ensureModel();
+      if (sess.cancelled) return;
+      var out = await pipe(audio16, {
+        chunk_length_s: 30, stride_length_s: 5,
+        language: "english", task: "transcribe", return_timestamps: false
+      });
+      var text = cleanWhisperText(out && out.text);
+      if (text && !sess.cancelled){
+        sess.text = (sess.text ? sess.text.replace(/\s+$/, "") + " " : "") + text;
+      }
+    } catch(err){
+      sess.transcribeError = err;
+      maybeFallback(sess);
+    } finally {
+      sess.pending = Math.max(0, sess.pending - 1);
+      if (!sess.cancelled) renderTranscript(sess);
+    }
+  });
+}
+function maybeFallback(sess){
+  /* Only outside Electron: browser recognition can take over if the model
+     cannot load. Inside Electron it never works, so we report clearly. */
+  if (IS_ELECTRON || !Recognition || sess.fallbackTried || sess.text || sess.done) return;
+  sess.fallbackTried = true;
+  sess.usingFallback = true;
+  stopCapture(sess);
+  sessionStatus(sess, "<b>The speech model could not load, so browser speech recognition is being used.</b> Please speak again from the start.");
+  sess.startedAt = Date.now();
   var rec = new Recognition();
-  liveRec = rec;
+  sess.rec = rec;
   rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = function(ev){
-    if (!liveState) return;
     var interim = "";
     for (var i = ev.resultIndex; i < ev.results.length; i++){
-      if (ev.results[i].isFinal) liveState.finalText += ev.results[i][0].transcript + " ";
+      if (ev.results[i].isFinal) sess.text += ev.results[i][0].transcript + " ";
       else interim += ev.results[i][0].transcript;
     }
-    opts.box.innerHTML = esc(liveState.finalText) +
-      (interim ? "<span class='interim'>" + esc(interim) + "</span>" : "");
-    var words = normWords(liveState.finalText + " " + interim).length;
-    var secs = Math.max(1, Math.round((Date.now() - liveState.startedAt)/1000));
-    if (opts.meta) opts.meta.innerHTML = "<span class='rec-dot'></span><b>Recording…</b> " +
-      secs + " seconds · " + words + " words · keep speaking in full sentences.";
-    if (opts.onText) opts.onText((liveState.finalText + interim).trim());
+    if (sess.opts.box)
+      sess.opts.box.innerHTML = esc(sess.text) +
+        (interim ? "<span class='interim'>" + esc(interim) + "</span>" : "");
+    if (sess.opts.onText) sess.opts.onText((sess.text + interim).trim());
   };
   rec.onerror = function(ev){
-    if (ev.error === "not-allowed" && opts.meta)
-      opts.meta.innerHTML = "<b>Microphone permission was not given.</b> Allow the microphone in your browser, then press Start again.";
+    if (ev.error === "not-allowed") sess.transcribeError = new Error("not-allowed");
   };
   rec.onend = function(){
-    if (liveState && !liveState.stopped){
-      /* Chrome stops after silence; restart while the session is active */
+    if (!sess.done && !sess.finishing && !sess.cancelled){
       try { rec.start(); } catch(e){}
     }
   };
   try { rec.start(); } catch(e){}
-  if (opts.meta) opts.meta.innerHTML = "<span class='rec-dot'></span><b>Recording…</b> start speaking now.";
+}
+function concatChunks(sess){
+  var out = new Float32Array(sess.buffered);
+  var off = 0;
+  sess.chunks.forEach(function(c){ out.set(c, off); off += c.length; });
+  return out;
+}
+function flushSegment(sess, final){
+  if (!sess.buffered) return;
+  var rate = sess.sampleRate;
+  var all = concatChunks(sess);
+  var cut = all.length;
+  if (!final){
+    /* Cut at the quietest moment near the end so words are not split. */
+    var win = Math.floor(rate * 0.08), step = Math.floor(rate * 0.02);
+    var from = Math.max(Math.floor(rate * 2.2), all.length - Math.floor(rate * 0.9));
+    var best = Infinity, bestAt = all.length - win;
+    for (var at = from; at + win <= all.length; at += step){
+      var r = rmsOf(all.subarray(at, at + win));
+      if (r < best){ best = r; bestAt = at; }
+    }
+    cut = bestAt + Math.floor(win / 2);
+  }
+  var segment = all.subarray(0, cut);
+  var rest = all.subarray(cut);
+  sess.chunks = rest.length ? [new Float32Array(rest)] : [];
+  sess.buffered = rest.length;
+  if (segment.length < rate * 0.4) return;
+  /* Silence gate: Whisper invents words on silence, so skip quiet segments. */
+  if (rmsOf(segment) < 0.006) return;
+  enqueueSegment(sess, downsampleTo16k(new Float32Array(segment), rate));
+}
+function stopCapture(sess){
+  if (sess.timer){ clearInterval(sess.timer); sess.timer = null; }
+  if (sess.processor){ try { sess.processor.disconnect(); } catch(e){} sess.processor = null; }
+  if (sess.source){ try { sess.source.disconnect(); } catch(e){} sess.source = null; }
+  if (sess.stream){
+    sess.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+    sess.stream = null;
+  }
+  if (sess.ctx){ try { sess.ctx.close(); } catch(e){} sess.ctx = null; }
+}
+async function beginCapture(sess){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    throw new Error("no-media-devices");
+  var stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true }
+  });
+  if (sess.cancelled){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
+  sess.stream = stream;
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var ctx = new AudioCtx();
+  sess.ctx = ctx;
+  if (ctx.state === "suspended") { try { await ctx.resume(); } catch(e){} }
+  sess.sampleRate = ctx.sampleRate;
+  var source = ctx.createMediaStreamSource(stream);
+  sess.source = source;
+  var processor = ctx.createScriptProcessor(4096, 1, 1);
+  sess.processor = processor;
+  var mute = ctx.createGain(); mute.gain.value = 0;
+  processor.onaudioprocess = function(ev){
+    if (sess.cancelled || sess.finishing) return;
+    var data = ev.inputBuffer.getChannelData(0);
+    var copy = new Float32Array(data);
+    sess.chunks.push(copy);
+    sess.buffered += copy.length;
+    var r = rmsOf(copy);
+    sess.level = r;
+    if (r > sess.peak) sess.peak = r;
+    if (r > 0.018){ sess.speechDetected = true; sess.lastSpeechAt = Date.now(); }
+  };
+  source.connect(processor);
+  processor.connect(mute);
+  mute.connect(ctx.destination);
+  sess.startedAt = Date.now();
+  sess.lastSpeechAt = Date.now();
+  sess.timer = setInterval(function(){
+    if (sess.cancelled || sess.done) return;
+    if (sess.buffered >= sess.sampleRate * 3.5) flushSegment(sess, false);
+    updateLiveMeta(sess);
+    var elapsed = (Date.now() - sess.startedAt) / 1000;
+    if (sess.opts.autoSilence && sess.speechDetected && elapsed > 2 &&
+        Date.now() - sess.lastSpeechAt > 1500){
+      finishSession(sess, false);
+    } else if (sess.opts.maxSeconds && elapsed > sess.opts.maxSeconds){
+      finishSession(sess, false);
+    }
+  }, 250);
+  updateLiveMeta(sess);
+}
+function startSession(opts){
+  stopMicTest(true);
+  stopSpeaking();
+  if (activeSession && !activeSession.done) finishSession(activeSession, true);
+  var sess = {
+    opts:opts, text:"", chunks:[], buffered:0, sampleRate:48000,
+    startedAt:Date.now(), lastSpeechAt:Date.now(), level:0, peak:0,
+    speechDetected:false, pending:0, queue:Promise.resolve(),
+    finishing:false, done:false, cancelled:false,
+    transcribeError:null, fallbackTried:false, usingFallback:false,
+    stream:null, ctx:null, source:null, processor:null, timer:null, rec:null
+  };
+  activeSession = sess;
+  if (opts.box){
+    opts.box.classList.add("recording");
+    opts.box.innerHTML = "<span class='writing'>Starting microphone…</span>";
+  }
+  sessionStatus(sess, "<span class='rec-dot'></span><b>Starting microphone…</b> allow microphone access if asked.");
+  /* Start the one-time model download right away, in parallel with capture,
+     so no spoken words are lost while it downloads. */
+  ensureModel().catch(function(){});
+  beginCapture(sess).catch(function(err){
+    if (sess.done || sess.cancelled) return;
+    sess.done = true;
+    if (activeSession === sess) activeSession = null;
+    if (opts.box) opts.box.classList.remove("recording");
+    var msg = micErrorMessage(err);
+    sessionStatus(sess, "<b>" + esc(msg) + "</b>");
+    if (opts.onDone) opts.onDone("", 0, msg);
+  });
+  return sess;
+}
+function finishSession(sess, silent){
+  if (!sess || sess.done) return null;
+  if (silent){
+    sess.cancelled = true; sess.done = true;
+    if (sess.rec){ try { sess.rec.stop(); } catch(e){} }
+    stopCapture(sess);
+    if (sess.opts.box) sess.opts.box.classList.remove("recording");
+    if (activeSession === sess) activeSession = null;
+    return null;
+  }
+  if (sess.finishing) return null;
+  sess.finishing = true;
+  var seconds = Math.max(1, Math.round((Date.now() - sess.startedAt) / 1000));
+  if (sess.rec){ try { sess.rec.stop(); } catch(e){} }
+  if (!sess.usingFallback) flushSegment(sess, true);
+  stopCapture(sess);
+  sessionStatus(sess, "<b>Writing your last words…</b> one moment.");
+  if (sess.opts.box) sess.opts.box.classList.remove("recording");
+  sess.queue.then(function(){
+    if (sess.cancelled) return;
+    sess.done = true;
+    if (activeSession === sess) activeSession = null;
+    var text = sess.text.trim();
+    if (sess.opts.box) sess.opts.box.textContent = text;
+    var err = null;
+    if (!text){
+      if (sess.transcribeError && !sess.speechDetected && sess.peak < 0.018)
+        err = NO_SOUND_MSG;
+      else if (sess.transcribeError)
+        err = modelState.status === "error" ? modelState.msg :
+          "Your voice could not be written. " + NO_SOUND_MSG;
+      else if (!sess.speechDetected)
+        err = NO_SOUND_MSG;
+      else
+        err = "Your voice was heard but no clear English words were recognised. Speak a little slower and closer to the microphone, then try again.";
+    }
+    if (sess.opts.onDone) sess.opts.onDone(text, seconds, err);
+  });
+  return { text:sess.text.trim(), seconds:seconds };
+}
+/* Live continuous transcription. opts: box, meta, onText, onStatus,
+   autoSilence, maxSeconds, onDone(text, seconds, errorMessage) */
+function startLive(opts){
+  startSession(opts);
   return true;
 }
 function stopLive(silent){
-  if (!liveState) return null;
-  var st = liveState;
-  st.stopped = true;
-  liveState = null;
-  if (liveRec){ try { liveRec.stop(); } catch(e){} liveRec = null; }
-  var seconds = Math.max(1, Math.round((Date.now() - st.startedAt)/1000));
-  var text = st.finalText.trim();
-  if (!silent && st.opts.onDone){
-    /* give the recogniser a moment to deliver the last words */
-    setTimeout(function(){
-      var finalText = (st.finalText || text).trim();
-      st.opts.box.textContent = finalText;
-      st.opts.onDone(finalText, seconds);
-    }, 450);
-  }
-  return { text:text, seconds:seconds };
+  if (!activeSession) return null;
+  return finishSession(activeSession, !!silent);
 }
+
+/* Short sentence check with live writing and a Done button. */
+function listenOnce(target, box){
+  box.className = "heard show";
+  box.innerHTML =
+    "<span class='rec-dot'></span><b>Listening… speak now.</b> " +
+    "<span class='muted'>Your words will be written here live. Press Done when you finish, " +
+    "or just stop speaking.</span>" +
+    "<div class='once-live' style='margin:10px 0;font-size:18px'></div>" +
+    "<button type='button' class='btn teal once-done'>Done Speaking</button>";
+  var liveEl = box.querySelector(".once-live");
+  var doneBtn = box.querySelector(".once-done");
+  var maxSeconds = Math.min(20, Math.max(7, normWords(target).length * 1.1));
+  var sess = startSession({
+    box: liveEl, meta: null, autoSilence: true, maxSeconds: maxSeconds,
+    onDone: function(text, seconds, err){
+      if (err && !text){
+        box.innerHTML = "<b>" + esc(err) + "</b>";
+        return;
+      }
+      var sc = accuracyScore(target, text);
+      var cls = sc >= 80 ? "good" : (sc >= 50 ? "mid" : "low");
+      var msg = sc >= 90 ? "Excellent. That was clear and accurate." :
+                sc >= 80 ? "Very good. A little more practice and it will be perfect." :
+                sc >= 50 ? "Good try. Listen once more, then say it slowly and try again." :
+                           "No problem — every speaker starts here. Listen, then repeat word by word.";
+      box.innerHTML = "<span class='score-big " + cls + "' style='font-size:30px'>" + sc + "% accurate</span><br>" +
+        "<span class='muted'>The system heard:</span> “" + esc(text) + "”<br>" + msg;
+    }
+  });
+  doneBtn.addEventListener("click", function(){
+    doneBtn.disabled = true;
+    doneBtn.textContent = "Writing your words…";
+    finishSession(sess, false);
+  });
+}
+
+/* ================= MICROPHONE TEST ================= */
+var micTest = { stream:null, ctx:null, analyser:null, raf:0, startedAt:0,
+  peak:0, heard:false, warnTimer:0, recording:false };
+function setMicStatus(html, cls){
+  var el = $("micStatus");
+  if (el){ el.innerHTML = html; el.className = "statusline " + (cls || ""); }
+  var dash = $("dashMicStatus");
+  if (dash) dash.innerHTML = html;
+}
+function stopMicTest(silent){
+  if (micTest.raf) cancelAnimationFrame(micTest.raf);
+  if (micTest.warnTimer) clearTimeout(micTest.warnTimer);
+  micTest.raf = 0; micTest.warnTimer = 0; micTest.recording = false;
+  if (micTest.stream){
+    micTest.stream.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} });
+    micTest.stream = null;
+  }
+  if (micTest.ctx){ try { micTest.ctx.close(); } catch(e){} micTest.ctx = null; }
+  micTest.analyser = null;
+  var fill = $("micLevelFill");
+  if (fill) fill.style.width = "0%";
+  var stopBtn = $("micStopBtn");
+  if (stopBtn) stopBtn.disabled = true;
+  if (!silent) setMicStatus("Microphone test stopped. Press <b>Test Microphone</b> to test again.");
+}
+async function startMicTest(){
+  stopSpeaking();
+  if (activeSession && !activeSession.done) finishSession(activeSession, true);
+  stopMicTest(true);
+  setMicStatus("Asking for microphone permission… allow it if Windows or the browser asks.");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    setMicStatus("<b>" + esc(micErrorMessage(new Error("no-media-devices"))) + "</b>", "status-bad");
+    return false;
+  }
+  var stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true }
+    });
+  } catch(err){
+    setMicStatus("<b>Permission denied / microphone problem.</b> " + esc(micErrorMessage(err)), "status-bad");
+    return false;
+  }
+  micTest.stream = stream;
+  micTest.peak = 0; micTest.heard = false; micTest.startedAt = Date.now();
+  var AudioCtx = window.AudioContext || window.webkitAudioContext;
+  var ctx = new AudioCtx();
+  micTest.ctx = ctx;
+  if (ctx.state === "suspended") { try { await ctx.resume(); } catch(e){} }
+  var source = ctx.createMediaStreamSource(stream);
+  var analyser = ctx.createAnalyser();
+  analyser.fftSize = 2048;
+  source.connect(analyser);
+  micTest.analyser = analyser;
+  micTest.source = source;
+  var track = stream.getAudioTracks()[0];
+  var deviceText = track && track.label ? track.label : "Default microphone";
+  try {
+    var devices = await navigator.mediaDevices.enumerateDevices();
+    var mics = devices.filter(function(d){ return d.kind === "audioinput"; });
+    if (mics.length)
+      deviceText += " · " + mics.length + " microphone" + (mics.length === 1 ? "" : "s") +
+        " found: " + mics.map(function(d, i){ return d.label || ("Microphone " + (i + 1)); }).join(", ");
+  } catch(e){}
+  var devEl = $("micDevices");
+  if (devEl) devEl.textContent = "Using: " + deviceText;
+  var stopBtn = $("micStopBtn");
+  if (stopBtn) stopBtn.disabled = false;
+  setMicStatus("<b>Listening… say something now</b> — for example: “Hello, my name is Hamid.” " +
+    "The level bar must move while you speak.");
+  var data = new Float32Array(analyser.fftSize);
+  var fill = $("micLevelFill"), label = $("micLevelText");
+  function loop(){
+    if (!micTest.analyser) return;
+    micTest.analyser.getFloatTimeDomainData(data);
+    var r = rmsOf(data);
+    if (r > micTest.peak) micTest.peak = r;
+    var pct = Math.max(0, Math.min(100, Math.round(r * 320)));
+    if (fill) fill.style.width = pct + "%";
+    if (label) label.textContent = r < 0.004 ? "Silent" :
+      r < 0.02 ? "Very quiet — speak closer / louder" :
+      r < 0.12 ? "Good level ✓" : "Loud — a little further from the mic is fine";
+    if (r > 0.02 && !micTest.heard){
+      micTest.heard = true;
+      setMicStatus("<b>Microphone working ✓</b> Your voice is coming through clearly. " +
+        "Now press <b>Record 3 Seconds &amp; Play Back</b> to hear yourself, or go straight to speaking practice.",
+        "status-ok");
+    }
+    micTest.raf = requestAnimationFrame(loop);
+  }
+  loop();
+  micTest.warnTimer = setTimeout(function(){
+    if (micTest.stream && !micTest.heard)
+      setMicStatus("<b>No sound detected.</b> " + esc(NO_SOUND_MSG), "status-bad");
+  }, 7000);
+  return true;
+}
+async function recordAndPlayBack(){
+  if (micTest.recording) return;
+  if (!micTest.stream){
+    var ok = await startMicTest();
+    if (!ok) return;
+  }
+  micTest.recording = true;
+  var btn = $("micRecordBtn");
+  if (btn) btn.disabled = true;
+  var ctx = micTest.ctx, source = micTest.source;
+  var chunks = [], total = 0;
+  var processor = ctx.createScriptProcessor(4096, 1, 1);
+  var mute = ctx.createGain(); mute.gain.value = 0;
+  processor.onaudioprocess = function(ev){
+    var copy = new Float32Array(ev.inputBuffer.getChannelData(0));
+    chunks.push(copy); total += copy.length;
+  };
+  source.connect(processor); processor.connect(mute); mute.connect(ctx.destination);
+  for (var s = 3; s >= 1; s--){
+    setMicStatus("<b>Recording… " + s + "</b> — say: “Hello, I am learning to speak English with confidence.”");
+    await new Promise(function(r){ setTimeout(r, 1000); });
+  }
+  try { processor.disconnect(); } catch(e){}
+  micTest.recording = false;
+  if (btn) btn.disabled = false;
+  var samples = new Float32Array(total), off = 0;
+  chunks.forEach(function(c){ samples.set(c, off); off += c.length; });
+  var peak = rmsOf(samples);
+  var audio = $("micPlayback");
+  if (audio){
+    audio.src = URL.createObjectURL(encodeWav(samples, ctx.sampleRate));
+    audio.style.display = "block";
+    try { await audio.play(); } catch(e){}
+  }
+  if (peak < 0.006)
+    setMicStatus("<b>Recording finished, but it is almost silent.</b> " + esc(NO_SOUND_MSG), "status-bad");
+  else
+    setMicStatus("<b>Playing your recording back.</b> If you can hear your own voice clearly, " +
+      "your microphone is ready for speaking practice ✓", "status-ok");
+}
+(function initMicUI(){
+  var testBtn = $("micTestBtn");
+  if (!testBtn) return;
+  testBtn.addEventListener("click", startMicTest);
+  $("micStopBtn").addEventListener("click", function(){ stopMicTest(false); });
+  $("micRecordBtn").addEventListener("click", recordAndPlayBack);
+  $("modelBtn").addEventListener("click", function(){
+    setMicStatus("Downloading the speech model (one time only, about 40 MB). Keep the internet on — " +
+      "you can test your microphone while it downloads.");
+    ensureModel().then(function(){
+      setMicStatus("<b>Speech model ready ✓</b> Now test your microphone, then start speaking — " +
+        "your words will be written live.", "status-ok");
+    }).catch(function(){});
+  });
+  var dashBtn = $("dashMicBtn");
+  if (dashBtn) dashBtn.addEventListener("click", function(){
+    if (typeof showView === "function") showView("speak");
+    setTimeout(function(){
+      var card = $("micCard");
+      if (card) card.scrollIntoView({ behavior:"smooth", block:"start" });
+      startMicTest();
+    }, 120);
+  });
+  renderModelStatus();
+})();
 
 /* ================= SPEAKING ANALYSIS ================= */
 var FILLERS = ["um","uh","erm","like","actually","basically","literally","you know"];
@@ -1575,10 +2357,10 @@ $("speakStart").addEventListener("click", function(){
   $("liveTranscript").innerHTML = "";
   var ok = startLive({
     box:$("liveTranscript"), meta:$("liveMeta"),
-    onDone:function(text, seconds){
+    onDone:function(text, seconds, err){
       $("speakStart").disabled = false; $("speakStop").disabled = true;
       if (!text){
-        $("liveMeta").textContent = "Nothing was heard. Check your microphone and try again.";
+        $("liveMeta").innerHTML = "<b>" + esc(err || "Nothing was heard. Test your microphone above, then try again.") + "</b>";
         return;
       }
       var a = analyzeSpeech(text, seconds);
@@ -1646,6 +2428,7 @@ function renderStory(){
     "<h3 style='margin-top:22px'>Read Aloud Test</h3>" +
     "<p class='muted' style='margin-top:0'>Read the whole story out loud. The system writes your words " +
     "and scores your reading accuracy.</p>" +
+    "<p class='muted live-meta' id='storyMeta'>Press Start Reading Aloud. Your words will be written live as you read.</p>" +
     "<div class='transcript' id='storyTranscript'></div>" +
     "<div class='rowbtns'>" +
       "<button class='btn teal' id='storyReadStart'>Start Reading Aloud</button>" +
@@ -1655,7 +2438,7 @@ function renderStory(){
     "<div id='quizScore'></div>";
   $("storyListen").addEventListener("click", function(){ speak(s.text, 0.82); });
   $("storyStopListen").addEventListener("click", function(){
-    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    stopSpeaking();
   });
   document.querySelectorAll("#storyDetail .chip[data-word]").forEach(function(ch){
     ch.addEventListener("click", function(){
@@ -1670,11 +2453,11 @@ function renderStory(){
     $("storyResult").innerHTML = "";
     $("storyTranscript").innerHTML = "";
     var ok = startLive({
-      box:$("storyTranscript"), meta:null,
-      onDone:function(text, seconds){
+      box:$("storyTranscript"), meta:$("storyMeta"),
+      onDone:function(text, seconds, err){
         $("storyReadStart").disabled = false; $("storyReadStop").disabled = true;
         if (!text){
-          $("storyResult").innerHTML = "<div class='note'>Nothing was heard. Check your microphone and try again.</div>";
+          $("storyResult").innerHTML = "<div class='note'><b>" + esc(err || "Nothing was heard. Test your microphone in Speak & Score, then try again.") + "</b></div>";
           return;
         }
         var acc = accuracyScore(s.text, text);
@@ -2124,11 +2907,11 @@ $("picStart").addEventListener("click", function(){
   $("picResult").innerHTML = "";
   $("picTranscript").innerHTML = "";
   var ok = startLive({
-    box:$("picTranscript"), meta:null,
-    onDone:function(text, seconds){
+    box:$("picTranscript"), meta:$("picMeta"),
+    onDone:function(text, seconds, err){
       $("picStart").disabled = false; $("picStop").disabled = true;
       if (!text){
-        $("picResult").innerHTML = "<div class='note'>Nothing was heard. Check your microphone and try again.</div>";
+        $("picResult").innerHTML = "<div class='note'><b>" + esc(err || "Nothing was heard. Test your microphone in Speak & Score, then try again.") + "</b></div>";
         return;
       }
       var spoken = normWords(text);
@@ -2248,11 +3031,11 @@ $("newsStart").addEventListener("click", function(){
   $("newsResult").innerHTML = "";
   $("newsTranscript").innerHTML = "";
   var ok = startLive({
-    box:$("newsTranscript"), meta:null,
-    onDone:function(text, seconds){
+    box:$("newsTranscript"), meta:$("newsMeta"),
+    onDone:function(text, seconds, err){
       $("newsStart").disabled = false; $("newsStop").disabled = true;
       if (!text){
-        $("newsResult").innerHTML = "<div class='note'>Nothing was heard. Check your microphone and try again.</div>";
+        $("newsResult").innerHTML = "<div class='note'><b>" + esc(err || "Nothing was heard. Test your microphone in Speak & Score, then try again.") + "</b></div>";
         return;
       }
       var a = analyzeSpeech(text, seconds);
@@ -2292,21 +3075,25 @@ function voiceReply(btn, input, sendFn){
     return;
   }
   input.value = "";
+  input.placeholder = "Listening… your words will appear here live. Press Stop & Send when you finish.";
   var ok = startLive({
     box:document.createElement("div"), meta:null,
     onText:function(t){ input.value = t; },
-    onDone:function(text){
+    onStatus:function(status){
+      if (btn.getAttribute("data-rec") === "1")
+        btn.innerHTML = "<span class='rec-dot'></span>" +
+          (/writing/i.test(status) ? "Writing… Stop &amp; Send" : "Listening… Stop &amp; Send");
+    },
+    onDone:function(text, seconds, err){
       btn.removeAttribute("data-rec");
       btn.textContent = "Speak Reply";
       if (text){ input.value = text; sendFn(); }
+      else if (err){ input.placeholder = err; input.focus(); }
     }
   });
   if (ok){
     btn.setAttribute("data-rec","1");
-    btn.innerHTML = "<span class='rec-dot'></span>Stop &amp; Send";
-  } else {
-    input.placeholder = "Voice needs Chrome with microphone access — please type your reply here.";
-    input.focus();
+    btn.innerHTML = "<span class='rec-dot'></span>Listening… Stop &amp; Send";
   }
 }
 
@@ -2370,7 +3157,7 @@ function renderCold(){
 }
 function coldOwnerSay(text){
   addMsg($("coldChat"), "Business Owner (" + coldScenario.name + ")", text, false);
-  speak(text, 0.92);
+  speak(text, { persona:"owner" });
 }
 $("coldStartCall").addEventListener("click", function(){
   coldCall = { stage:0, turns:0, words:0, intro:false, benefit:false, price:false,
@@ -2440,7 +3227,7 @@ $("coldSend").addEventListener("click", coldSend);
 $("coldInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") coldSend(); });
 $("coldVoice").addEventListener("click", function(){ voiceReply($("coldVoice"), $("coldInput"), coldSend); });
 $("coldEndCall").addEventListener("click", function(){
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopSpeaking();
   stopLive(true);
   $("coldEndCall").disabled = true;
   if (!coldCall || coldCall.turns === 0){
@@ -2480,7 +3267,7 @@ $("coldEndCall").addEventListener("click", function(){
 var client = null;
 function clientSay(text){
   addMsg($("clientChat"), client.name + " (" + client.business + ")", text, false);
-  if ($("clientVoiceToggle").checked) speak(text, 0.92);
+  if ($("clientVoiceToggle").checked) speak(text, { persona:"client" });
 }
 $("startClient").addEventListener("click", function(){
   var business = $("cfBusiness").value.trim() || "a local business";
@@ -2572,7 +3359,7 @@ $("clientSend").addEventListener("click", clientSend);
 $("clientInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") clientSend(); });
 $("clientVoice").addEventListener("click", function(){ voiceReply($("clientVoice"), $("clientInput"), clientSend); });
 $("endClient").addEventListener("click", function(){
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopSpeaking();
   stopLive(true);
   $("endClient").disabled = true;
   if (!client || client.turns === 0){
