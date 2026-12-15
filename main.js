@@ -1,4 +1,6 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net } = require('electron');
+const { pathToFileURL } = require('url');
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
 const path = require('path');
 let autoUpdater = null;
 try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
@@ -22,7 +24,7 @@ function createWindow() {
       preload: path.join(__dirname, 'preload.js')
     }
   });
-  mainWindow.loadFile(path.join(__dirname, 'index.html'));
+  mainWindow.loadURL('app://-/index.html');
   mainWindow.webContents.session.setPermissionRequestHandler((wc, permission, callback) => {
     callback(permission === 'media' || permission === 'microphone');
   });
@@ -65,6 +67,11 @@ ipcMain.handle('update:install', () => {
 });
 
 app.whenReady().then(() => {
+  protocol.handle('app', (request) => {
+    const url = new URL(request.url);
+    const filePath = path.join(__dirname, decodeURIComponent(url.pathname));
+    return net.fetch(pathToFileURL(filePath).toString());
+  });
   setupUpdater();
   createWindow();
   if (autoUpdater && app.isPackaged) {

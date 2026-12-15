@@ -244,6 +244,10 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
 .transcript.recording{border-color:var(--red)}
 .transcript .writing{color:var(--amber);font-style:italic}
 .live-meta{min-height:26px}
+.mic-bars{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.mic-bars i{display:block;width:7px;height:15px;border-radius:2px;background:var(--card3);border:1px solid var(--line)}
+.mic-bars i.on{background:var(--teal);border-color:var(--teal)}
+.mic-bars i.on.hot{background:var(--amber);border-color:var(--amber)}
 input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
 .voicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
 .voicegrid label{display:block;font-weight:700;margin-bottom:6px}
@@ -320,7 +324,7 @@ nav.tabs button{position:relative}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.3.1</div>
+  <div class="version" id="sideVersion">v1.4.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -353,7 +357,7 @@ nav.tabs button{position:relative}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.3.1</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.4.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -435,7 +439,8 @@ nav.tabs button{position:relative}
   <div class="card" id="micCard">
     <h2>Microphone Test &amp; Voice Settings</h2>
     <p class="muted" style="margin-top:0">Do this once before speaking: test the microphone,
-       hear your own voice back, and download the speech model. After that, your words are
+       hear your own voice back. The speech model is already built into the app — no
+       download needed. After that, your words are
        written <b>live</b> while you speak, in every speaking exercise.</p>
     <div class="micgrid">
       <div class="micpanel">
@@ -462,24 +467,34 @@ nav.tabs button{position:relative}
       </div>
       <div class="micpanel">
         <h3>2. Speech Model</h3>
-        <p class="muted" style="margin-top:0">Your voice is turned into text inside the app by a
-           speech model. It downloads <b>once</b> (<span id="modelSizeText">about 140 MB</span>,
-           internet needed), then works offline from cache.</p>
-        <label for="speechQuality" style="display:block;font-weight:700;margin:10px 0 6px">Speech Quality</label>
-        <select id="speechQuality">
-          <option value="base" selected>Accurate — recommended (about 140 MB, best for real conversation)</option>
-          <option value="tiny">Fast — smaller download (about 40 MB, less accurate)</option>
-        </select>
-        <p class="statusline" id="modelStatus">Speech model: not downloaded yet.</p>
+        <p class="muted" style="margin-top:0">Your voice is turned into text inside the app by the
+           <b>Accurate speech model</b>. It is <b>already built into the app</b> — pre-downloaded
+           for you, so there is <b>no download needed</b> and it works <b>fully offline</b>.</p>
+        <p class="statusline" id="modelStatus">Speech model: not loaded yet. The built-in model loads from inside the app — no download needed.</p>
         <div class="modelbar" id="modelProgressWrap" style="display:none"><i id="modelProgressBar"></i></div>
         <div class="rowbtns">
-          <button class="btn teal" id="modelBtn">Download Speech Model</button>
+          <button class="btn teal" id="modelBtn">Load Speech Model</button>
         </div>
-        <p class="muted small">Tip: start the download now, test your microphone while it finishes,
-           then speak. If the model server is busy, the app retries by itself, tries a mirror
-           server, and switches to the Fast model so you can practice right away — that is a
-           server problem, not your internet. The model also preloads by itself when you open
-           Speak &amp; Score, Client Role Play or Cold Calling.</p>
+        <p class="muted small">The model loads by itself when you open Speak &amp; Score, Client
+           Role Play or Cold Calling — loading takes a few seconds from inside the app, with no
+           internet involved. Test your microphone while it loads, then speak.</p>
+        <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+        <p class="muted" style="margin-top:0"><b style="color:var(--text)">Install Speech Model Manually</b>
+           <span class="muted small">(optional backup)</span><br>
+           <span class="small">Only needed if the built-in model files are ever missing. Select the
+           <b>whisper-base.en</b> model folder (it contains config.json, tokenizer.json and an
+           <b>onnx</b> folder), or select the model files themselves. The app checks the files,
+           saves them inside the app, and uses them offline — no download.</span></p>
+        <div class="rowbtns">
+          <button class="btn amber" id="manualFolderBtn">Install Speech Model Manually — Select Folder</button>
+          <button class="btn" id="manualFilesBtn">Select Model Files</button>
+        </div>
+        <p class="muted small" id="manualModelStatus">No manual model installed. The built-in model is used.</p>
+        <div class="rowbtns">
+          <button class="btn danger" id="manualRemoveBtn" style="display:none">Remove Manual Model</button>
+        </div>
+        <input type="file" id="manualFolderInput" webkitdirectory multiple style="display:none" aria-label="Select whisper-base.en model folder">
+        <input type="file" id="manualFilesInput" multiple style="display:none" aria-label="Select speech model files">
       </div>
     </div>
     <h3 style="margin-top:22px">3. Speaking Voice</h3>
@@ -877,7 +892,7 @@ nav.tabs button{position:relative}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.3.1</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.4.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -898,7 +913,7 @@ nav.tabs button{position:relative}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.3.1</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.4.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1523,27 +1538,33 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.3.1) =================
+/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.4.0) =================
    Browser speech recognition (webkitSpeechRecognition) does not work inside
    the Electron Windows app, because it depends on Google's speech service.
    So speech is transcribed inside the app with Whisper (transformers.js).
 
-   v1.3.1: the model server (Hugging Face) sometimes rate-limits the
-   download with HTTP 429 even when the user's internet is fine. The
-   download now retries with backoff (5s/15s/30s, 4 tries), falls back
-   to the hf-mirror.com mirror, and if Accurate still cannot download,
-   loads the Fast model so the user can talk immediately while Accurate
-   retries in the background / next start. The successful host + model
-   are remembered so later starts load from cache.
-   v1.3.0 fixes for real-time conversation:
-   - Accurate model by default (whisper-base.en, quantized, ~140 MB one-time
-     download) — the old tiny model misheard accented speech as "*chuckles*".
-     A Fast (tiny, ~40 MB) option remains in Speech Model settings.
-   - Voice-activity detection instead of fixed 3.5s chunks: recording is
-     continuous, speech start/end are detected by level against an adaptive
-     noise floor, complete utterances are transcribed (min ~0.6s, max 15s,
-     cut at the quietest moment), with 0.45s of pre-roll so first words are
-     never clipped.
+   v1.4.0: the Accurate speech model (Xenova/whisper-base.en, quantized,
+   ~77 MB) is PRE-DOWNLOADED and bundled inside the app at
+     models/Xenova/whisper-base.en/…   (relative to index.html)
+   so there is NO model download at all: transformers.js loads it from
+   local files (env.allowLocalModels = true, env.allowRemoteModels =
+   false, env.localModelPath = './models/') and it works fully offline —
+   no Hugging Face server, no HTTP 429, no waiting.
+   A manual install option is also provided: the user can select the
+   whisper-base.en folder (or its files), the files are validated and
+   stored in IndexedDB, and a fetch override serves them to
+   transformers.js. Load order: manually installed model (if present),
+   then the built-in bundled model, and only if both are missing, the
+   old download (retry + mirror) as a last-resort backup.
+   The Fast (tiny) model and the Speech Quality selector were removed:
+   one built-in Accurate model keeps things simple and accurate.
+
+   Kept from v1.3.0 for real-time conversation:
+   - Voice-activity detection instead of fixed chunks: recording is
+     continuous, speech start/end are detected by level against an
+     adaptive noise floor, complete utterances are transcribed (min
+     ~0.6s, max 15s, cut at the quietest moment), with 0.45s of
+     pre-roll so first words are never clipped.
    - Quiet audio is peak-normalized before transcription, and Whisper
      hallucinations (*chuckles*, [music], "Thank you" on silence) are
      filtered out and never sent as the user's reply.
@@ -1553,53 +1574,306 @@ if ("speechSynthesis" in window){
      Role Play and the Cold Calling simulated call. */
 var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var WHISPER_CDN = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
-var SPEECH_MODELS = {
-  base: { id:"Xenova/whisper-base.en", label:"Accurate", size:"about 140 MB" },
-  tiny: { id:"Xenova/whisper-tiny.en", label:"Fast", size:"about 40 MB" }
-};
-/* Model files live on Hugging Face. That server sometimes rate-limits
-   downloads with HTTP 429 ("too many requests") even when the user's
-   internet is perfectly fine, so downloads retry with backoff and then
-   fall back to the hf-mirror.com mirror of the same files. */
+/* The transformers.js library is also bundled with the installed app at
+   ./transformers/ (the @xenova/transformers dist files, including the
+   ONNX WASM runtime), so the app works fully offline. The CDN is only a
+   fallback for copies where that folder is missing (browser preview). */
+var TRANSFORMERS_LOCAL = "./transformers/transformers.min.js";
+var transformersLocal = false;
+var MODEL_ID = "Xenova/whisper-base.en";
+var MODEL_INFO = { id:MODEL_ID, label:"Accurate", size:"about 77 MB" };
+function modelInfo(){ return MODEL_INFO; }
+/* Last-resort backup download hosts, used ONLY if the built-in model
+   files and any manually installed model are both missing. */
 var MODEL_HOSTS = [
   { id:"huggingface", label:"main server", url:"https://huggingface.co/" },
   { id:"mirror", label:"mirror server", url:"https://hf-mirror.com/" }
 ];
-var FALLBACK_NOTICE = "Accurate model server is busy. Fast model is active so you can " +
-  "practice now. Accurate will retry next time — or press Try Download Again later.";
 var SPEECH_KEY = "english-speech-settings-v1";
-var speechSettings = { quality:"base", sensitivity:1.4, host:"", cachedQuality:"", fallback:false };
+var speechSettings = { quality:"base", sensitivity:1.4 };
 try {
   var savedSpeech = JSON.parse(localStorage.getItem(SPEECH_KEY) || "null");
-  if (savedSpeech){
-    if (SPEECH_MODELS[savedSpeech.quality]) speechSettings.quality = savedSpeech.quality;
-    if (savedSpeech.sensitivity)
-      speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +savedSpeech.sensitivity));
-    if (MODEL_HOSTS.some(function(h){ return h.id === savedSpeech.host; }))
-      speechSettings.host = savedSpeech.host;
-    if (SPEECH_MODELS[savedSpeech.cachedQuality])
-      speechSettings.cachedQuality = savedSpeech.cachedQuality;
-    speechSettings.fallback = !!savedSpeech.fallback;
-  }
+  if (savedSpeech && savedSpeech.sensitivity)
+    speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +savedSpeech.sensitivity));
 } catch(e){}
 function saveSpeechSettings(){
   try { localStorage.setItem(SPEECH_KEY, JSON.stringify(speechSettings)); } catch(e){}
 }
-function modelInfo(){ return SPEECH_MODELS[speechSettings.quality]; }
-var whisperPipe = null, whisperPromise = null, loadedQuality = "", promiseQuality = "";
-var upgradePromise = null, upgradeQuality = "", upgradeTriedThisSession = false;
+var whisperPipe = null, whisperPromise = null, loadedQuality = "", modelSource = "";
 var transformersPromise = null;
-var modelState = { status:"not-downloaded", pct:0, msg:"", quality:"", host:"" };
+/* status: not-loaded | loading | downloading | preparing | ready | error */
+var modelState = { status:"not-loaded", pct:0, msg:"", source:"" };
+
+/* ================= MANUAL MODEL INSTALL (IndexedDB) =================
+   The user can install the model by hand: select the whisper-base.en
+   folder or its files. Files are validated, stored in IndexedDB, and
+   served to transformers.js through a fetch override, so the manually
+   installed model works even if the bundled files are missing. */
+var MANUAL_FILES = [
+  "config.json", "generation_config.json", "tokenizer.json",
+  "tokenizer_config.json", "vocab.json", "merges.txt",
+  "preprocessor_config.json", "special_tokens_map.json",
+  "onnx/encoder_model_quantized.onnx",
+  "onnx/decoder_model_merged_quantized.onnx"
+];
+/* Files without which the model cannot run at all. The rest are used
+   when present; a manual install missing only those still works. */
+var MANUAL_REQUIRED = [
+  "config.json", "tokenizer.json", "tokenizer_config.json",
+  "preprocessor_config.json",
+  "onnx/encoder_model_quantized.onnx",
+  "onnx/decoder_model_merged_quantized.onnx"
+];
+var manualModel = { installed:false, persistent:false, files:{}, totalBytes:0, installedAt:0 };
+var manualServeEnabled = false;
+var manualStatusMsg = "", manualStatusCls = "muted small";
+var manualReadyPromise = null;
+
+function manualDb(){
+  return new Promise(function(resolve, reject){
+    if (!window.indexedDB) { reject(new Error("IndexedDB not available")); return; }
+    var req = indexedDB.open("english-speech-model", 1);
+    req.onupgradeneeded = function(){
+      if (!req.result.objectStoreNames.contains("files"))
+        req.result.createObjectStore("files");
+    };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error || new Error("IndexedDB open failed")); };
+  });
+}
+function idbTx(db, mode, work){
+  return new Promise(function(resolve, reject){
+    var tx = db.transaction("files", mode);
+    var store = tx.objectStore("files");
+    var out = work(store);
+    tx.oncomplete = function(){ resolve(out); };
+    tx.onerror = function(){ reject(tx.error || new Error("IndexedDB error")); };
+    tx.onabort = function(){ reject(tx.error || new Error("IndexedDB aborted")); };
+  });
+}
+function idbRequest(req){
+  return new Promise(function(resolve, reject){
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error || new Error("IndexedDB error")); };
+  });
+}
+/* Load any previously installed manual model into memory (blobs), so the
+   fetch override can serve it synchronously-fast during pipeline load. */
+async function loadManualModelFromDb(){
+  try {
+    var db = await manualDb();
+    var keys = await idbRequest(db.transaction("files", "readonly")
+      .objectStore("files").getAllKeys());
+    var files = {}, total = 0, installedAt = 0;
+    for (var i = 0; i < keys.length; i++){
+      var rec = await idbRequest(db.transaction("files", "readonly")
+        .objectStore("files").get(keys[i]));
+      if (rec && rec.blob){
+        files[keys[i]] = rec.blob;
+        total += rec.blob.size || 0;
+        if (rec.installedAt) installedAt = Math.max(installedAt, rec.installedAt);
+      }
+    }
+    db.close();
+    var missing = MANUAL_REQUIRED.filter(function(f){ return !files[f]; });
+    if (!missing.length){
+      manualModel = { installed:true, persistent:true, files:files,
+        totalBytes:total, installedAt:installedAt };
+    }
+  } catch(e){ /* no manual model stored — built-in model is used */ }
+  renderManualStatus();
+  renderModelStatus();
+}
+function fmtMB(bytes){
+  return (Math.round(bytes / 1048576 * 10) / 10) + " MB";
+}
+function renderManualStatus(){
+  var el = $("manualModelStatus"), removeBtn = $("manualRemoveBtn");
+  if (el){
+    el.textContent = manualStatusMsg ||
+      (manualModel.installed ?
+        "Manual model installed ✓ (" + fmtMB(manualModel.totalBytes) + ")" +
+        (manualModel.persistent ?
+          " — saved in the app, it will be used automatically." :
+          " — kept for this session only (storage was not available).") +
+        (modelSource === "manual" && modelState.status === "ready" ?
+          " It is the model running now." : "") :
+        "No manual model installed. The built-in model is used.");
+    el.className = manualStatusMsg ? manualStatusCls :
+      (manualModel.installed ? "statusline status-ok" : "muted small");
+  }
+  if (removeBtn) removeBtn.style.display = manualModel.installed ? "" : "none";
+}
+/* Map a picked file to its model-relative path, accepting the model
+   folder itself, a parent folder containing Xenova/whisper-base.en/…,
+   the onnx subfolder, or loose files picked one by one. */
+function manualRelPath(file){
+  var p = String(file.webkitRelativePath || file.name || "")
+    .replace(/\\/g, "/").toLowerCase();
+  for (var i = 0; i < MANUAL_FILES.length; i++){
+    var rel = MANUAL_FILES[i];
+    if (p === rel || p.slice(-(rel.length + 1)) === "/" + rel) return rel;
+  }
+  var base = p.split("/").pop();
+  for (var j = 0; j < MANUAL_FILES.length; j++){
+    if (MANUAL_FILES[j].split("/").pop() === base) return MANUAL_FILES[j];
+  }
+  return "";
+}
+async function installManualModel(fileList){
+  var picked = {};
+  Array.prototype.forEach.call(fileList || [], function(f){
+    var rel = manualRelPath(f);
+    if (rel && (!picked[rel] || f.size > picked[rel].size)) picked[rel] = f;
+  });
+  var missing = MANUAL_REQUIRED.filter(function(f){ return !picked[f]; });
+  if (missing.length){
+    manualStatusMsg = "These required model files are missing: " +
+      missing.join(", ") + ". Select the complete whisper-base.en folder " +
+      "(it must contain the onnx folder with both .onnx files) and try again.";
+    manualStatusCls = "statusline status-bad";
+    renderManualStatus();
+    return;
+  }
+  /* Sanity checks: the .onnx weights are tens of MB. A tiny file is
+     almost always a saved error page, not the real model. */
+  var enc = picked["onnx/encoder_model_quantized.onnx"];
+  var dec = picked["onnx/decoder_model_merged_quantized.onnx"];
+  if (enc.size < 1048576 || dec.size < 1048576){
+    manualStatusMsg = "The .onnx model files look incomplete (encoder " +
+      fmtMB(enc.size) + ", decoder " + fmtMB(dec.size) + "). The real files " +
+      "are tens of MB each. Download the complete model folder and try again.";
+    manualStatusCls = "statusline status-bad";
+    renderManualStatus();
+    return;
+  }
+  try {
+    var cfg = JSON.parse(await picked["config.json"].text());
+    if (cfg && cfg.model_type && cfg.model_type !== "whisper")
+      throw new Error("config.json is for a \"" + cfg.model_type +
+        "\" model, not Whisper");
+  } catch(err){
+    manualStatusMsg = "config.json could not be read as a Whisper model " +
+      "config (" + cleanErrorText(err) + "). Select the whisper-base.en " +
+      "folder and try again.";
+    manualStatusCls = "statusline status-bad";
+    renderManualStatus();
+    return;
+  }
+  var names = Object.keys(picked);
+  var total = names.reduce(function(s, k){ return s + picked[k].size; }, 0);
+  var blobs = {};
+  names.forEach(function(k){ blobs[k] = picked[k]; });
+  var persistent = false;
+  manualStatusMsg = "Installing manual model (" + names.length +
+    " files, " + fmtMB(total) + ")…";
+  manualStatusCls = "statusline status-warn";
+  renderManualStatus();
+  try {
+    var db = await manualDb();
+    var now = Date.now();
+    await idbTx(db, "readwrite", function(store){
+      store.clear();
+      names.forEach(function(k){
+        store.put({ blob:picked[k], installedAt:now }, k);
+      });
+    });
+    db.close();
+    persistent = true;
+  } catch(e){ persistent = false; }
+  manualModel = { installed:true, persistent:persistent, files:blobs,
+    totalBytes:total, installedAt:Date.now() };
+  var optionalMissing = MANUAL_FILES.filter(function(f){ return !picked[f]; });
+  manualStatusMsg = "Manual model installed ✓ (" + names.length + " files, " +
+    fmtMB(total) + ")" +
+    (persistent ? " — saved in the app." :
+      " — storage was not available, so it is kept for this session only.") +
+    (optionalMissing.length ?
+      " Note: optional files not included: " + optionalMissing.join(", ") + "." : "") +
+    " Loading it now…";
+  manualStatusCls = "statusline status-ok";
+  renderManualStatus();
+  try {
+    await ensureModel({ force:true });
+    manualStatusMsg = "Manual model installed ✓ and running now (" +
+      fmtMB(total) + ")" +
+      (persistent ? " — saved in the app, no download will ever be needed." :
+        " — kept for this session only.");
+    manualStatusCls = "statusline status-ok";
+  } catch(err){
+    manualStatusMsg = "Manual model files were saved, but the model could " +
+      "not start from them (" + cleanErrorText(err) + "). The built-in " +
+      "model will be used instead. You can remove the manual model below.";
+    manualStatusCls = "statusline status-bad";
+  }
+  renderManualStatus();
+  renderModelStatus();
+}
+async function removeManualModel(){
+  var wasActive = modelSource === "manual";
+  manualModel = { installed:false, persistent:false, files:{},
+    totalBytes:0, installedAt:0 };
+  try {
+    var db = await manualDb();
+    await idbTx(db, "readwrite", function(store){ store.clear(); });
+    db.close();
+  } catch(e){}
+  manualStatusMsg = "Manual model removed. The built-in model is used.";
+  manualStatusCls = "muted small";
+  renderManualStatus();
+  if (wasActive){
+    modelSource = "";
+    ensureModel({ force:true }).catch(function(){});
+  } else {
+    renderModelStatus();
+  }
+}
+/* Serve manually installed files to transformers.js. Installed once,
+   before any pipeline load; only active while a manual-model load is
+   in progress (manualServeEnabled), so built-in and backup-download
+   loads always fetch their real files. */
+(function installManualFetchOverride(){
+  if (!window.fetch || window.__manualModelFetch) return;
+  var origFetch = window.fetch.bind(window);
+  window.__manualModelFetch = true;
+  window.fetch = function(input, init){
+    try {
+      if (manualServeEnabled && manualModel.installed){
+        var url = typeof input === "string" ? input :
+          (input && input.url ? input.url : String(input || ""));
+        var marker = "whisper-base.en/";
+        var at = url.indexOf(marker);
+        if (at >= 0){
+          var rel = url.slice(at + marker.length).split(/[?#]/)[0];
+          /* Remote-style URLs contain resolve/<revision>/ before the file. */
+          rel = rel.replace(/^resolve\/[^\/]+\//, "");
+          var blob = manualModel.files[rel];
+          if (blob){
+            var type = /\.json$/.test(rel) ? "application/json" :
+              /\.txt$/.test(rel) ? "text/plain" : "application/octet-stream";
+            return Promise.resolve(new Response(blob, {
+              status:200, statusText:"OK",
+              headers:{ "Content-Type":type,
+                        "Content-Length":String(blob.size) }
+            }));
+          }
+        }
+      }
+    } catch(e){ /* fall through to the real fetch */ }
+    return origFetch(input, init);
+  };
+})();
 
 /* Error text is always plain text here; anything inserting it into HTML
    must pass it through esc() at that point (never before), otherwise the
    user sees raw entities like &quot; on screen. */
 function cleanErrorText(err){
-  var s = String(err && err.message ? err.message : (err || "download failed"));
+  var s = String(err && err.message ? err.message : (err || "load failed"));
   s = s.replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'")
        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   /* Shorten long file URLs to just the file name for readability. */
   s = s.replace(/https?:\/\/[^\s"']+\/([^\s"'\/]+)/g, "$1");
+  s = s.replace(/(?:file:)?\/?[^\s"']*models\/[^\s"']*\/([^\s"'\/]+)/g, "$1");
   return s.trim();
 }
 function errorHttpStatus(err){
@@ -1618,79 +1892,51 @@ function isRetryableModelError(err){
   return /failed to fetch|network|load failed|timed? ?out|connection/i
     .test(cleanErrorText(err));
 }
-function modelErrorMessage(err, quality){
-  var info = SPEECH_MODELS[quality] || modelInfo();
-  var status = errorHttpStatus(err);
-  if (navigator.onLine === false)
-    return "You are offline. The " + info.label + " speech model needs internet for its " +
-      "first download (one time only, " + info.size + "). Connect to the internet, then " +
-      "press Try Download Again.";
-  if (status === 429)
-    return "The speech model server is busy (error 429 — too many requests). This is not " +
-      "your internet connection. Wait a few minutes, then press Try Download Again.";
-  if (status >= 500)
-    return "The speech model server has a problem (error " + status + "). This is not your " +
-      "internet connection. Wait a few minutes, then press Try Download Again.";
-  return "The speech model could not download. Check your internet connection, then press " +
-    "Try Download Again. (" + cleanErrorText(err) + ")";
-}
-function orderedModelHosts(){
-  /* The host that worked last time goes first: its files are already in
-     the browser cache, so the model loads without re-downloading. */
-  var first = MODEL_HOSTS.filter(function(h){ return h.id === speechSettings.host; });
-  var rest = MODEL_HOSTS.filter(function(h){ return h.id !== speechSettings.host; });
-  return first.concat(rest);
+function sourceLabel(source){
+  return source === "manual" ? "manually installed" :
+    source === "downloaded" ? "downloaded backup" : "built-in";
 }
 function renderModelStatus(){
   var statusEl = $("modelStatus"), btn = $("modelBtn"),
       wrap = $("modelProgressWrap"), bar = $("modelProgressBar"),
-      dash = $("dashModelStatus"), sizeEl = $("modelSizeText");
-  var info = modelInfo();
-  var activeInfo = SPEECH_MODELS[modelState.quality] ||
-    SPEECH_MODELS[loadedQuality] || info;
+      dash = $("dashModelStatus");
   var text = "", cls = "statusline";
-  if (sizeEl) sizeEl.textContent = info.size;
+  var busy = modelState.status === "loading" ||
+    modelState.status === "downloading" || modelState.status === "preparing";
   if (modelState.status === "ready"){
-    text = "Speech model: Ready ✓ (" + activeInfo.label + ") — your voice is written " +
-      "inside the app, even offline.";
+    text = "Speech model ready ✓ (" + sourceLabel(modelState.source) +
+      ") — no download needed, your voice is written inside the app, " +
+      "even offline.";
     cls += " status-ok";
-  } else if (modelState.status === "fallback-ready"){
-    text = "Speech model: " + (modelState.msg || FALLBACK_NOTICE);
-    cls += " status-warn";
-  } else if (modelState.status === "downloading"){
+  } else if (busy){
     text = modelState.msg ||
-      ("Downloading " + activeInfo.label + " speech model (one time only, " +
-       activeInfo.size + ")… " + modelState.pct + "% — please keep the internet on.");
-    cls += " status-warn";
-  } else if (modelState.status === "preparing"){
-    text = modelState.msg || "Speech model downloaded. Preparing it for fast first use…";
+      ("Loading the " + sourceLabel(modelState.source) +
+       " speech model… " + modelState.pct + "%");
     cls += " status-warn";
   } else if (modelState.status === "error"){
     text = "Speech model: " + modelState.msg;
     cls += " status-bad";
-  } else if (speechSettings.cachedQuality === speechSettings.quality){
-    text = "Speech model: " + info.label + " model is saved on this device. It loads " +
-      "from cache when you open a speaking screen — no download needed.";
-  } else if (speechSettings.fallback && speechSettings.cachedQuality === "tiny"){
-    text = "Speech model: Fast model is saved on this device, so you can practice right " +
-      "away. The Accurate model will retry by itself in the background.";
+  } else if (manualModel.installed){
+    text = "Speech model: manually installed model found ✓ — it loads " +
+      "from this device when you open a speaking screen. No download needed.";
   } else {
-    text = "Speech model: not downloaded yet. The " + info.label + " model downloads once (" +
-      info.size + ", internet needed), then works offline from cache.";
+    text = "Speech model: not loaded yet. The built-in model loads " +
+      "from inside the app when you open a speaking screen — no " +
+      "download needed, and it works offline once loaded.";
   }
   if (statusEl){ statusEl.textContent = text; statusEl.className = cls; }
   if (dash) dash.textContent = text;
   if (btn){
-    var busy = modelState.status === "downloading" || modelState.status === "preparing";
     btn.disabled = busy || modelState.status === "ready";
     btn.textContent = modelState.status === "ready" ? "Speech Model Ready ✓" :
-      modelState.status === "fallback-ready" ? "Try Accurate Download Again" :
-      busy ? "Downloading… " + modelState.pct + "%" :
-      modelState.status === "error" ? "Try Download Again" : "Download Speech Model";
+      busy ? "Loading Speech Model… " + modelState.pct + "%" :
+      modelState.status === "error" ? "Try Loading Again" :
+      "Load Speech Model";
   }
-  if (wrap) wrap.style.display =
-    (modelState.status === "downloading" || modelState.status === "preparing") ? "block" : "none";
+  if (wrap) wrap.style.display = busy ? "block" : "none";
   if (bar) bar.style.width = modelState.pct + "%";
+  renderManualStatus();
+  syncSpeakButtons();
   updateMicNotes();
   if (typeof liveConv !== "undefined"){
     ["client","cold"].forEach(function(k){
@@ -1699,35 +1945,54 @@ function renderModelStatus(){
     });
   }
 }
+/* Speaking start buttons stay disabled while the model is loading (or
+   after it failed), so nobody is told to speak before the app can
+   actually hear them. Buttons disabled for other reasons (a session
+   already running) are left alone via the modelGate marker. */
+function syncSpeakButtons(){
+  var gate = modelState.status === "loading" ||
+    modelState.status === "downloading" ||
+    modelState.status === "preparing" ||
+    modelState.status === "error";
+  var btns = document.querySelectorAll(
+    "#speakStart,#storyReadStart,#picStart,#newsStart,#flashSpeak," +
+    "#clientVoice,#coldVoice,#clientLiveStart,#coldLiveStart,.sent .speak");
+  btns.forEach(function(b){
+    if (gate && !b.disabled){
+      b.disabled = true;
+      b.dataset.modelGate = "1";
+      b.title = modelState.status === "error" ?
+        "Speech model could not load — see Speak & Score" :
+        "Loading speech model… please wait";
+    } else if (!gate && b.dataset.modelGate){
+      b.disabled = false;
+      delete b.dataset.modelGate;
+      b.removeAttribute("title");
+    }
+  });
+}
 function updateMicNotes(){
-  var html, info = modelInfo();
   var testBtn = " <button type='button' class='btn goto-mic-test' " +
     "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
+  var html;
   if (modelState.status === "ready")
-    html = "<b>Microphone ready.</b> Press a speak button and talk — your words are written live " +
-      "while you speak. For a real conversation, use <b>Start Live Conversation</b> in Client Role Play." +
-      testBtn;
-  else if (modelState.status === "fallback-ready")
-    html = "<b>Fast model active — you can practice now.</b> " +
-      esc(modelState.msg || FALLBACK_NOTICE) + testBtn;
-  else if (modelState.status === "downloading" || modelState.status === "preparing"){
-    if (whisperPipe)
-      html = "<b>Fast model active — you can practice now.</b> The Accurate model is " +
-        "downloading in the background (" + modelState.pct + "%). " +
-        esc(modelState.msg || "") + testBtn;
-    else
-      html = "<b>" + esc(modelState.msg ||
-          ("Downloading speech model (one time only, " + info.size + ")… " + modelState.pct + "%")) +
-        "</b> You can test your microphone now; speaking starts working when the model is " +
-        "ready. The app is not listening yet." + testBtn;
-  }
+    html = "<b>Microphone ready.</b> The speech model is built into the app — " +
+      "press a speak button and talk, your words are written live while you " +
+      "speak. For a real conversation, use <b>Start Live Conversation</b> " +
+      "in Client Role Play." + testBtn;
+  else if (modelState.status === "loading" ||
+           modelState.status === "downloading" ||
+           modelState.status === "preparing")
+    html = "<b>" + esc(modelState.msg || "Loading the built-in speech model…") +
+      "</b> You can test your microphone now; speaking starts working when " +
+      "the model is ready. The app is not listening yet." + testBtn;
   else if (modelState.status === "error")
     html = "<b>Speech model problem.</b> " + esc(modelState.msg) +
       " <button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Open Mic Test</button>";
   else
-    html = "<b>Before you speak:</b> test your microphone first. The first speaking session downloads " +
-      "the " + info.label + " speech model once (" + info.size + ", internet needed), then your words " +
-      "are written live inside the app." + testBtn;
+    html = "<b>Before you speak:</b> test your microphone first. The speech " +
+      "model loads from inside the app — no download needed — and writes " +
+      "your words live once it is ready." + testBtn;
   document.querySelectorAll(".mic-note").forEach(function(n){ n.innerHTML = html; });
 }
 document.addEventListener("click", function(ev){
@@ -1741,19 +2006,25 @@ document.addEventListener("click", function(ev){
 });
 function loadTransformers(){
   if (!transformersPromise){
-    transformersPromise = import(WHISPER_CDN).catch(function(err){
+    transformersPromise = import(TRANSFORMERS_LOCAL).then(function(mod){
+      transformersLocal = true;
+      return mod;
+    }).catch(function(){
+      transformersLocal = false;
+      return import(WHISPER_CDN);
+    }).catch(function(err){
       transformersPromise = null;
       throw err;
     });
   }
   return transformersPromise;
 }
-function waitWithStatus(seconds, makeText, quality){
+function waitWithStatus(seconds, makeText){
   return new Promise(function(resolve){
     var left = seconds;
     function tick(){
       modelState = { status:"downloading", pct:modelState.pct || 0,
-        msg:makeText(left), quality:quality, host:modelState.host || "" };
+        msg:makeText(left), source:"downloaded" };
       renderModelStatus();
       if (left <= 0){ resolve(); return; }
       left--;
@@ -1762,103 +2033,125 @@ function waitWithStatus(seconds, makeText, quality){
     tick();
   });
 }
-/* One full load of a model quality, with retry + mirror fallback.
-   Attempt plan (online): main host, main host again after 5s, mirror
-   after 15s, mirror again after 30s — 4 tries in total. A remembered
-   successful host goes first so cached files are reused. The Fast
-   fallback load uses a shorter plan (both hosts, one short wait) so the
-   user can talk as soon as possible. Offline, each host is tried once
-   with no waits, purely to hit the cache. */
-async function loadModelQuality(quality, opts){
-  opts = opts || {};
-  var info = SPEECH_MODELS[quality];
-  var hosts = orderedModelHosts();
-  var plan;
-  if (navigator.onLine === false)
-    plan = [{ host:hosts[0], wait:0 }, { host:hosts[1], wait:0 }];
-  else if (opts.fallbackAttempt)
-    plan = [{ host:hosts[0], wait:0 }, { host:hosts[1], wait:5 }];
-  else
-    plan = [{ host:hosts[0], wait:0 }, { host:hosts[0], wait:5 },
-            { host:hosts[1], wait:15 }, { host:hosts[1], wait:30 }];
+/* One pipeline load from one source:
+   - "manual":   files served from IndexedDB by the fetch override
+   - "builtin":  files bundled in the app at ./models/Xenova/whisper-base.en/
+   - "downloaded": last-resort backup download from a model host
+   Local sources never touch the network for model files
+   (allowRemoteModels = false), so there is no download and no 429. */
+async function loadPipelineFrom(source, host){
+  var local = source !== "downloaded";
+  modelState = { status: local ? "loading" : "downloading", pct:0,
+    source:source,
+    msg: source === "manual" ?
+        "Loading the manually installed speech model… 0%" :
+      source === "builtin" ?
+        "Loading the built-in speech model (already inside the app, " +
+        "no download)… 0%" :
+        "Built-in model files were not found in this copy of the app, so " +
+        "a backup copy is downloading from the " + host.label + "… 0%" };
+  renderModelStatus();
+  var mod = await loadTransformers();
+  var env = mod.env;
+  env.allowLocalModels = local;
+  env.allowRemoteModels = !local;
+  env.localModelPath = "./models/";
+  /* Local/manual files are already on the device; caching them under
+     the local URL could serve stale manual files during a built-in
+     fallback load, so the browser cache is only for downloads. */
+  env.useBrowserCache = !local;
+  if (!local){
+    env.remoteHost = host.url;
+    env.remotePathTemplate = "{model}/resolve/{revision}/";
+  }
+  try {
+    env.backends.onnx.wasm.wasmPaths = transformersLocal ? "./transformers/" : WHISPER_CDN + "/dist/";
+    env.backends.onnx.wasm.proxy = false;
+    env.backends.onnx.wasm.numThreads =
+      window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+  } catch(e){}
+  var files = {};
+  manualServeEnabled = source === "manual";
+  var pipe;
+  try {
+    pipe = await mod.pipeline("automatic-speech-recognition", MODEL_ID, {
+      quantized: true,
+      progress_callback: function(p){
+        if (p && p.file && p.total){
+          files[p.file] = { loaded:p.loaded || 0, total:p.total };
+          var loaded = 0, total = 0;
+          Object.keys(files).forEach(function(k){
+            loaded += files[k].loaded; total += files[k].total;
+          });
+          if (total > 0 && modelState.source === source &&
+              (modelState.status === "loading" ||
+               modelState.status === "downloading")){
+            modelState.pct = Math.min(99, Math.round(loaded / total * 100));
+            modelState.msg = (source === "manual" ?
+                "Loading the manually installed speech model… " :
+              source === "builtin" ?
+                "Loading the built-in speech model (already inside the " +
+                "app, no download)… " :
+                "Downloading the backup speech model from the " +
+                host.label + "… ") + modelState.pct + "%" +
+              (source === "downloaded" ?
+                " Keep the internet on — you can test your microphone " +
+                "while it downloads." :
+                " You can test your microphone meanwhile.");
+            renderModelStatus();
+          }
+        }
+      }
+    });
+  } finally {
+    manualServeEnabled = false;
+  }
+  /* Warm up the engine on half a second of silence so the first real
+     sentence is transcribed without a long first-run delay. */
+  modelState = { status:"preparing", pct:99, source:source,
+    msg:"Speech model loaded. Preparing it for fast first use…" };
+  renderModelStatus();
+  try {
+    await pipe(new Float32Array(8000), {
+      chunk_length_s:30, stride_length_s:5,
+      language:"english", task:"transcribe", return_timestamps:false
+    });
+  } catch(e){}
+  return pipe;
+}
+/* Last-resort backup download with retry + mirror fallback. This runs
+   only when the built-in files and any manual model are both missing
+   (for example in the browser preview, which has no bundled model). */
+async function loadModelDownloaded(){
+  var hosts = MODEL_HOSTS;
+  var plan = navigator.onLine === false ?
+    [{ host:hosts[0], wait:0 }, { host:hosts[1], wait:0 }] :
+    [{ host:hosts[0], wait:0 }, { host:hosts[0], wait:5 },
+     { host:hosts[1], wait:15 }, { host:hosts[1], wait:30 }];
   var lastErr = null;
   for (var i = 0; i < plan.length; i++){
     var host = plan[i].host;
     if (i > 0 && plan[i].wait > 0){
       var status = errorHttpStatus(lastErr);
       var reason = status === 429 ?
-          "Server is busy (error 429 — too many requests). This is not your internet." :
+          "Backup download server is busy (error 429 — too many " +
+          "requests). This is not your internet." :
         status >= 500 ?
-          "Model server has a problem (error " + status + "). This is not your internet." :
-          "Connection to the model server failed.";
+          "Backup download server has a problem (error " + status +
+          "). This is not your internet." :
+          "Connection to the backup download server failed.";
       var switching = plan[i].host.id !== plan[i - 1].host.id ?
         " Switching to the " + host.label + "." : "";
       var tryNo = i + 1, tryTotal = plan.length;
       await waitWithStatus(plan[i].wait, function(left){
-        return reason + switching + " Retrying in " + left + "s (try " + tryNo +
-          " of " + tryTotal + ")…";
-      }, quality);
+        return reason + switching + " Retrying in " + left + "s (try " +
+          tryNo + " of " + tryTotal + ")…";
+      });
     }
     try {
-      modelState = { status:"downloading", pct:0, quality:quality, host:host.id,
-        msg:(opts.fallbackAttempt ?
-          "Loading the Fast speech model so you can practice now" :
-          "Downloading the " + info.label + " speech model (one time only, " + info.size + ")") +
-          " from the " + host.label + "… 0%" };
-      renderModelStatus();
-      var mod = await loadTransformers();
-      var env = mod.env;
-      env.allowLocalModels = false;
-      env.useBrowserCache = true;
-      env.remoteHost = host.url;
-      env.remotePathTemplate = "{model}/resolve/{revision}/";
-      try {
-        env.backends.onnx.wasm.wasmPaths = WHISPER_CDN + "/dist/";
-        env.backends.onnx.wasm.proxy = false;
-        env.backends.onnx.wasm.numThreads =
-          window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
-      } catch(e){}
-      var files = {};
-      var pipe = await mod.pipeline("automatic-speech-recognition", info.id, {
-        quantized: true,
-        progress_callback: function(p){
-          if (p && p.file && p.total){
-            files[p.file] = { loaded:p.loaded || 0, total:p.total };
-            var loaded = 0, total = 0;
-            Object.keys(files).forEach(function(k){
-              loaded += files[k].loaded; total += files[k].total;
-            });
-            if (total > 0 && modelState.status === "downloading" &&
-                modelState.quality === quality){
-              modelState.pct = Math.min(99, Math.round(loaded / total * 100));
-              modelState.msg = (opts.fallbackAttempt ?
-                "Loading the Fast speech model so you can practice now" :
-                "Downloading the " + info.label + " speech model (one time only, " +
-                  info.size + ")") +
-                " from the " + host.label + "… " + modelState.pct + "%" +
-                (whisperPipe ? " You can keep practicing with the Fast model meanwhile." :
-                  " Keep the internet on — you can test your microphone while it downloads.");
-              renderModelStatus();
-            }
-          }
-        }
-      });
-      /* Warm up the engine on half a second of silence so the first real
-         sentence is transcribed without a long first-run delay. */
-      modelState = { status:"preparing", pct:99, quality:quality, host:host.id,
-        msg:"Speech model downloaded. Preparing it for fast first use…" };
-      renderModelStatus();
-      try {
-        await pipe(new Float32Array(8000), {
-          chunk_length_s:30, stride_length_s:5,
-          language:"english", task:"transcribe", return_timestamps:false
-        });
-      } catch(e){}
-      return { pipe:pipe, host:host.id };
+      return await loadPipelineFrom("downloaded", host);
     } catch(err){
       lastErr = err;
-      /* A non-retryable error (e.g. file not found) will not fix itself
-         on the same host — jump straight to the other host's attempt. */
       if (!isRetryableModelError(err) && navigator.onLine !== false){
         var nextOther = -1;
         for (var j = i + 1; j < plan.length; j++)
@@ -1869,164 +2162,73 @@ async function loadModelQuality(quality, opts){
       }
     }
   }
-  throw lastErr || new Error("download failed");
+  throw lastErr || new Error("backup download failed");
 }
-function activateModel(result, quality, isFallback){
+function activateModel(pipe, source){
   var old = whisperPipe;
-  whisperPipe = result.pipe;
-  loadedQuality = quality;
-  /* Remember what worked, so the next start loads from cache on the
-     same host instead of downloading again. */
-  speechSettings.host = result.host;
-  speechSettings.cachedQuality = quality;
-  speechSettings.fallback = !!isFallback;
-  saveSpeechSettings();
-  modelState = isFallback ?
-    { status:"fallback-ready", pct:100, msg:FALLBACK_NOTICE, quality:quality, host:result.host } :
-    { status:"ready", pct:100, msg:"", quality:quality, host:result.host };
+  whisperPipe = pipe;
+  loadedQuality = "base";
+  modelSource = source;
+  modelState = { status:"ready", pct:100, msg:"", source:source };
   renderModelStatus();
-  if (old && old !== result.pipe){
+  if (old && old !== pipe){
     /* Dispose the replaced model later, not instantly, so a sentence
        still being transcribed with it is not cut off. */
     setTimeout(function(){
       try { if (old.dispose) old.dispose(); } catch(e){}
     }, 20000);
   }
-  return result.pipe;
+  return pipe;
 }
-/* Retry the preferred (Accurate) model while the Fast fallback keeps
-   working, then swap over silently when it arrives. */
-function startBackgroundUpgrade(){
-  var quality = speechSettings.quality;
-  if (upgradePromise) return upgradePromise;
-  if (!whisperPipe || loadedQuality === quality)
-    return Promise.resolve(whisperPipe);
-  upgradeTriedThisSession = true;
-  upgradeQuality = quality;
-  upgradePromise = (async function(){
-    try {
-      var result = await loadModelQuality(quality, {});
-      return activateModel(result, quality, false);
-    } catch(err){
-      if (whisperPipe && loadedQuality !== speechSettings.quality){
-        modelState = { status:"fallback-ready", pct:100, quality:loadedQuality,
-          host:speechSettings.host,
-          msg:FALLBACK_NOTICE + " (Last try: " +
-            modelErrorMessage(err, quality).replace(/,?\s*(then\s+)?press Try Download Again\.?/i, "") + ")" };
-      } else if (whisperPipe){
-        modelState = { status:"ready", pct:100, msg:"", quality:loadedQuality,
-          host:speechSettings.host };
-      }
-      renderModelStatus();
-      throw err;
-    } finally {
-      upgradePromise = null;
-      upgradeQuality = "";
-    }
-  })();
-  return upgradePromise;
-}
+/* Load the speech model: manually installed first (the user's own
+   install), then the built-in bundled model (the normal path — fully
+   offline, no download), then the backup download as a last resort. */
 function ensureModel(opts){
   opts = opts || {};
-  var quality = speechSettings.quality;
-  if (whisperPipe && loadedQuality === quality) return Promise.resolve(whisperPipe);
-  if (whisperPipe && !opts.force){
-    /* Fast fallback is active: talk now, never block on Accurate. */
-    return Promise.resolve(whisperPipe);
-  }
-  if (upgradePromise){
-    if (opts.force && upgradeQuality !== quality)
-      return upgradePromise.catch(function(){}).then(function(){
-        return ensureModel({ force:true });
-      });
-    return opts.force ? upgradePromise : Promise.resolve(whisperPipe);
-  }
-  if (whisperPipe && opts.force) return startBackgroundUpgrade();
+  if (whisperPipe && !opts.force) return Promise.resolve(whisperPipe);
   if (whisperPromise){
-    if (opts.force && promiseQuality !== quality)
-      return whisperPromise.catch(function(){}).then(function(){
+    /* A forced reload (manual install/remove) waits for the load in
+       progress, then loads again from the new source. */
+    return opts.force ?
+      whisperPromise.catch(function(){}).then(function(){
         return ensureModel({ force:true });
-      });
-    return whisperPromise;
+      }) : whisperPromise;
   }
-  promiseQuality = quality;
   whisperPromise = (async function(){
-    /* Known fallback from a previous session: load the cached Fast model
-       first so the user can talk immediately, then retry Accurate in
-       the background and swap over when it downloads. */
-    if (!opts.force && quality === "base" && speechSettings.fallback &&
-        speechSettings.cachedQuality === "tiny"){
+    if (manualReadyPromise) { try { await manualReadyPromise; } catch(e){} }
+    var errors = [];
+    if (manualModel.installed){
       try {
-        var fast = await loadModelQuality("tiny", { fallbackAttempt:true });
-        var pipe = activateModel(fast, "tiny", true);
-        if (!upgradeTriedThisSession)
-          startBackgroundUpgrade().catch(function(){});
-        return pipe;
-      } catch(e){ /* Fast cache missed too — fall through to Accurate. */ }
+        return activateModel(await loadPipelineFrom("manual"), "manual");
+      } catch(err){ errors.push("manual: " + cleanErrorText(err)); }
     }
     try {
-      var result = await loadModelQuality(quality, {});
-      return activateModel(result, quality, false);
+      return activateModel(await loadPipelineFrom("builtin"), "builtin");
+    } catch(err){ errors.push("built-in: " + cleanErrorText(err)); }
+    try {
+      return activateModel(await loadModelDownloaded(), "downloaded");
     } catch(err){
-      if (quality === "base"){
-        upgradeTriedThisSession = true; /* just tried — retry next start / manually */
-        /* Accurate could not download (e.g. server busy with 429):
-           load Fast instead so practice can start right away. */
-        try {
-          var fb = await loadModelQuality("tiny", { fallbackAttempt:true });
-          return activateModel(fb, "tiny", true);
-        } catch(fbErr){
-          modelState = { status:"error", pct:0, quality:quality, host:"",
-            msg:modelErrorMessage(err, quality) +
-              " The Fast model also could not load (" + cleanErrorText(fbErr) + ")." };
-          renderModelStatus();
-          throw err;
-        }
-      }
-      modelState = { status:"error", pct:0, quality:quality, host:"",
-        msg:modelErrorMessage(err, quality) };
+      errors.push("backup download: " + cleanErrorText(err));
+      modelState = { status:"error", pct:0, source:"",
+        msg:"The speech model could not load (" + errors.join("; ") +
+          "). Install it manually: in Speak & Score, press " +
+          "\"Install Speech Model Manually\" and select the " +
+          "whisper-base.en folder. After that it works offline with " +
+          "no download." };
       renderModelStatus();
       throw err;
     }
   })();
   var mine = whisperPromise;
-  function clearMine(){
-    if (whisperPromise === mine){ whisperPromise = null; promiseQuality = ""; }
-  }
+  function clearMine(){ if (whisperPromise === mine) whisperPromise = null; }
   mine.then(clearMine, clearMine);
   return whisperPromise;
 }
-/* Preload/warm the model when entering a speaking screen, so it is ready
-   before the first sentence instead of downloading on first speak. */
+/* Preload/warm the built-in model when entering a speaking screen, so
+   it is ready before the first sentence. Loading is from inside the
+   app — no download is involved. */
 function warmModel(){
-  if (whisperPipe && loadedQuality !== speechSettings.quality &&
-      !upgradeTriedThisSession && !upgradePromise)
-    startBackgroundUpgrade().catch(function(){});
-  else
-    ensureModel().catch(function(){});
-}
-function setSpeechQuality(quality){
-  if (!SPEECH_MODELS[quality]) return;
-  if (quality === speechSettings.quality && whisperPipe &&
-      loadedQuality === quality) return;
-  speechSettings.quality = quality;
-  if (whisperPipe && loadedQuality === quality){
-    /* The already-active model is now the chosen one (e.g. user picks
-       Fast while the Fast fallback is running). */
-    speechSettings.fallback = false;
-    speechSettings.cachedQuality = quality;
-    saveSpeechSettings();
-    modelState = { status:"ready", pct:100, msg:"", quality:quality,
-      host:speechSettings.host };
-    renderModelStatus();
-    return;
-  }
-  saveSpeechSettings();
-  if (!whisperPipe && !whisperPromise && !upgradePromise){
-    modelState = { status:"not-downloaded", pct:0, msg:"", quality:"", host:"" };
-    renderModelStatus();
-  }
-  ensureModel({ force:true }).catch(function(){});
+  ensureModel().catch(function(){});
 }
 function setMicSensitivity(v){
   speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +v || 1.4));
@@ -2043,15 +2245,29 @@ function syncSensitivityUI(){
   });
 }
 (function initSpeechSettingsUI(){
-  var sel = $("speechQuality");
-  if (sel){
-    sel.value = speechSettings.quality;
-    sel.addEventListener("change", function(){ setSpeechQuality(sel.value); });
-  }
   document.querySelectorAll(".mic-sensitivity").forEach(function(el){
     el.addEventListener("input", function(){ setMicSensitivity(+el.value / 100); });
   });
   syncSensitivityUI();
+  var folderBtn = $("manualFolderBtn"), filesBtn = $("manualFilesBtn"),
+      folderInput = $("manualFolderInput"), filesInput = $("manualFilesInput"),
+      removeBtn = $("manualRemoveBtn");
+  if (folderBtn && folderInput)
+    folderBtn.addEventListener("click", function(){ folderInput.click(); });
+  if (filesBtn && filesInput)
+    filesBtn.addEventListener("click", function(){ filesInput.click(); });
+  [folderInput, filesInput].forEach(function(input){
+    if (!input) return;
+    input.addEventListener("change", function(){
+      if (input.files && input.files.length)
+        installManualModel(input.files);
+      input.value = "";
+    });
+  });
+  if (removeBtn)
+    removeBtn.addEventListener("click", function(){ removeManualModel(); });
+  /* Pick up a manual model installed in an earlier session. */
+  manualReadyPromise = loadManualModelFromDb();
 })();
 
 /* ---------- microphone errors in simple English ---------- */
@@ -2178,32 +2394,52 @@ function renderTranscript(sess){
   if (sess.opts.onText) sess.opts.onText(displayText(sess));
   if (sess.opts.onPartial) sess.opts.onPartial(displayText(sess));
 }
-function levelBars(rms){
-  var n = Math.max(0, Math.min(8, Math.round(rms * 90 * speechSettings.sensitivity)));
-  var s = "";
-  for (var i = 0; i < 8; i++) s += i < n ? "▰" : "▱";
-  return s;
+/* Mic level meter as CSS bars (divs), never unicode blocks — those
+   render as empty boxes on some Windows fonts. */
+function levelBarsHTML(rms){
+  var level = Math.sqrt(Math.max(0,
+    (rms * speechSettings.sensitivity - 0.002)) / 0.10);
+  var n = Math.max(0, Math.min(10, Math.round(level * 10)));
+  var s = "<span class='mic-bars' aria-label='Microphone level'>";
+  for (var i = 0; i < 10; i++)
+    s += "<i class='" + (i < n ? (i >= 8 ? "on hot" : "on") : "") + "'></i>";
+  return s + "</span>";
 }
 function speechThreshold(sess){
-  var t = Math.max(0.010, sess.noiseFloor * 2.5) / speechSettings.sensitivity;
-  return Math.min(0.05, Math.max(0.004, t));
+  /* Sensitivity divides the threshold: at 140% quiet speech triggers
+     much more easily, exactly as the slider promises. */
+  var t = Math.max(0.007, sess.noiseFloor * 2.2) / speechSettings.sensitivity;
+  return Math.min(0.04, Math.max(0.003, t));
 }
 function updateLiveMeta(sess){
   if (sess.finishing || sess.done || sess.opts.continuous) return;
-  var secs = Math.max(0, Math.round((Date.now() - sess.startedAt) / 1000));
+  var bars = " mic " + levelBarsHTML(sess.level);
+  /* NEVER say "Listening" until the model is loaded AND the mic stream
+     is live. While loading, say so plainly and do not count time. */
+  if (!sess.modelReady){
+    sessionStatus(sess, "<b>Loading speech model… please wait, do not " +
+      "speak yet.</b> " + esc(modelState.msg || "") + bars);
+    return;
+  }
+  if (!sess.micLive){
+    sessionStatus(sess, "<b>Starting microphone… please wait.</b>" + bars);
+    return;
+  }
+  var now = Date.now();
+  var secs = Math.max(0, Math.round((now - sess.startedAt) / 1000));
   var words = normWords(sess.text).length;
   var state;
-  if (!whisperPipe &&
-      (modelState.status === "downloading" || modelState.status === "preparing"))
-    state = (modelState.msg || ("Downloading speech model (one time only)… " +
-      modelState.pct + "%")) +
-      " Keep speaking, your voice is being recorded and will be written when it is ready.";
-  else if (sess.pending > 0) state = "Listening… writing your words…";
+  if (sess.pending > 0) state = "Listening… writing your words…";
+  else if (!sess.text && now - sess.readyAt > 8000 &&
+           now - sess.lastAudibleAt > 8000)
+    state = "Listening… but no sound detected. Check your microphone " +
+      "is not muted, speak closer to it, or raise Mic Sensitivity " +
+      "in Speak & Score.";
   else if (sess.speaking && sess.recentPeak < speechThreshold(sess) * 1.7)
     state = "Listening… speak a little closer to the microphone.";
   else state = "Listening… speak now.";
   sessionStatus(sess, "<span class='rec-dot'></span><b>" + state + "</b> " +
-    secs + "s · " + words + " words · mic " + levelBars(sess.level));
+    secs + "s · " + words + " words ·" + bars);
 }
 /* Prioritized queue: final utterances always jump ahead of partials. */
 function enqueueTranscription(sess, audio16, kind, reason, segmentRms){
@@ -2363,7 +2599,7 @@ function flushUtterance(sess, reason){
   if (reason !== "max") sess.speaking = false;
   if (reason === "silence") trimBuffer(sess, 0.45);
   var segRms = rmsOf(segment);
-  var gate = Math.max(0.004, sess.noiseFloor * 1.5);
+  var gate = Math.max(0.0025, sess.noiseFloor * 1.3) / speechSettings.sensitivity;
   if (segment.length < rate * 0.45 || segRms < gate){
     /* Too short/quiet to be speech (a cough, a click, silence). In live
        conversation, report an empty turn so the loop keeps listening. */
@@ -2387,7 +2623,7 @@ function resumeSession(sess, keepBuffer){
   if (!keepBuffer){
     /* Keep a short pre-roll so words spoken the instant the client stops
        are not clipped; echo cancellation keeps the client voice out. */
-    trimBuffer(sess, 0.35);
+    trimBuffer(sess, 0.5);
     sess.utteranceStart = 0; sess.speaking = false;
   } else if (sess.buffered > 0){
     /* Barge-in: the words that interrupted are already in the buffer. */
@@ -2448,32 +2684,42 @@ async function beginCapture(sess){
       return;
     }
     var thresh = speechThreshold(sess);
+    if (r > thresh * 0.8 || r * speechSettings.sensitivity > 0.006)
+      sess.lastAudibleAt = Date.now();
     if (r > thresh){
-      sess.above++;
+      sess.above += (r > thresh * 1.8 ? 2 : 1);
       sess.lastSpeechAt = Date.now();
       if (!sess.speaking && sess.above >= 2){
         sess.speaking = true;
         sess.speechDetected = true;
-        /* Pre-roll: include the last 0.45s so the first word is whole. */
-        sess.utteranceStart = Math.max(0, sess.buffered - Math.floor(sess.sampleRate * 0.45));
+        /* Pre-roll: include the last 0.5s so the first word is whole. */
+        sess.utteranceStart = Math.max(0, sess.buffered - Math.floor(sess.sampleRate * 0.5));
         sess.lastPartialAt = Date.now();
       }
     } else {
       sess.above = 0;
       if (!sess.speaking)
-        sess.noiseFloor = sess.noiseFloor * 0.95 + r * 0.05;
+        sess.noiseFloor = Math.min(0.02, sess.noiseFloor * 0.95 + r * 0.05);
     }
   };
   source.connect(processor);
   processor.connect(mute);
   mute.connect(ctx.destination);
-  sess.startedAt = Date.now();
-  sess.lastSpeechAt = Date.now();
+  sess.micLive = true;
+  if (sess.modelReady) markSessionReady(sess);
+  else updateLiveMeta(sess);
   var silenceMs = sess.opts.silenceMs || 1100;
   var maxUtterance = sess.opts.maxUtteranceSeconds || 15;
   sess.timer = setInterval(function(){
     if (sess.cancelled || sess.done || sess.paused) return;
     var now = Date.now();
+    if (!sess.modelReady || !sess.micLive){
+      /* Model still loading: no transcription, no timer counting,
+         no fake listening. Keep only a short pre-roll buffer. */
+      trimBuffer(sess, 0.6);
+      updateLiveMeta(sess);
+      return;
+    }
     if (sess.speaking){
       var dur = (sess.buffered - sess.utteranceStart) / sess.sampleRate;
       var silence = now - sess.lastSpeechAt;
@@ -2496,13 +2742,28 @@ async function beginCapture(sess){
           "partial", "partial", rmsOf(segment));
       }
     } else {
-      trimBuffer(sess, 0.5);
+      trimBuffer(sess, 0.6);
     }
     updateLiveMeta(sess);
     var elapsed = (now - sess.startedAt) / 1000;
     if (sess.opts.maxSeconds && elapsed > sess.opts.maxSeconds)
       finishSession(sess, false);
   }, 200);
+  updateLiveMeta(sess);
+}
+/* The session only becomes "Listening" when BOTH the speech model is
+   loaded and the microphone stream is live. Time and word counting
+   start here, not when the button was pressed. */
+function markSessionReady(sess){
+  if (sess.readyAt || sess.done || sess.cancelled) return;
+  sess.readyAt = Date.now();
+  sess.startedAt = sess.readyAt;
+  sess.lastSpeechAt = sess.readyAt;
+  sess.lastAudibleAt = sess.readyAt;
+  sess.speaking = false;
+  sess.above = 0;
+  trimBuffer(sess, 0.6);
+  sess.utteranceStart = 0;
   updateLiveMeta(sess);
 }
 function startSession(opts){
@@ -2523,19 +2784,49 @@ function startSession(opts){
     speechDetected:false, paused:false, pausedAt:0, bargeChunks:0,
     pending:0, tasks:[], transcribing:false, idleWaiters:[], lastPartialAt:0,
     finishing:false, done:false, cancelled:false,
+    modelReady:!!whisperPipe, micLive:false, readyAt:0,
+    lastAudibleAt:Date.now(),
     transcribeError:null, fallbackTried:false, usingFallback:false,
     stream:null, ctx:null, source:null, processor:null, timer:null, rec:null
   };
   activeSession = sess;
   if (opts.box){
     opts.box.classList.add("recording");
-    opts.box.innerHTML = "<span class='writing'>Starting microphone…</span>";
+    opts.box.innerHTML = "<span class='writing'>" +
+      (sess.modelReady ? "Starting microphone…" :
+        "Loading speech model… please wait, do not speak yet.") + "</span>";
   }
   if (!opts.continuous)
-    sessionStatus(sess, "<span class='rec-dot'></span><b>Starting microphone…</b> allow microphone access if asked.");
-  /* Start the one-time model download right away, in parallel with capture,
-     so no spoken words are lost while it downloads. */
-  ensureModel().catch(function(){});
+    sessionStatus(sess, sess.modelReady ?
+      "<b>Starting microphone…</b> allow microphone access if asked." :
+      "<b>Loading speech model… please wait, do not speak yet.</b>");
+  /* Gate the session on the model: "Listening" is only shown after the
+     model is loaded and the mic is live. If the model fails, show the
+     error and the manual-install path — never fake listening. */
+  ensureModel().then(function(){
+    if (sess.done || sess.cancelled) return;
+    sess.modelReady = true;
+    if (opts.box && !sess.text)
+      opts.box.innerHTML = "<span class='writing'>Starting microphone…</span>";
+    if (sess.micLive) markSessionReady(sess);
+    else updateLiveMeta(sess);
+  }).catch(function(){
+    if (sess.done || sess.cancelled) return;
+    sess.done = true;
+    if (activeSession === sess) activeSession = null;
+    stopCapture(sess);
+    if (opts.box){
+      opts.box.classList.remove("recording");
+      opts.box.innerHTML = "<b>Speech model could not load.</b> " +
+        esc(modelState.msg || "");
+    }
+    sessionStatus(sess, "<b>Speech model could not load — not listening.</b> " +
+      esc(modelState.msg || "") +
+      " <button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Install Speech Model Manually</button>");
+    if (opts.onDone)
+      opts.onDone("", 0, modelState.msg ||
+        "The speech model could not load. Open Speak & Score and install the model manually.");
+  });
   beginCapture(sess).catch(function(err){
     if (sess.done || sess.cancelled) return;
     sess.done = true;
@@ -2604,7 +2895,8 @@ function stopLive(silent){
 function listenOnce(target, box){
   box.className = "heard show";
   box.innerHTML =
-    "<span class='rec-dot'></span><b>Listening… speak now.</b> " +
+    "<b class='once-state'>" + (whisperPipe ? "Starting microphone…" :
+      "Loading speech model… please wait, do not speak yet.") + "</b> " +
     "<span class='muted'>Your words will be written here live. Press Done when you finish, " +
     "or just stop speaking.</span>" +
     "<div class='once-live' style='margin:10px 0;font-size:18px'></div>" +
@@ -2614,6 +2906,10 @@ function listenOnce(target, box){
   var maxSeconds = Math.min(25, Math.max(8, normWords(target).length * 1.1));
   var sess = startSession({
     box: liveEl, meta: null, autoSilence: true, silenceMs: 1200, maxSeconds: maxSeconds,
+    onStatus: function(status){
+      var head = box.querySelector(".once-state");
+      if (head) head.textContent = status;
+    },
     onDone: function(text, seconds, err){
       if (err && !text){
         box.innerHTML = "<b>" + esc(err) + "</b>";
@@ -2650,9 +2946,8 @@ function createLiveConversation(cfg){
   function stateLabel(state){
     var who = cfg.personaLabel;
     if (state === "downloading")
-      return (modelState.msg ||
-        ("Downloading speech model (one time only, " + modelInfo().size + ")… " +
-         modelState.pct + "%")) +
+      return "Loading speech model… please wait, do not speak yet. " +
+        (modelState.msg || (modelState.pct + "%")) +
         " The conversation starts when it is ready. Not listening yet.";
     if (state === "speaking") return who + " speaking… listen, or speak / press Interrupt to reply.";
     if (state === "listening") return "Listening… speak now. Stop talking for a moment and your reply sends by itself.";
@@ -2737,12 +3032,13 @@ function createLiveConversation(cfg){
       try { await ensureModel(); }
       catch(e){
         ctl.active = false;
-        ctl.errorMsg = modelState.msg ||
-          "The speech model could not download. Open Speak & Score and press Try Download Again.";
+        ctl.errorMsg = "Speech model could not load — not listening. " +
+          (modelState.msg || "");
         ctl.render("error");
+        ctl.setHint('Open Speak & Score and press "Install Speech Model Manually" to install the model from its folder, then try again.');
         return;
       }
-      if (!ctl.active) return; /* ended while downloading */
+      if (!ctl.active) return; /* ended while the model was loading */
     }
     ["clientVoice","coldVoice"].forEach(function(id){
       var b = $(id);
@@ -2952,22 +3248,14 @@ async function recordAndPlayBack(){
   $("micStopBtn").addEventListener("click", function(){ stopMicTest(false); });
   $("micRecordBtn").addEventListener("click", recordAndPlayBack);
   $("modelBtn").addEventListener("click", function(){
-    setMicStatus("Downloading the " + modelInfo().label + " speech model (one time only, " +
-      modelInfo().size + "). If the server is busy the app retries and tries a mirror " +
-      "server by itself — you can test your microphone while it downloads.");
+    setMicStatus("Loading the built-in speech model from inside the app — " +
+      "no download needed. You can test your microphone while it loads.");
     ensureModel({ force:true }).then(function(){
-      if (loadedQuality !== speechSettings.quality)
-        setMicStatus("<b>Fast model active — you can practice now.</b> " +
-          esc(FALLBACK_NOTICE), "status-warn");
-      else
-        setMicStatus("<b>Speech model ready ✓</b> Now test your microphone, then start speaking — " +
-          "your words will be written live.", "status-ok");
+      setMicStatus("<b>Speech model ready ✓</b> (" + sourceLabel(modelSource) +
+        ") Now test your microphone, then start speaking — " +
+        "your words will be written live.", "status-ok");
     }).catch(function(){
-      if (whisperPipe)
-        setMicStatus("<b>Fast model active — you can practice now.</b> " +
-          esc(modelState.msg || FALLBACK_NOTICE), "status-warn");
-      else
-        setMicStatus("<b>Speech model problem.</b> " + esc(modelState.msg), "status-bad");
+      setMicStatus("<b>Speech model problem.</b> " + esc(modelState.msg), "status-bad");
     });
   });
   var dashBtn = $("dashMicBtn");
@@ -3087,7 +3375,7 @@ function showView(name){
   VIEWS.forEach(function(v){ $("view-" + v).classList.toggle("active", v === name); });
   window.scrollTo({top:0, behavior:"smooth"});
   if (name === "news" && !newsLoaded) loadNews();
-  /* Preload/warm the speech model before the first sentence is spoken. */
+  /* Preload/warm the built-in speech model before the first sentence is spoken. */
   if (name === "speak" || name === "client" || name === "cold" ||
       name === "picture" || name === "stories") warmModel();
   /* Never leave a live conversation microphone running on another screen. */
@@ -3457,6 +3745,7 @@ function renderStory(){
     if (ok){ $("storyReadStart").disabled = true; $("storyReadStop").disabled = false; }
   });
   $("storyReadStop").addEventListener("click", function(){ stopLive(false); });
+  if (typeof syncSpeakButtons === "function") syncSpeakButtons();
   var answered = {}, correct = 0;
   document.querySelectorAll("#storyDetail .opt").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -4056,13 +4345,18 @@ function voiceReply(btn, input, sendFn){
     return;
   }
   input.value = "";
-  input.placeholder = "Listening… speak now. Your words appear here live and send by themselves when you stop talking.";
+  input.placeholder = whisperPipe ?
+    "Starting microphone…" :
+    "Loading speech model… please wait, do not speak yet.";
   var ok = startLive({
     box:document.createElement("div"), meta:null, autoSilence:true, silenceMs:1200,
     onText:function(t){ input.value = t; },
     onStatus:function(status){
-      if (btn.getAttribute("data-rec") === "1")
-        btn.innerHTML = "<span class='rec-dot'></span>" +
+      if (btn.getAttribute("data-rec") !== "1") return;
+      if (/no sound detected/i.test(status)) input.placeholder = status;
+      btn.innerHTML = /loading speech model|starting microphone/i.test(status) ?
+          "Loading… please wait" :
+        "<span class='rec-dot'></span>" +
           (/writing/i.test(status) ? "Writing… Stop &amp; Send" : "Listening… Stop &amp; Send");
     },
     onDone:function(text, seconds, err){
@@ -4074,7 +4368,9 @@ function voiceReply(btn, input, sendFn){
   });
   if (ok){
     btn.setAttribute("data-rec","1");
-    btn.innerHTML = "<span class='rec-dot'></span>Listening… Stop &amp; Send";
+    btn.innerHTML = whisperPipe ?
+      "<span class='rec-dot'></span>Listening… Stop &amp; Send" :
+      "Loading… please wait";
   }
 }
 
@@ -4446,7 +4742,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.3.1";
+  var FALLBACK_VERSION = "1.4.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
