@@ -267,6 +267,21 @@ nav.tabs button{position:relative}
 .update-progress i{display:block;height:100%;width:0%;border-radius:99px;
   background:linear-gradient(90deg,var(--teal),var(--green));transition:width .3s ease}
 .btn.big{font-size:19px;padding:14px 24px}
+/* live conversation */
+.live-panel{background:linear-gradient(150deg,rgba(45,212,191,.13),rgba(56,189,248,.08));
+  border:1px solid rgba(45,212,191,.5);border-radius:14px;padding:16px;margin:14px 0}
+.live-panel h3{margin:0 0 4px}
+.live-status{font-size:19px;font-weight:800;margin:10px 0 6px;overflow-wrap:break-word}
+.live-listening{color:var(--teal)} .live-speaking{color:var(--blue)}
+.live-writing,.live-thinking,.live-downloading{color:var(--amber)}
+.live-error{color:#fecaca} .live-idle{color:var(--muted)}
+.live-partial{min-height:52px;background:var(--card3);border:1px dashed var(--line);
+  border-radius:12px;padding:12px 14px;font-size:19px;line-height:1.5;overflow-wrap:break-word}
+.live-partial:empty::before{content:"Your words will appear here as you speak…";color:var(--soft)}
+.live-sens{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.live-sens label{font-weight:700;flex:0 1 auto}
+.live-sens input[type=range]{flex:1 1 160px;width:auto}
+.live-start{font-size:20px;padding:16px 24px;width:100%}
 @media (max-width:900px){.update-dot{top:5px;right:6px}}
 @media (max-width:900px){
   .layout{display:block}
@@ -305,7 +320,7 @@ nav.tabs button{position:relative}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.2.0</div>
+  <div class="version" id="sideVersion">v1.3.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -338,7 +353,7 @@ nav.tabs button{position:relative}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.2.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.3.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -437,18 +452,33 @@ nav.tabs button{position:relative}
           <button class="btn amber" id="micRecordBtn">Record 3 Seconds &amp; Play Back</button>
         </div>
         <audio id="micPlayback" controls style="display:none"></audio>
+        <div class="live-sens">
+          <label for="micSensitivity">Mic Sensitivity — <span class="mic-sensitivity-val">140%</span></label>
+          <input type="range" class="mic-sensitivity" id="micSensitivity" min="50" max="250" step="5" value="140" />
+        </div>
+        <p class="muted small">If your voice is quiet, raise sensitivity until the bar reaches
+           “Good level” while you speak normally. This setting is saved and also applies in
+           Live Conversation.</p>
       </div>
       <div class="micpanel">
         <h3>2. Speech Model</h3>
         <p class="muted" style="margin-top:0">Your voice is turned into text inside the app by a
-           speech model. It downloads <b>once</b> (about 40 MB, internet needed), then works offline.</p>
+           speech model. It downloads <b>once</b> (<span id="modelSizeText">about 140 MB</span>,
+           internet needed), then works offline from cache.</p>
+        <label for="speechQuality" style="display:block;font-weight:700;margin:10px 0 6px">Speech Quality</label>
+        <select id="speechQuality">
+          <option value="base" selected>Accurate — recommended (about 140 MB, best for real conversation)</option>
+          <option value="tiny">Fast — smaller download (about 40 MB, less accurate)</option>
+        </select>
         <p class="statusline" id="modelStatus">Speech model: not downloaded yet.</p>
         <div class="modelbar" id="modelProgressWrap" style="display:none"><i id="modelProgressBar"></i></div>
         <div class="rowbtns">
           <button class="btn teal" id="modelBtn">Download Speech Model</button>
         </div>
         <p class="muted small">Tip: start the download now, test your microphone while it finishes,
-           then speak. Words appear a few seconds behind your voice — keep talking naturally.</p>
+           then speak. The model also preloads by itself when you open Speak &amp; Score,
+           Client Role Play or Cold Calling. Words appear as you talk and finish within a
+           second or two of each sentence.</p>
       </div>
     </div>
     <h3 style="margin-top:22px">3. Speaking Voice</h3>
@@ -672,9 +702,29 @@ nav.tabs button{position:relative}
     <p class="muted" style="margin-top:0">The system plays the business owner and speaks to you.
        Reply by voice or typing. Your goal: explain the benefit, handle objections, and book a meeting or a WhatsApp follow-up.</p>
     <div class="rowbtns" style="margin-top:0">
-      <button class="btn teal" id="coldStartCall">Start Simulated Call</button>
+      <button class="btn teal" id="coldStartCall">Start Simulated Call (Typed / Button)</button>
       <button class="btn danger" id="coldEndCall" disabled>End Call &amp; Get Score</button>
     </div>
+    <div class="live-panel" id="coldLivePanel">
+      <h3>Live Conversation — Talk Hands-Free</h3>
+      <p class="muted" style="margin:0">Like a real call: the business owner speaks, your microphone opens
+         by itself, your words appear as you talk, and when you stop speaking your reply sends
+         automatically. Speak over the business owner or press Interrupt to cut in. A headset works best.</p>
+      <p class="live-status live-idle" id="coldLiveStatus" role="status"></p>
+      <div class="levelmeter" aria-label="Microphone level"><div class="levelfill" id="coldLiveMeter"></div></div>
+      <div class="live-partial" id="coldLivePartial" aria-live="polite"></div>
+      <p class="muted small" id="coldLiveHint" style="margin:8px 0 0"></p>
+      <div class="rowbtns">
+        <button class="btn teal live-start" id="coldLiveStart">Start Live Call — Talk in Real Time</button>
+        <button class="btn amber" id="coldLiveInterrupt" style="display:none" disabled>Interrupt — My Turn to Speak</button>
+        <button class="btn danger" id="coldLiveEnd" style="display:none">End Live Conversation</button>
+      </div>
+      <div class="live-sens">
+        <label for="coldLiveSensitivity">Mic Sensitivity — <span class="mic-sensitivity-val">140%</span></label>
+        <input type="range" class="mic-sensitivity" id="coldLiveSensitivity" min="50" max="250" step="5" value="140" />
+      </div>
+    </div>
+
     <div class="chat" id="coldChat"></div>
     <div class="chatrow">
       <input id="coldInput" type="text" placeholder="Type your reply, or use the voice button…" />
@@ -719,14 +769,34 @@ nav.tabs button{position:relative}
       Client speaks out loud (voice on)
     </label>
     <div class="rowbtns">
-      <button class="btn teal" id="startClient" style="font-size:18px">Start Role Play</button>
+      <button class="btn teal" id="startClient" style="font-size:18px">Start Role Play (Typed / Button)</button>
       <button class="btn danger" id="endClient" disabled>End Session &amp; Get Score</button>
     </div>
+    <div class="live-panel" id="clientLivePanel">
+      <h3>Live Conversation — Talk Hands-Free</h3>
+      <p class="muted" style="margin:0">Like a real call: the client speaks, your microphone opens
+         by itself, your words appear as you talk, and when you stop speaking your reply sends
+         automatically. Speak over the client or press Interrupt to cut in. A headset works best.</p>
+      <p class="live-status live-idle" id="clientLiveStatus" role="status"></p>
+      <div class="levelmeter" aria-label="Microphone level"><div class="levelfill" id="clientLiveMeter"></div></div>
+      <div class="live-partial" id="clientLivePartial" aria-live="polite"></div>
+      <p class="muted small" id="clientLiveHint" style="margin:8px 0 0"></p>
+      <div class="rowbtns">
+        <button class="btn teal live-start" id="clientLiveStart">Start Live Conversation — Talk in Real Time</button>
+        <button class="btn amber" id="clientLiveInterrupt" style="display:none" disabled>Interrupt — My Turn to Speak</button>
+        <button class="btn danger" id="clientLiveEnd" style="display:none">End Live Conversation</button>
+      </div>
+      <div class="live-sens">
+        <label for="clientLiveSensitivity">Mic Sensitivity — <span class="mic-sensitivity-val">140%</span></label>
+        <input type="range" class="mic-sensitivity" id="clientLiveSensitivity" min="50" max="250" step="5" value="140" />
+      </div>
+    </div>
+
   </div>
   <div class="card">
     <h2>Conversation</h2>
-    <p class="muted" style="margin-top:0">Reply by voice for real speaking practice, or type your reply.
-       Try to mention the benefit, the price, and a clear next step.</p>
+    <p class="muted" style="margin-top:0">Use <b>Start Live Conversation</b> above to talk hands-free,
+       or reply here by voice button or typing. Try to mention the benefit, the price, and a clear next step.</p>
     <div class="chat" id="clientChat">
       <p class="muted">Fill in the client details above and press <b>Start Role Play</b>.</p>
     </div>
@@ -806,7 +876,7 @@ nav.tabs button{position:relative}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.2.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.3.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -827,7 +897,7 @@ nav.tabs button{position:relative}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.2.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.3.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1320,9 +1390,13 @@ function stopSpeaking(){
   if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch(e){} }
 }
 function speak(text, opts){
-  if (!("speechSynthesis" in window) || !text) return;
   if (typeof opts === "number") opts = { rate: opts };
   opts = opts || {};
+  if (!("speechSynthesis" in window) || !text){
+    if (opts.onEnd) setTimeout(opts.onEnd, 60);
+    return;
+  }
+  if (typeof opts === "number") opts = { rate: opts };
   var persona = opts.persona || "teacher";
   /* Existing slow rates (story 0.82 etc.) scale with the user's speed setting. */
   var rate = opts.rate ? opts.rate * (voiceSettings.rate / 0.95) : voiceSettings.rate;
@@ -1348,21 +1422,40 @@ function speak(text, opts){
   });
   stopSpeaking();
   var token = speakToken;
-  var idx = 0;
+  var idx = 0, finished = false;
+  function finish(){
+    if (finished || token !== speakToken) return;
+    finished = true;
+    if (opts.onEnd) opts.onEnd();
+  }
+  if (opts.onStart) opts.onStart();
   function next(){
-    if (token !== speakToken || idx >= chunks.length) return;
-    var u = new SpeechSynthesisUtterance(chunks[idx]);
+    if (token !== speakToken || finished) return;
+    if (idx >= chunks.length){ finish(); return; }
+    var chunk = chunks[idx];
+    var u = new SpeechSynthesisUtterance(chunk);
     u.lang = voice ? voice.lang : "en-US";
     if (voice) u.voice = voice;
     u.rate = rate; u.pitch = pitch; u.volume = 1;
     liveUtterances.push(u);
-    var pause = /[.!?]["']?$/.test(chunks[idx]) ? 220 : 110;
+    var pause = /[.!?]["']?$/.test(chunk) ? 220 : 110;
     idx++;
-    u.onend = function(){ setTimeout(next, pause); };
-    u.onerror = function(){ setTimeout(next, 60); };
-    try { speechSynthesis.speak(u); } catch(e){}
+    var advanced = false;
+    function advance(delay){
+      if (advanced) return;
+      advanced = true;
+      setTimeout(next, delay);
+    }
+    u.onend = function(){ advance(pause); };
+    u.onerror = function(){ advance(60); };
+    /* Watchdog: some voices never fire onend. Estimate the chunk duration
+       so a live conversation never waits forever for its turn. */
+    var estMs = Math.max(2500, chunk.length * 95 / rate) + 4000;
+    setTimeout(function(){ if (token === speakToken) advance(60); }, estMs);
+    try { speechSynthesis.speak(u); } catch(e){ advance(60); }
   }
   next();
+  return token;
 }
 function refreshVoices(){
   if (!("speechSynthesis" in window)) return;
@@ -1429,69 +1522,119 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT: IN-APP WHISPER =================
+/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.3.0) =================
    Browser speech recognition (webkitSpeechRecognition) does not work inside
    the Electron Windows app, because it depends on Google's speech service.
-   So speech is transcribed inside the app with Whisper (transformers.js):
-   audio is captured in short segments while the user speaks, each segment
-   is transcribed in a queue, and the words are written live. The model
-   (about 40 MB) downloads once, then works offline from cache.
-   Browser recognition is kept only as a fallback outside Electron. */
+   So speech is transcribed inside the app with Whisper (transformers.js).
+
+   v1.3.0 fixes for real-time conversation:
+   - Accurate model by default (whisper-base.en, quantized, ~140 MB one-time
+     download) — the old tiny model misheard accented speech as "*chuckles*".
+     A Fast (tiny, ~40 MB) option remains in Speech Model settings.
+   - Voice-activity detection instead of fixed 3.5s chunks: recording is
+     continuous, speech start/end are detected by level against an adaptive
+     noise floor, complete utterances are transcribed (min ~0.6s, max 15s,
+     cut at the quietest moment), with 0.45s of pre-roll so first words are
+     never clipped.
+   - Quiet audio is peak-normalized before transcription, and Whisper
+     hallucinations (*chuckles*, [music], "Thank you" on silence) are
+     filtered out and never sent as the user's reply.
+   - Live partial transcripts while speaking, a prioritized transcription
+     queue (finals before partials), model preloading when entering the
+     speaking screens, and a hands-free live conversation loop for Client
+     Role Play and the Cold Calling simulated call. */
 var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var WHISPER_CDN = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
-var whisperPipe = null, whisperPromise = null;
+var SPEECH_MODELS = {
+  base: { id:"Xenova/whisper-base.en", label:"Accurate", size:"about 140 MB" },
+  tiny: { id:"Xenova/whisper-tiny.en", label:"Fast", size:"about 40 MB" }
+};
+var SPEECH_KEY = "english-speech-settings-v1";
+var speechSettings = { quality:"base", sensitivity:1.4 };
+try {
+  var savedSpeech = JSON.parse(localStorage.getItem(SPEECH_KEY) || "null");
+  if (savedSpeech){
+    if (SPEECH_MODELS[savedSpeech.quality]) speechSettings.quality = savedSpeech.quality;
+    if (savedSpeech.sensitivity)
+      speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +savedSpeech.sensitivity));
+  }
+} catch(e){}
+function saveSpeechSettings(){
+  try { localStorage.setItem(SPEECH_KEY, JSON.stringify(speechSettings)); } catch(e){}
+}
+function modelInfo(){ return SPEECH_MODELS[speechSettings.quality]; }
+var whisperPipe = null, whisperPromise = null, loadedQuality = "", promiseQuality = "";
 var modelState = { status:"not-downloaded", pct:0, msg:"" };
 
 function modelErrorMessage(err){
   if (navigator.onLine === false)
-    return "You are offline. The speech model needs internet for its first download (one time only, about 40 MB). Connect to the internet, then press Download Speech Model.";
+    return "You are offline. The speech model needs internet for its first download (one time only, " +
+      modelInfo().size + "). Connect to the internet, then press Download Speech Model.";
   return "The speech model could not download. Check your internet connection, then press Download Speech Model to try again. (" +
     esc(err && err.message ? err.message : "download failed") + ")";
 }
 function renderModelStatus(){
   var statusEl = $("modelStatus"), btn = $("modelBtn"),
       wrap = $("modelProgressWrap"), bar = $("modelProgressBar"),
-      dash = $("dashModelStatus");
-  var text = "", cls = "statusline";
+      dash = $("dashModelStatus"), sizeEl = $("modelSizeText");
+  var info = modelInfo(), text = "", cls = "statusline";
+  if (sizeEl) sizeEl.textContent = info.size;
   if (modelState.status === "ready"){
-    text = "Speech model: Ready ✓ — your voice is written inside the app, even offline.";
+    text = "Speech model: Ready ✓ (" + info.label + ") — your voice is written inside the app, even offline.";
     cls += " status-ok";
   } else if (modelState.status === "downloading"){
-    text = "Downloading speech model (one time only)… " + modelState.pct + "%";
+    text = "Downloading " + info.label + " speech model (one time only, " + info.size + ")… " +
+      modelState.pct + "% — please keep the internet on.";
+    cls += " status-warn";
+  } else if (modelState.status === "preparing"){
+    text = "Speech model downloaded. Preparing it for fast first use…";
     cls += " status-warn";
   } else if (modelState.status === "error"){
     text = "Speech model: " + modelState.msg;
     cls += " status-bad";
   } else {
-    text = "Speech model: not downloaded yet. First download is about 40 MB and needs internet; after that it works offline.";
+    text = "Speech model: not downloaded yet. The " + info.label + " model downloads once (" +
+      info.size + ", internet needed), then works offline from cache.";
   }
   if (statusEl){ statusEl.textContent = text; statusEl.className = cls; }
   if (dash) dash.textContent = text;
   if (btn){
-    btn.disabled = modelState.status === "downloading" || modelState.status === "ready";
+    btn.disabled = modelState.status === "downloading" || modelState.status === "preparing" ||
+      modelState.status === "ready";
     btn.textContent = modelState.status === "ready" ? "Speech Model Ready ✓" :
       modelState.status === "downloading" ? "Downloading… " + modelState.pct + "%" :
+      modelState.status === "preparing" ? "Preparing…" :
       modelState.status === "error" ? "Try Download Again" : "Download Speech Model";
   }
-  if (wrap) wrap.style.display = modelState.status === "downloading" ? "block" : "none";
+  if (wrap) wrap.style.display =
+    (modelState.status === "downloading" || modelState.status === "preparing") ? "block" : "none";
   if (bar) bar.style.width = modelState.pct + "%";
   updateMicNotes();
+  if (typeof liveConv !== "undefined"){
+    ["client","cold"].forEach(function(k){
+      var c = liveConv[k];
+      if (c && c.active && c.state === "downloading") c.render("downloading");
+    });
+  }
 }
 function updateMicNotes(){
-  var html;
+  var html, info = modelInfo();
   if (modelState.status === "ready")
     html = "<b>Microphone ready.</b> Press a speak button and talk — your words are written live " +
-      "while you speak, a few seconds behind your voice. <button type='button' class='btn goto-mic-test' " +
+      "while you speak. For a real conversation, use <b>Start Live Conversation</b> in Client Role Play. " +
+      "<button type='button' class='btn goto-mic-test' " +
       "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
-  else if (modelState.status === "downloading")
-    html = "<b>Downloading speech model (one time only)… " + modelState.pct + "%</b> " +
-      "You can test your microphone now; writing starts automatically when the download finishes.";
+  else if (modelState.status === "downloading" || modelState.status === "preparing")
+    html = "<b>Downloading speech model (one time only, " + info.size + ")… " + modelState.pct + "%</b> " +
+      "You can test your microphone now; speaking starts working when the download finishes. " +
+      "The app is not listening yet.";
   else if (modelState.status === "error")
     html = "<b>Speech model problem.</b> " + modelState.msg +
       " <button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Open Mic Test</button>";
   else
     html = "<b>Before you speak:</b> test your microphone first. The first speaking session downloads " +
-      "the speech model once (about 40 MB, internet needed), then your words are written live inside the app. " +
+      "the " + info.label + " speech model once (" + info.size + ", internet needed), then your words " +
+      "are written live inside the app. " +
       "<button type='button' class='btn goto-mic-test' style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
   document.querySelectorAll(".mic-note").forEach(function(n){ n.innerHTML = html; });
 }
@@ -1505,11 +1648,20 @@ document.addEventListener("click", function(ev){
   }
 });
 function ensureModel(){
-  if (whisperPipe) return Promise.resolve(whisperPipe);
-  if (whisperPromise) return whisperPromise;
+  var quality = speechSettings.quality;
+  if (whisperPipe && loadedQuality === quality) return Promise.resolve(whisperPipe);
+  if (whisperPromise && promiseQuality === quality) return whisperPromise;
+  var previous = whisperPromise;
+  promiseQuality = quality;
   modelState = { status:"downloading", pct:0, msg:"" };
   renderModelStatus();
   whisperPromise = (async function(){
+    if (previous){ try { await previous; } catch(e){} }
+    if (whisperPipe && loadedQuality !== quality){
+      try { if (whisperPipe.dispose) await whisperPipe.dispose(); } catch(e){}
+      whisperPipe = null; loadedQuality = "";
+    }
+    if (whisperPipe && loadedQuality === quality) return whisperPipe;
     var mod = await import(WHISPER_CDN);
     var env = mod.env;
     env.allowLocalModels = false;
@@ -1521,32 +1673,81 @@ function ensureModel(){
         window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
     } catch(e){}
     var files = {};
-    var pipe = await mod.pipeline("automatic-speech-recognition", "Xenova/whisper-tiny.en", {
+    var pipe = await mod.pipeline("automatic-speech-recognition", SPEECH_MODELS[quality].id, {
       quantized: true,
       progress_callback: function(p){
         if (p && p.file && p.total){
           files[p.file] = { loaded:p.loaded || 0, total:p.total };
           var loaded = 0, total = 0;
           Object.keys(files).forEach(function(k){ loaded += files[k].loaded; total += files[k].total; });
-          if (total > 0){
+          if (total > 0 && promiseQuality === quality){
             modelState.pct = Math.min(99, Math.round(loaded / total * 100));
             renderModelStatus();
           }
         }
       }
     });
-    whisperPipe = pipe;
-    modelState = { status:"ready", pct:100, msg:"" };
+    /* Warm up the engine on half a second of silence so the first real
+       sentence is transcribed without a long first-run delay. */
+    modelState = { status:"preparing", pct:99, msg:"" };
     renderModelStatus();
+    try {
+      await pipe(new Float32Array(8000), {
+        chunk_length_s:30, stride_length_s:5,
+        language:"english", task:"transcribe", return_timestamps:false
+      });
+    } catch(e){}
+    whisperPipe = pipe;
+    loadedQuality = quality;
+    if (speechSettings.quality === quality){
+      modelState = { status:"ready", pct:100, msg:"" };
+      renderModelStatus();
+    }
     return pipe;
   })().catch(function(err){
-    whisperPromise = null;
+    if (promiseQuality === quality){ whisperPromise = null; promiseQuality = ""; }
     modelState = { status:"error", pct:0, msg:modelErrorMessage(err) };
     renderModelStatus();
     throw err;
   });
   return whisperPromise;
 }
+/* Preload/warm the model when entering a speaking screen, so it is ready
+   before the first sentence instead of downloading on first speak. */
+function warmModel(){ ensureModel().catch(function(){}); }
+function setSpeechQuality(quality){
+  if (!SPEECH_MODELS[quality] || quality === speechSettings.quality) return;
+  speechSettings.quality = quality;
+  saveSpeechSettings();
+  modelState = { status:"not-downloaded", pct:0, msg:"" };
+  renderModelStatus();
+  ensureModel().catch(function(){});
+}
+function setMicSensitivity(v){
+  speechSettings.sensitivity = Math.min(2.5, Math.max(0.5, +v || 1.4));
+  saveSpeechSettings();
+  syncSensitivityUI();
+}
+function syncSensitivityUI(){
+  var pct = Math.round(speechSettings.sensitivity * 100) + "%";
+  document.querySelectorAll(".mic-sensitivity").forEach(function(el){
+    el.value = Math.round(speechSettings.sensitivity * 100);
+  });
+  document.querySelectorAll(".mic-sensitivity-val").forEach(function(el){
+    el.textContent = pct;
+  });
+}
+(function initSpeechSettingsUI(){
+  var sel = $("speechQuality");
+  if (sel){
+    sel.value = speechSettings.quality;
+    sel.addEventListener("change", function(){ setSpeechQuality(sel.value); });
+  }
+  document.querySelectorAll(".mic-sensitivity").forEach(function(el){
+    el.addEventListener("input", function(){ setMicSensitivity(+el.value / 100); });
+  });
+  syncSensitivityUI();
+})();
 
 /* ---------- microphone errors in simple English ---------- */
 function micErrorMessage(err){
@@ -1566,7 +1767,8 @@ function micErrorMessage(err){
 }
 var NO_SOUND_MSG = "No sound was detected from your microphone. Check: 1) the microphone is not muted " +
   "(headset switch), 2) Windows Settings → System → Sound → Input has the correct microphone selected " +
-  "and its level moves when you speak, 3) speak closer to the microphone. Then press Test Microphone.";
+  "and its level moves when you speak, 3) speak closer to the microphone or raise Mic Sensitivity in " +
+  "Speak & Score. Then press Test Microphone.";
 
 /* ---------- audio helpers ---------- */
 function rmsOf(samples){
@@ -1586,6 +1788,23 @@ function downsampleTo16k(samples, inRate){
   }
   return out;
 }
+/* Remove DC offset and peak-normalize quiet speech so Whisper hears it at a
+   healthy level. Gain is capped so background noise is not exploded. */
+function normalizeAudio(samples){
+  var out = new Float32Array(samples.length), mean = 0, peak = 0, i;
+  for (i = 0; i < samples.length; i++) mean += samples[i];
+  mean = samples.length ? mean / samples.length : 0;
+  for (i = 0; i < samples.length; i++){
+    out[i] = samples[i] - mean;
+    var a = Math.abs(out[i]);
+    if (a > peak) peak = a;
+  }
+  if (peak > 0.008 && peak < 0.9){
+    var gain = Math.min(20, 0.9 / peak);
+    for (i = 0; i < out.length; i++) out[i] *= gain;
+  }
+  return out;
+}
 function encodeWav(samples, sampleRate){
   var buffer = new ArrayBuffer(44 + samples.length * 2);
   var view = new DataView(buffer);
@@ -1602,10 +1821,24 @@ function encodeWav(samples, sampleRate){
   }
   return new Blob([view], { type:"audio/wav" });
 }
-function cleanWhisperText(t){
-  t = String(t || "").replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*\)/g, " ")
+/* Strip Whisper sound-effect tags and silence hallucinations. These must
+   never be shown or sent as the user's words. */
+function cleanWhisperText(t, segmentRms){
+  t = String(t || "")
+    .replace(/\*[^*]*\*/g, " ")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[♪♫]/g, " ")
     .replace(/\s+/g, " ").trim();
-  if (/^(thank you\.?|thanks\.?|you\.?|bye\.?)$/i.test(t)) return "";
+  if (!t) return "";
+  var low = t.toLowerCase().replace(/[.!?…]+$/, "").trim();
+  var quiet = segmentRms === undefined || segmentRms < 0.03;
+  if (quiet && /^(thank you|thanks|thank you for watching|thanks for watching|thank you for listening|please subscribe|subscribe|you|bye|goodbye|amen)$/.test(low))
+    return "";
+  if ((segmentRms === undefined || segmentRms < 0.012) && /^(okay|ok|hmm|uh|um)$/.test(low))
+    return "";
+  /* Collapse a word Whisper repeated three or more times in a row. */
+  t = t.replace(/\b(\w+)(\s+\1\b){2,}/gi, "$1");
   return t;
 }
 function normWords(s){
@@ -1619,63 +1852,124 @@ function accuracyScore(target, heard){
   return t.length ? Math.round(hit / t.length * 100) : 0;
 }
 
-/* ---------- live capture + transcription session ---------- */
+/* ---------- live capture + transcription session (VAD) ---------- */
 var activeSession = null;
 function sessionStatus(sess, html){
   if (sess.opts.meta) sess.opts.meta.innerHTML = html;
   if (sess.opts.onStatus) sess.opts.onStatus(html.replace(/<[^>]*>/g, ""));
 }
+function displayText(sess){
+  var base = sess.opts.continuous ? sess.turnText : sess.text;
+  return (base + (sess.partial ? " " + sess.partial : "")).trim();
+}
 function renderTranscript(sess){
-  if (!sess.opts.box) return;
-  var writing = sess.pending > 0 ?
-    " <span class='writing'>✍ writing your words…</span>" : "";
-  sess.opts.box.innerHTML = esc(sess.text) + writing;
-  if (sess.opts.onText) sess.opts.onText(sess.text.trim());
+  if (sess.opts.box){
+    var writing = sess.pending > 0 ?
+      " <span class='writing'>✍ writing your words…</span>" : "";
+    var base = sess.opts.continuous ? sess.turnText : sess.text;
+    sess.opts.box.innerHTML = esc(base) +
+      (sess.partial ? " <span class='interim'>" + esc(sess.partial) + "</span>" : "") + writing;
+  }
+  if (sess.opts.onText) sess.opts.onText(displayText(sess));
+  if (sess.opts.onPartial) sess.opts.onPartial(displayText(sess));
 }
 function levelBars(rms){
-  var n = Math.max(0, Math.min(8, Math.round(rms * 90)));
+  var n = Math.max(0, Math.min(8, Math.round(rms * 90 * speechSettings.sensitivity)));
   var s = "";
   for (var i = 0; i < 8; i++) s += i < n ? "▰" : "▱";
   return s;
 }
+function speechThreshold(sess){
+  var t = Math.max(0.010, sess.noiseFloor * 2.5) / speechSettings.sensitivity;
+  return Math.min(0.05, Math.max(0.004, t));
+}
 function updateLiveMeta(sess){
-  if (sess.finishing || sess.done) return;
+  if (sess.finishing || sess.done || sess.opts.continuous) return;
   var secs = Math.max(0, Math.round((Date.now() - sess.startedAt) / 1000));
   var words = normWords(sess.text).length;
-  var state = modelState.status === "downloading" ?
-    "Downloading speech model (one time only)… " + modelState.pct + "% — keep speaking, your words are being recorded." :
-    sess.pending > 0 ? "Listening… writing your words…" : "Listening… speak now.";
+  var state;
+  if (modelState.status === "downloading" || modelState.status === "preparing")
+    state = "Downloading speech model (one time only)… " + modelState.pct +
+      "% — keep speaking, your voice is being recorded and will be written when it is ready.";
+  else if (sess.pending > 0) state = "Listening… writing your words…";
+  else if (sess.speaking && sess.recentPeak < speechThreshold(sess) * 1.7)
+    state = "Listening… speak a little closer to the microphone.";
+  else state = "Listening… speak now.";
   sessionStatus(sess, "<span class='rec-dot'></span><b>" + state + "</b> " +
     secs + "s · " + words + " words · mic " + levelBars(sess.level));
 }
-function enqueueSegment(sess, audio16){
-  sess.pending++;
+/* Prioritized queue: final utterances always jump ahead of partials. */
+function enqueueTranscription(sess, audio16, kind, reason, segmentRms){
+  var task = { audio:audio16, kind:kind, reason:reason, rms:segmentRms };
+  if (kind === "final"){
+    sess.pending++;
+    var idx = sess.tasks.findIndex(function(t){ return t.kind === "partial"; });
+    if (idx >= 0) sess.tasks.splice(idx, 0, task); else sess.tasks.push(task);
+  } else {
+    sess.tasks.push(task);
+  }
   renderTranscript(sess);
-  sess.queue = sess.queue.then(async function(){
+  pumpQueue(sess);
+}
+function pumpQueue(sess){
+  if (sess.transcribing) return;
+  var task = sess.tasks.shift();
+  if (!task){ resolveIdle(sess); return; }
+  sess.transcribing = true;
+  (async function(){
     try {
       var pipe = await ensureModel();
-      if (sess.cancelled) return;
-      var out = await pipe(audio16, {
-        chunk_length_s: 30, stride_length_s: 5,
-        language: "english", task: "transcribe", return_timestamps: false
-      });
-      var text = cleanWhisperText(out && out.text);
-      if (text && !sess.cancelled){
-        sess.text = (sess.text ? sess.text.replace(/\s+$/, "") + " " : "") + text;
+      if (!sess.cancelled){
+        var out = await pipe(task.audio, {
+          chunk_length_s: 30, stride_length_s: 5,
+          language: "english", task: "transcribe", return_timestamps: false
+        });
+        var text = cleanWhisperText(out && out.text, task.rms);
+        if (!sess.cancelled){
+          if (task.kind === "partial"){
+            if (!sess.finishing && sess.speaking) sess.partial = text;
+          } else {
+            sess.partial = "";
+            if (text){
+              if (sess.opts.continuous)
+                sess.turnText = (sess.turnText ? sess.turnText + " " : "") + text;
+              else
+                sess.text = (sess.text ? sess.text.replace(/\s+$/, "") + " " : "") + text;
+            }
+            if (sess.opts.continuous && (task.reason === "silence" || task.reason === "final")){
+              var turn = sess.turnText.trim();
+              sess.turnText = "";
+              if (sess.opts.onUtterance) sess.opts.onUtterance(turn);
+            }
+          }
+        }
       }
     } catch(err){
       sess.transcribeError = err;
-      maybeFallback(sess);
+      if (task.kind === "final") maybeFallback(sess);
     } finally {
-      sess.pending = Math.max(0, sess.pending - 1);
+      sess.transcribing = false;
+      if (task.kind === "final") sess.pending = Math.max(0, sess.pending - 1);
       if (!sess.cancelled) renderTranscript(sess);
+      pumpQueue(sess);
     }
-  });
+  })();
+}
+function resolveIdle(sess){
+  if (sess.pending > 0 || sess.transcribing) return;
+  var waiters = sess.idleWaiters;
+  sess.idleWaiters = [];
+  waiters.forEach(function(r){ r(); });
+}
+function waitForIdle(sess){
+  if (sess.pending === 0 && !sess.transcribing) return Promise.resolve();
+  return new Promise(function(r){ sess.idleWaiters.push(r); });
 }
 function maybeFallback(sess){
   /* Only outside Electron: browser recognition can take over if the model
      cannot load. Inside Electron it never works, so we report clearly. */
-  if (IS_ELECTRON || !Recognition || sess.fallbackTried || sess.text || sess.done) return;
+  if (IS_ELECTRON || !Recognition || sess.fallbackTried || sess.text || sess.done ||
+      sess.opts.continuous) return;
   sess.fallbackTried = true;
   sess.usingFallback = true;
   stopCapture(sess);
@@ -1690,10 +1984,8 @@ function maybeFallback(sess){
       if (ev.results[i].isFinal) sess.text += ev.results[i][0].transcript + " ";
       else interim += ev.results[i][0].transcript;
     }
-    if (sess.opts.box)
-      sess.opts.box.innerHTML = esc(sess.text) +
-        (interim ? "<span class='interim'>" + esc(interim) + "</span>" : "");
-    if (sess.opts.onText) sess.opts.onText((sess.text + interim).trim());
+    sess.partial = interim.trim();
+    renderTranscript(sess);
   };
   rec.onerror = function(ev){
     if (ev.error === "not-allowed") sess.transcribeError = new Error("not-allowed");
@@ -1711,30 +2003,92 @@ function concatChunks(sess){
   sess.chunks.forEach(function(c){ out.set(c, off); off += c.length; });
   return out;
 }
-function flushSegment(sess, final){
-  if (!sess.buffered) return;
+function trimBuffer(sess, keepSeconds){
+  var keep = Math.floor(sess.sampleRate * keepSeconds);
+  while (sess.buffered > keep && sess.chunks.length){
+    var first = sess.chunks[0];
+    var excess = sess.buffered - keep;
+    if (first.length <= excess){
+      sess.chunks.shift();
+      sess.buffered -= first.length;
+      sess.utteranceStart = Math.max(0, sess.utteranceStart - first.length);
+    } else {
+      sess.chunks[0] = first.subarray(excess);
+      sess.buffered -= excess;
+      sess.utteranceStart = Math.max(0, sess.utteranceStart - excess);
+    }
+  }
+}
+function prepareForWhisper(segment, rate){
+  var audio16 = downsampleTo16k(normalizeAudio(new Float32Array(segment)), rate);
+  /* Pad with a little silence; Whisper handles short utterances better. */
+  var pad = 2400;
+  var out = new Float32Array(audio16.length + pad * 2);
+  out.set(audio16, pad);
+  return out;
+}
+/* Transcribe one complete utterance. reason: silence | max | final */
+function flushUtterance(sess, reason){
   var rate = sess.sampleRate;
   var all = concatChunks(sess);
-  var cut = all.length;
-  if (!final){
-    /* Cut at the quietest moment near the end so words are not split. */
+  var start = Math.min(sess.utteranceStart, all.length);
+  var end = all.length;
+  if (reason === "max"){
+    /* Cut at the quietest moment in the last 2.5s so words are not split;
+       the tail stays in the buffer as the start of the next utterance. */
     var win = Math.floor(rate * 0.08), step = Math.floor(rate * 0.02);
-    var from = Math.max(Math.floor(rate * 2.2), all.length - Math.floor(rate * 0.9));
-    var best = Infinity, bestAt = all.length - win;
+    var from = Math.max(start + Math.floor(rate * 3), all.length - Math.floor(rate * 2.5));
+    var best = Infinity, bestAt = all.length - Math.floor(rate * 0.3);
     for (var at = from; at + win <= all.length; at += step){
       var r = rmsOf(all.subarray(at, at + win));
       if (r < best){ best = r; bestAt = at; }
     }
-    cut = bestAt + Math.floor(win / 2);
+    end = bestAt + Math.floor(win / 2);
   }
-  var segment = all.subarray(0, cut);
-  var rest = all.subarray(cut);
+  var segment = all.subarray(start, end);
+  var rest = all.subarray(end);
   sess.chunks = rest.length ? [new Float32Array(rest)] : [];
   sess.buffered = rest.length;
-  if (segment.length < rate * 0.4) return;
-  /* Silence gate: Whisper invents words on silence, so skip quiet segments. */
-  if (rmsOf(segment) < 0.006) return;
-  enqueueSegment(sess, downsampleTo16k(new Float32Array(segment), rate));
+  sess.utteranceStart = 0;
+  sess.above = 0;
+  sess.partial = "";
+  sess.lastPartialAt = 0;
+  if (reason !== "max") sess.speaking = false;
+  if (reason === "silence") trimBuffer(sess, 0.45);
+  var segRms = rmsOf(segment);
+  var gate = Math.max(0.004, sess.noiseFloor * 1.5);
+  if (segment.length < rate * 0.45 || segRms < gate){
+    /* Too short/quiet to be speech (a cough, a click, silence). In live
+       conversation, report an empty turn so the loop keeps listening. */
+    if (sess.opts.continuous && reason === "silence" && sess.opts.onUtterance)
+      sess.opts.onUtterance("");
+    renderTranscript(sess);
+    return;
+  }
+  enqueueTranscription(sess, prepareForWhisper(segment, rate), "final", reason, segRms);
+}
+function pauseSession(sess){
+  if (!sess || sess.paused) return;
+  sess.paused = true;
+  sess.pausedAt = Date.now();
+  sess.bargeChunks = 0;
+}
+function resumeSession(sess, keepBuffer){
+  if (!sess) return;
+  sess.paused = false;
+  sess.above = 0;
+  if (!keepBuffer){
+    /* Keep a short pre-roll so words spoken the instant the client stops
+       are not clipped; echo cancellation keeps the client voice out. */
+    trimBuffer(sess, 0.35);
+    sess.utteranceStart = 0; sess.speaking = false;
+  } else if (sess.buffered > 0){
+    /* Barge-in: the words that interrupted are already in the buffer. */
+    sess.speaking = true;
+    sess.speechDetected = true;
+    sess.utteranceStart = 0;
+    sess.lastSpeechAt = Date.now();
+  }
 }
 function stopCapture(sess){
   if (sess.timer){ clearInterval(sess.timer); sess.timer = null; }
@@ -1750,7 +2104,8 @@ async function beginCapture(sess){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
     throw new Error("no-media-devices");
   var stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true }
+    audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true,
+             channelCount:1 }
   });
   if (sess.cancelled){ stream.getTracks().forEach(function(t){ t.stop(); }); return; }
   sess.stream = stream;
@@ -1766,42 +2121,100 @@ async function beginCapture(sess){
   var mute = ctx.createGain(); mute.gain.value = 0;
   processor.onaudioprocess = function(ev){
     if (sess.cancelled || sess.finishing) return;
-    var data = ev.inputBuffer.getChannelData(0);
-    var copy = new Float32Array(data);
-    sess.chunks.push(copy);
-    sess.buffered += copy.length;
+    var copy = new Float32Array(ev.inputBuffer.getChannelData(0));
     var r = rmsOf(copy);
     sess.level = r;
     if (r > sess.peak) sess.peak = r;
-    if (r > 0.018){ sess.speechDetected = true; sess.lastSpeechAt = Date.now(); }
+    sess.recentPeak = Math.max(r, sess.recentPeak * 0.92);
+    if (sess.opts.onLevel) sess.opts.onLevel(r, sess);
+    sess.chunks.push(copy);
+    sess.buffered += copy.length;
+    if (sess.paused){
+      /* Keep a short rolling buffer so barge-in speech is not lost, and
+         watch for the user speaking over the client voice. */
+      trimBuffer(sess, 0.6);
+      var bargeThresh = 0.055 / speechSettings.sensitivity;
+      if (sess.opts.onBargeIn && Date.now() - sess.pausedAt > 700 && r > bargeThresh){
+        sess.bargeChunks++;
+        if (sess.bargeChunks >= 3){ sess.bargeChunks = 0; sess.opts.onBargeIn(); }
+      } else sess.bargeChunks = 0;
+      return;
+    }
+    var thresh = speechThreshold(sess);
+    if (r > thresh){
+      sess.above++;
+      sess.lastSpeechAt = Date.now();
+      if (!sess.speaking && sess.above >= 2){
+        sess.speaking = true;
+        sess.speechDetected = true;
+        /* Pre-roll: include the last 0.45s so the first word is whole. */
+        sess.utteranceStart = Math.max(0, sess.buffered - Math.floor(sess.sampleRate * 0.45));
+        sess.lastPartialAt = Date.now();
+      }
+    } else {
+      sess.above = 0;
+      if (!sess.speaking)
+        sess.noiseFloor = sess.noiseFloor * 0.95 + r * 0.05;
+    }
   };
   source.connect(processor);
   processor.connect(mute);
   mute.connect(ctx.destination);
   sess.startedAt = Date.now();
   sess.lastSpeechAt = Date.now();
+  var silenceMs = sess.opts.silenceMs || 1100;
+  var maxUtterance = sess.opts.maxUtteranceSeconds || 15;
   sess.timer = setInterval(function(){
-    if (sess.cancelled || sess.done) return;
-    if (sess.buffered >= sess.sampleRate * 3.5) flushSegment(sess, false);
-    updateLiveMeta(sess);
-    var elapsed = (Date.now() - sess.startedAt) / 1000;
-    if (sess.opts.autoSilence && sess.speechDetected && elapsed > 2 &&
-        Date.now() - sess.lastSpeechAt > 1500){
-      finishSession(sess, false);
-    } else if (sess.opts.maxSeconds && elapsed > sess.opts.maxSeconds){
-      finishSession(sess, false);
+    if (sess.cancelled || sess.done || sess.paused) return;
+    var now = Date.now();
+    if (sess.speaking){
+      var dur = (sess.buffered - sess.utteranceStart) / sess.sampleRate;
+      var silence = now - sess.lastSpeechAt;
+      if (sess.opts.autoSilence && silence > silenceMs && dur >= 0.6){
+        finishSession(sess, false);
+        return;
+      }
+      if (silence > silenceMs && dur >= 0.6){
+        if (sess.opts.continuous && sess.opts.onTurnEnd) sess.opts.onTurnEnd();
+        flushUtterance(sess, "silence");
+      } else if (dur > maxUtterance){
+        flushUtterance(sess, "max");
+      } else if (modelState.status === "ready" && dur >= 3 && sess.pending === 0 &&
+                 !sess.transcribing && now - sess.lastPartialAt > 3500){
+        /* Live partial transcript while the user is still talking. */
+        sess.lastPartialAt = now;
+        var all = concatChunks(sess);
+        var segment = all.subarray(sess.utteranceStart);
+        enqueueTranscription(sess, prepareForWhisper(segment, sess.sampleRate),
+          "partial", "partial", rmsOf(segment));
+      }
+    } else {
+      trimBuffer(sess, 0.5);
     }
-  }, 250);
+    updateLiveMeta(sess);
+    var elapsed = (now - sess.startedAt) / 1000;
+    if (sess.opts.maxSeconds && elapsed > sess.opts.maxSeconds)
+      finishSession(sess, false);
+  }, 200);
   updateLiveMeta(sess);
 }
 function startSession(opts){
+  /* A one-off speaking exercise takes the microphone from any live call. */
+  if (!opts.continuous && typeof liveConv !== "undefined"){
+    ["client","cold"].forEach(function(k){
+      var c = liveConv[k];
+      if (c && c.active) c.end();
+    });
+  }
   stopMicTest(true);
-  stopSpeaking();
+  if (!opts.continuous) stopSpeaking();
   if (activeSession && !activeSession.done) finishSession(activeSession, true);
   var sess = {
-    opts:opts, text:"", chunks:[], buffered:0, sampleRate:48000,
-    startedAt:Date.now(), lastSpeechAt:Date.now(), level:0, peak:0,
-    speechDetected:false, pending:0, queue:Promise.resolve(),
+    opts:opts, text:"", turnText:"", partial:"", chunks:[], buffered:0,
+    utteranceStart:0, sampleRate:48000, startedAt:Date.now(), lastSpeechAt:Date.now(),
+    level:0, peak:0, recentPeak:0, noiseFloor:0.003, above:0, speaking:false,
+    speechDetected:false, paused:false, pausedAt:0, bargeChunks:0,
+    pending:0, tasks:[], transcribing:false, idleWaiters:[], lastPartialAt:0,
     finishing:false, done:false, cancelled:false,
     transcribeError:null, fallbackTried:false, usingFallback:false,
     stream:null, ctx:null, source:null, processor:null, timer:null, rec:null
@@ -1811,7 +2224,8 @@ function startSession(opts){
     opts.box.classList.add("recording");
     opts.box.innerHTML = "<span class='writing'>Starting microphone…</span>";
   }
-  sessionStatus(sess, "<span class='rec-dot'></span><b>Starting microphone…</b> allow microphone access if asked.");
+  if (!opts.continuous)
+    sessionStatus(sess, "<span class='rec-dot'></span><b>Starting microphone…</b> allow microphone access if asked.");
   /* Start the one-time model download right away, in parallel with capture,
      so no spoken words are lost while it downloads. */
   ensureModel().catch(function(){});
@@ -1840,11 +2254,11 @@ function finishSession(sess, silent){
   sess.finishing = true;
   var seconds = Math.max(1, Math.round((Date.now() - sess.startedAt) / 1000));
   if (sess.rec){ try { sess.rec.stop(); } catch(e){} }
-  if (!sess.usingFallback) flushSegment(sess, true);
+  if (!sess.usingFallback && sess.speaking) flushUtterance(sess, "final");
   stopCapture(sess);
   sessionStatus(sess, "<b>Writing your last words…</b> one moment.");
   if (sess.opts.box) sess.opts.box.classList.remove("recording");
-  sess.queue.then(function(){
+  waitForIdle(sess).then(function(){
     if (sess.cancelled) return;
     sess.done = true;
     if (activeSession === sess) activeSession = null;
@@ -1852,7 +2266,7 @@ function finishSession(sess, silent){
     if (sess.opts.box) sess.opts.box.textContent = text;
     var err = null;
     if (!text){
-      if (sess.transcribeError && !sess.speechDetected && sess.peak < 0.018)
+      if (sess.transcribeError && !sess.speechDetected && sess.peak < 0.018 / speechSettings.sensitivity)
         err = NO_SOUND_MSG;
       else if (sess.transcribeError)
         err = modelState.status === "error" ? modelState.msg :
@@ -1860,24 +2274,26 @@ function finishSession(sess, silent){
       else if (!sess.speechDetected)
         err = NO_SOUND_MSG;
       else
-        err = "Your voice was heard but no clear English words were recognised. Speak a little slower and closer to the microphone, then try again.";
+        err = "Your voice was heard but no clear English words were recognised. Speak a little slower " +
+          "and closer to the microphone, or raise Mic Sensitivity in Speak & Score, then try again.";
     }
     if (sess.opts.onDone) sess.opts.onDone(text, seconds, err);
   });
   return { text:sess.text.trim(), seconds:seconds };
 }
-/* Live continuous transcription. opts: box, meta, onText, onStatus,
-   autoSilence, maxSeconds, onDone(text, seconds, errorMessage) */
+/* Live continuous transcription. opts: box, meta, onText, onPartial, onLevel,
+   onStatus, autoSilence, silenceMs, maxSeconds, continuous, onTurnEnd,
+   onUtterance(text), onBargeIn, onDone(text, seconds, errorMessage) */
 function startLive(opts){
-  startSession(opts);
-  return true;
+  return startSession(opts);
 }
 function stopLive(silent){
   if (!activeSession) return null;
   return finishSession(activeSession, !!silent);
 }
 
-/* Short sentence check with live writing and a Done button. */
+/* Short sentence check with live writing and a Done button. It also finishes
+   by itself after about 1.2 seconds of silence. */
 function listenOnce(target, box){
   box.className = "heard show";
   box.innerHTML =
@@ -1888,9 +2304,9 @@ function listenOnce(target, box){
     "<button type='button' class='btn teal once-done'>Done Speaking</button>";
   var liveEl = box.querySelector(".once-live");
   var doneBtn = box.querySelector(".once-done");
-  var maxSeconds = Math.min(20, Math.max(7, normWords(target).length * 1.1));
+  var maxSeconds = Math.min(25, Math.max(8, normWords(target).length * 1.1));
   var sess = startSession({
-    box: liveEl, meta: null, autoSilence: true, maxSeconds: maxSeconds,
+    box: liveEl, meta: null, autoSilence: true, silenceMs: 1200, maxSeconds: maxSeconds,
     onDone: function(text, seconds, err){
       if (err && !text){
         box.innerHTML = "<b>" + esc(err) + "</b>";
@@ -1912,6 +2328,174 @@ function listenOnce(target, box){
     finishSession(sess, false);
   });
 }
+
+/* ================= LIVE CONVERSATION (hands-free) =================
+   The client/owner speaks, the mic opens by itself, the user's words appear
+   live, ~1.2s of silence sends the reply, and the loop repeats like a real
+   call. Speaking over the client (or pressing Interrupt) barges in. */
+var liveConv = { client:null, cold:null };
+function createLiveConversation(cfg){
+  var els = cfg.els;
+  var ctl = {
+    kind: cfg.kind, active:false, state:"idle", sess:null, resumeTimer:0,
+    listeningSince:0, windowPeak:0, lastHintAt:0
+  };
+  function stateLabel(state){
+    var who = cfg.personaLabel;
+    if (state === "downloading")
+      return "Downloading speech model (one time only, " + modelInfo().size + ")… " +
+        modelState.pct + "% — the conversation starts when it is ready. Not listening yet.";
+    if (state === "speaking") return who + " speaking… listen, or speak / press Interrupt to reply.";
+    if (state === "listening") return "Listening… speak now. Stop talking for a moment and your reply sends by itself.";
+    if (state === "writing") return "Writing your words…";
+    if (state === "thinking") return who + " thinking…";
+    if (state === "error") return ctl.errorMsg || "Live conversation stopped.";
+    return "Live conversation is off. Press Start Live Conversation and talk hands-free, like a real call.";
+  }
+  ctl.render = function(state){
+    if (state) ctl.state = state;
+    if (els.status){
+      els.status.textContent = stateLabel(ctl.state);
+      els.status.className = "live-status live-" + ctl.state;
+    }
+    if (els.startBtn) els.startBtn.style.display = ctl.active ? "none" : "";
+    if (els.endBtn) els.endBtn.style.display = ctl.active ? "" : "none";
+    if (els.interruptBtn){
+      els.interruptBtn.style.display = ctl.active ? "" : "none";
+      els.interruptBtn.disabled = ctl.state !== "speaking";
+    }
+    if (els.meterFill && ctl.state !== "listening" && ctl.state !== "speaking")
+      els.meterFill.style.width = "0%";
+  };
+  ctl.setHint = function(text){
+    if (els.hint) els.hint.textContent = text || "";
+  };
+  ctl.resumeListening = function(keepBuffer){
+    if (!ctl.active) return;
+    clearTimeout(ctl.resumeTimer);
+    ctl.render("listening");
+    ctl.setHint("");
+    if (els.partial) els.partial.textContent = "";
+    ctl.listeningSince = Date.now();
+    ctl.windowPeak = 0;
+    /* Short guard after the client voice so its echo tail is not heard as
+       the user. Barge-in resumes immediately with the buffered words. */
+    ctl.resumeTimer = setTimeout(function(){
+      if (ctl.active && ctl.state === "listening") resumeSession(ctl.sess, !!keepBuffer);
+    }, keepBuffer ? 0 : 300);
+  };
+  ctl.speakTurn = function(text){
+    if (!ctl.active) return false;
+    clearTimeout(ctl.resumeTimer);
+    pauseSession(ctl.sess);
+    ctl.render("speaking");
+    if (els.partial) els.partial.textContent = "";
+    if (cfg.voiceOn && !cfg.voiceOn()){
+      ctl.resumeTimer = setTimeout(function(){ ctl.resumeListening(false); }, 900);
+      return true;
+    }
+    speak(text, { persona: cfg.persona, onEnd: function(){ ctl.resumeListening(false); } });
+    return true;
+  };
+  ctl.beginThinking = function(){
+    if (!ctl.active) return;
+    clearTimeout(ctl.resumeTimer);
+    pauseSession(ctl.sess);
+    ctl.render("thinking");
+  };
+  ctl.interrupt = function(){
+    if (!ctl.active || ctl.state !== "speaking") return;
+    stopSpeaking();
+    ctl.resumeListening(true);
+  };
+  ctl.end = function(){
+    if (!ctl.active && ctl.state === "idle") return;
+    ctl.active = false;
+    clearTimeout(ctl.resumeTimer);
+    stopSpeaking();
+    if (ctl.sess) finishSession(ctl.sess, true);
+    ctl.sess = null;
+    ctl.setHint("");
+    if (els.partial) els.partial.textContent = "";
+    ctl.render("idle");
+  };
+  ctl.start = async function(){
+    if (ctl.active) return;
+    ctl.active = true;
+    ctl.errorMsg = "";
+    if (modelState.status !== "ready"){
+      ctl.render("downloading");
+      try { await ensureModel(); }
+      catch(e){
+        ctl.active = false;
+        ctl.errorMsg = modelState.msg || "The speech model could not download. Check your internet and try again.";
+        ctl.render("error");
+        return;
+      }
+      if (!ctl.active) return; /* ended while downloading */
+    }
+    ["clientVoice","coldVoice"].forEach(function(id){
+      var b = $(id);
+      if (b){ b.removeAttribute("data-rec"); b.textContent = "Speak Reply"; }
+    });
+    var greeting = cfg.ensureStarted();
+    ctl.sess = startSession({
+      continuous: true, silenceMs: 1200, maxUtteranceSeconds: 15,
+      onLevel: function(r){
+        if (els.meterFill)
+          els.meterFill.style.width =
+            Math.max(0, Math.min(100, Math.round(r * 320 * speechSettings.sensitivity))) + "%";
+        if (ctl.state === "listening"){
+          if (r > ctl.windowPeak) ctl.windowPeak = r;
+          var now = Date.now();
+          if (now - ctl.listeningSince > 4000 && now - ctl.lastHintAt > 4000){
+            ctl.lastHintAt = now;
+            if (ctl.windowPeak < 0.012 / speechSettings.sensitivity)
+              ctl.setHint("I can barely hear you — speak closer to the microphone, or raise Mic Sensitivity below.");
+            ctl.windowPeak = 0;
+            ctl.listeningSince = now;
+          }
+        }
+      },
+      onPartial: function(text){
+        if (els.partial && (ctl.state === "listening" || ctl.state === "writing"))
+          els.partial.textContent = text;
+      },
+      onTurnEnd: function(){
+        pauseSession(ctl.sess);
+        ctl.render("writing");
+      },
+      onUtterance: function(text){
+        if (!ctl.active) return;
+        if (!text){
+          ctl.resumeListening(false);
+          ctl.setHint("I didn't catch that — speak again, a little slower and closer to the microphone.");
+          return;
+        }
+        ctl.beginThinking();
+        cfg.sendUserText(text);
+      },
+      onBargeIn: function(){ ctl.interrupt(); },
+      onDone: function(text, seconds, err){
+        if (err && ctl.active){
+          ctl.active = false;
+          ctl.errorMsg = err;
+          ctl.render("error");
+        }
+      }
+    });
+    pauseSession(ctl.sess);
+    if (greeting) cfg.say(greeting);
+    else ctl.resumeListening(false);
+  };
+  if (els.startBtn) els.startBtn.addEventListener("click", function(){ ctl.start(); });
+  if (els.endBtn) els.endBtn.addEventListener("click", function(){ ctl.end(); });
+  if (els.interruptBtn) els.interruptBtn.addEventListener("click", function(){ ctl.interrupt(); });
+  ctl.render("idle");
+  liveConv[cfg.kind] = ctl;
+  return ctl;
+}
+
 
 /* ================= MICROPHONE TEST ================= */
 var micTest = { stream:null, ctx:null, analyser:null, raf:0, startedAt:0,
@@ -1990,12 +2574,13 @@ async function startMicTest(){
     micTest.analyser.getFloatTimeDomainData(data);
     var r = rmsOf(data);
     if (r > micTest.peak) micTest.peak = r;
-    var pct = Math.max(0, Math.min(100, Math.round(r * 320)));
+    var pct = Math.max(0, Math.min(100, Math.round(r * 320 * speechSettings.sensitivity)));
     if (fill) fill.style.width = pct + "%";
-    if (label) label.textContent = r < 0.004 ? "Silent" :
-      r < 0.02 ? "Very quiet — speak closer / louder" :
-      r < 0.12 ? "Good level ✓" : "Loud — a little further from the mic is fine";
-    if (r > 0.02 && !micTest.heard){
+    var scaled = r * speechSettings.sensitivity;
+    if (label) label.textContent = scaled < 0.004 ? "Silent" :
+      scaled < 0.02 ? "Very quiet — speak closer, or raise Mic Sensitivity below" :
+      scaled < 0.12 ? "Good level ✓" : "Loud — a little further from the mic is fine";
+    if (scaled > 0.02 && !micTest.heard){
       micTest.heard = true;
       setMicStatus("<b>Microphone working ✓</b> Your voice is coming through clearly. " +
         "Now press <b>Record 3 Seconds &amp; Play Back</b> to hear yourself, or go straight to speaking practice.",
@@ -2044,7 +2629,7 @@ async function recordAndPlayBack(){
     audio.style.display = "block";
     try { await audio.play(); } catch(e){}
   }
-  if (peak < 0.006)
+  if (peak * speechSettings.sensitivity < 0.006)
     setMicStatus("<b>Recording finished, but it is almost silent.</b> " + esc(NO_SOUND_MSG), "status-bad");
   else
     setMicStatus("<b>Playing your recording back.</b> If you can hear your own voice clearly, " +
@@ -2057,8 +2642,8 @@ async function recordAndPlayBack(){
   $("micStopBtn").addEventListener("click", function(){ stopMicTest(false); });
   $("micRecordBtn").addEventListener("click", recordAndPlayBack);
   $("modelBtn").addEventListener("click", function(){
-    setMicStatus("Downloading the speech model (one time only, about 40 MB). Keep the internet on — " +
-      "you can test your microphone while it downloads.");
+    setMicStatus("Downloading the " + modelInfo().label + " speech model (one time only, " +
+      modelInfo().size + "). Keep the internet on — you can test your microphone while it downloads.");
     ensureModel().then(function(){
       setMicStatus("<b>Speech model ready ✓</b> Now test your microphone, then start speaking — " +
         "your words will be written live.", "status-ok");
@@ -2181,6 +2766,12 @@ function showView(name){
   VIEWS.forEach(function(v){ $("view-" + v).classList.toggle("active", v === name); });
   window.scrollTo({top:0, behavior:"smooth"});
   if (name === "news" && !newsLoaded) loadNews();
+  /* Preload/warm the speech model before the first sentence is spoken. */
+  if (name === "speak" || name === "client" || name === "cold" ||
+      name === "picture" || name === "stories") warmModel();
+  /* Never leave a live conversation microphone running on another screen. */
+  if (name !== "client" && liveConv.client && liveConv.client.active) liveConv.client.end();
+  if (name !== "cold" && liveConv.cold && liveConv.cold.active) liveConv.cold.end();
 }
 document.querySelectorAll("#tabs button").forEach(function(b){
   b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
@@ -3131,6 +3722,12 @@ function hasAny(text, words){
   return words.some(function(w){ return t.indexOf(w) >= 0; });
 }
 function voiceReply(btn, input, sendFn){
+  var live = (btn.id === "clientVoice") ? liveConv.client : liveConv.cold;
+  if (live && live.active){
+    input.placeholder = "Live Conversation is on — just speak, your reply sends by itself. Or type here and press Send.";
+    input.focus();
+    return;
+  }
   if (btn.getAttribute("data-rec") === "1"){
     btn.removeAttribute("data-rec");
     btn.textContent = "Speak Reply";
@@ -3138,9 +3735,9 @@ function voiceReply(btn, input, sendFn){
     return;
   }
   input.value = "";
-  input.placeholder = "Listening… your words will appear here live. Press Stop & Send when you finish.";
+  input.placeholder = "Listening… speak now. Your words appear here live and send by themselves when you stop talking.";
   var ok = startLive({
-    box:document.createElement("div"), meta:null,
+    box:document.createElement("div"), meta:null, autoSilence:true, silenceMs:1200,
     onText:function(t){ input.value = t; },
     onStatus:function(status){
       if (btn.getAttribute("data-rec") === "1")
@@ -3220,24 +3817,40 @@ function renderCold(){
 }
 function coldOwnerSay(text){
   addMsg($("coldChat"), "Business Owner (" + coldScenario.name + ")", text, false);
+  if (liveConv.cold && liveConv.cold.active && liveConv.cold.speakTurn(text)) return;
   speak(text, { persona:"owner" });
 }
-$("coldStartCall").addEventListener("click", function(){
+function setupColdCall(){
   coldCall = { stage:0, turns:0, words:0, intro:false, benefit:false, price:false,
     whatsapp:false, meeting:false, question:false, polite:false, handled:0 };
   $("coldChat").innerHTML = "";
   $("coldResult").innerHTML = "";
   $("coldEndCall").disabled = false;
-  coldOwnerSay(pick([
+  return pick([
     "Hello, who is this?",
     "Hello. Yes, speaking. Who is calling?",
     "Hello, this is the owner. How can I help you?"
-  ]));
+  ]);
+}
+$("coldStartCall").addEventListener("click", function(){
+  if (liveConv.cold && liveConv.cold.active) liveConv.cold.end();
+  coldOwnerSay(setupColdCall());
   $("coldInput").focus();
+});
+createLiveConversation({
+  kind:"cold", persona:"owner", personaLabel:"Business Owner",
+  els:{ status:$("coldLiveStatus"), meterFill:$("coldLiveMeter"),
+        partial:$("coldLivePartial"), hint:$("coldLiveHint"),
+        startBtn:$("coldLiveStart"), interruptBtn:$("coldLiveInterrupt"),
+        endBtn:$("coldLiveEnd") },
+  ensureStarted:function(){ return coldCall ? null : setupColdCall(); },
+  say:function(text){ coldOwnerSay(text); },
+  sendUserText:function(text){ $("coldInput").value = text; coldSend(); }
 });
 function coldSend(){
   var text = $("coldInput").value.trim();
   if (!text) return;
+  if (liveConv.cold && liveConv.cold.active) liveConv.cold.beginThinking();
   if (!coldCall){
     $("coldResult").innerHTML = "<div class='note'>Press <b>Start Simulated Call</b> first, then reply to the owner.</div>";
     return;
@@ -3290,6 +3903,7 @@ $("coldSend").addEventListener("click", coldSend);
 $("coldInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") coldSend(); });
 $("coldVoice").addEventListener("click", function(){ voiceReply($("coldVoice"), $("coldInput"), coldSend); });
 $("coldEndCall").addEventListener("click", function(){
+  if (liveConv.cold && liveConv.cold.active) liveConv.cold.end();
   stopSpeaking();
   stopLive(true);
   $("coldEndCall").disabled = true;
@@ -3330,9 +3944,11 @@ $("coldEndCall").addEventListener("click", function(){
 var client = null;
 function clientSay(text){
   addMsg($("clientChat"), client.name + " (" + client.business + ")", text, false);
+  if (liveConv.client && liveConv.client.active && liveConv.client.speakTurn(text)) return;
   if ($("clientVoiceToggle").checked) speak(text, { persona:"client" });
 }
-$("startClient").addEventListener("click", function(){
+function setupClient(){
+
   var business = $("cfBusiness").value.trim() || "a local business";
   var name = $("cfName").value.trim() || "Ahmed";
   var sell = $("cfSell").value.trim() || "a social media management package";
@@ -3348,8 +3964,23 @@ $("startClient").addEventListener("click", function(){
     busy:"Hello. I run " + business + " and I am very busy today, so please be quick. You wanted to talk about " + sell + "?",
     tough:"Hello. I will be honest with you — I have heard many offers for " + business + " before. Why should I listen to you about " + sell + "?"
   };
-  clientSay(greetings[difficulty]);
+  return greetings[difficulty];
+}
+$("startClient").addEventListener("click", function(){
+  if (liveConv.client && liveConv.client.active) liveConv.client.end();
+  clientSay(setupClient());
   $("clientInput").focus();
+});
+createLiveConversation({
+  kind:"client", persona:"client", personaLabel:"Client",
+  els:{ status:$("clientLiveStatus"), meterFill:$("clientLiveMeter"),
+        partial:$("clientLivePartial"), hint:$("clientLiveHint"),
+        startBtn:$("clientLiveStart"), interruptBtn:$("clientLiveInterrupt"),
+        endBtn:$("clientLiveEnd") },
+  voiceOn:function(){ return $("clientVoiceToggle").checked; },
+  ensureStarted:function(){ return client ? null : setupClient(); },
+  say:function(text){ clientSay(text); },
+  sendUserText:function(text){ $("clientInput").value = text; clientSend(); }
 });
 function clientQuestions(){
   var d = client.difficulty;
@@ -3372,6 +4003,7 @@ function clientQuestions(){
 function clientSend(){
   var text = $("clientInput").value.trim();
   if (!text) return;
+  if (liveConv.client && liveConv.client.active) liveConv.client.beginThinking();
   if (!client){
     $("clientResult").innerHTML = "<div class='note'>Set up your client above and press <b>Start Role Play</b> first.</div>";
     return;
@@ -3422,6 +4054,7 @@ $("clientSend").addEventListener("click", clientSend);
 $("clientInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") clientSend(); });
 $("clientVoice").addEventListener("click", function(){ voiceReply($("clientVoice"), $("clientInput"), clientSend); });
 $("endClient").addEventListener("click", function(){
+  if (liveConv.client && liveConv.client.active) liveConv.client.end();
   stopSpeaking();
   stopLive(true);
   $("endClient").disabled = true;
@@ -3492,7 +4125,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.2.0";
+  var FALLBACK_VERSION = "1.3.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
