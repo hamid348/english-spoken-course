@@ -244,10 +244,12 @@ footer .wa{display:inline-block;margin-top:10px;background:var(--green);color:#0
 .transcript.recording{border-color:var(--red)}
 .transcript .writing{color:var(--amber);font-style:italic}
 .live-meta{min-height:26px}
-.mic-bars{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
-.mic-bars i{display:block;width:7px;height:15px;border-radius:2px;background:var(--card3);border:1px solid var(--line)}
-.mic-bars i.on{background:var(--teal);border-color:var(--teal)}
-.mic-bars i.on.hot{background:var(--amber);border-color:var(--amber)}
+.mic-bars{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+.mic-bars i{display:block;width:6px;height:14px;border-radius:3px;background:#2b3d68}
+.mic-bars i.on{background:var(--teal)}
+.mic-bars i.on.hot{background:var(--amber)}
+.speech-diag{font-size:13px;line-height:1.6;background:var(--card3);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;overflow-wrap:break-word}
 input[type=range]{padding:0;accent-color:var(--teal);min-height:36px}
 .voicegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
 .voicegrid label{display:block;font-weight:700;margin-bottom:6px}
@@ -324,7 +326,7 @@ nav.tabs button{position:relative}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.4.0</div>
+  <div class="version" id="sideVersion">v1.5.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -357,7 +359,7 @@ nav.tabs button{position:relative}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.4.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.5.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -467,17 +469,24 @@ nav.tabs button{position:relative}
       </div>
       <div class="micpanel">
         <h3>2. Speech Model</h3>
-        <p class="muted" style="margin-top:0">Your voice is turned into text inside the app by the
-           <b>Accurate speech model</b>. It is <b>already built into the app</b> — pre-downloaded
-           for you, so there is <b>no download needed</b> and it works <b>fully offline</b>.</p>
-        <p class="statusline" id="modelStatus">Speech model: not loaded yet. The built-in model loads from inside the app — no download needed.</p>
+        <p class="muted" style="margin-top:0">Your voice is turned into text inside the app in
+           <b>two passes</b>: a <b>fast live model</b> (whisper-tiny.en) writes your words
+           <b>as you speak</b>, then the <b>accurate model</b> (whisper-base.en) refines each
+           piece in the background — <b>Live (fast) → refined</b>. Both models are
+           <b>already built into the app</b>, so there is <b>no download needed</b> and it
+           works <b>fully offline</b>. If the fast model files are ever missing, the accurate
+           model writes live by itself and nothing is dropped.</p>
+        <p class="statusline" id="modelStatus">Speech model: not loaded yet. The built-in models load from inside the app — no download needed.</p>
+        <p class="speech-diag muted" id="speechDiag">Diagnostics: models not loaded yet.</p>
         <div class="modelbar" id="modelProgressWrap" style="display:none"><i id="modelProgressBar"></i></div>
         <div class="rowbtns">
           <button class="btn teal" id="modelBtn">Load Speech Model</button>
         </div>
-        <p class="muted small">The model loads by itself when you open Speak &amp; Score, Client
+        <p class="muted small">The models load by themselves when you open Speak &amp; Score, Client
            Role Play or Cold Calling — loading takes a few seconds from inside the app, with no
-           internet involved. Test your microphone while it loads, then speak.</p>
+           internet involved. Test your microphone while they load, then speak. While you talk,
+           audio is captured continuously and every piece is written in order — keep speaking,
+           nothing is dropped while the model is writing.</p>
         <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
         <p class="muted" style="margin-top:0"><b style="color:var(--text)">Install Speech Model Manually</b>
            <span class="muted small">(optional backup)</span><br>
@@ -534,6 +543,9 @@ nav.tabs button{position:relative}
   </div>
   <div class="card">
     <h2>Live Transcription</h2>
+    <p class="muted" style="margin-top:0"><b>Live (fast) → refined:</b> words appear
+       as you speak, piece by piece, then get refined for accuracy. Keep talking —
+       recording never stops while your words are being written.</p>
     <div class="note mic-note"></div>
     <p class="muted live-meta" id="liveMeta">Aim for 60–120 seconds. Speak in full sentences and do not stop for small mistakes.</p>
     <div class="transcript" id="liveTranscript"></div>
@@ -892,7 +904,7 @@ nav.tabs button{position:relative}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.4.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.5.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -913,7 +925,7 @@ nav.tabs button{position:relative}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.4.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.5.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1538,40 +1550,44 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.4.0) =================
+/* ================= SPEECH-TO-TEXT: IN-APP WHISPER (v1.5.0) =================
    Browser speech recognition (webkitSpeechRecognition) does not work inside
    the Electron Windows app, because it depends on Google's speech service.
    So speech is transcribed inside the app with Whisper (transformers.js).
 
-   v1.4.0: the Accurate speech model (Xenova/whisper-base.en, quantized,
-   ~77 MB) is PRE-DOWNLOADED and bundled inside the app at
-     models/Xenova/whisper-base.en/…   (relative to index.html)
-   so there is NO model download at all: transformers.js loads it from
-   local files (env.allowLocalModels = true, env.allowRemoteModels =
-   false, env.localModelPath = './models/') and it works fully offline —
-   no Hugging Face server, no HTTP 429, no waiting.
-   A manual install option is also provided: the user can select the
-   whisper-base.en folder (or its files), the files are validated and
-   stored in IndexedDB, and a fetch override serves them to
-   transformers.js. Load order: manually installed model (if present),
-   then the built-in bundled model, and only if both are missing, the
-   old download (retry + mirror) as a last-resort backup.
-   The Fast (tiny) model and the Speech Quality selector were removed:
-   one built-in Accurate model keeps things simple and accurate.
+   v1.5.0 — true real-time streaming, nothing dropped. The v1.4.0 bug:
+   partials re-transcribed the whole growing utterance on the main thread
+   while the microphone was captured by ScriptProcessor on that same
+   thread, so while Whisper was busy writing the first sentence, the next
+   words were never captured (user test: 29s session, only the first
+   6 words survived). The fix:
+   - Capture runs in an AudioWorklet (audio thread) into a continuous
+     buffer with audio-clock timestamps; even if inference blocks the UI
+     thread, every sample is queued and processed in order. ScriptProcessor
+     is only a fallback where AudioWorklet is unavailable.
+   - Streaming segments: speech is flushed every ~3s, or after a 0.8s
+     pause, with 0.5s overlap between streamed pieces (overlap words are
+     de-duplicated). Segments queue sequentially and are appended in
+     order — while one piece is being written, the next keeps recording.
+   - Two-pass models, both bundled in the app (no download, offline):
+     whisper-tiny.en writes live partials/segments within ~1-2s, then
+     whisper-base.en refines each segment in the background at low
+     priority (live pieces always jump ahead of refinement). If the tiny
+     files are missing, base.en alone writes live with the same queue.
+     CI bundles models/Xenova/whisper-tiny.en/ next to whisper-base.en/.
+   - Greedy decoding (num_beams 1), quantized models, ONNX WASM SIMD with
+     numThreads = min(4, hardwareConcurrency) and an automatic
+     single-thread retry if multi-threading cannot start.
+   - A diagnostics line in Speak & Score shows models loaded, threads,
+     capture mode, last transcription time and segment counts.
 
-   Kept from v1.3.0 for real-time conversation:
-   - Voice-activity detection instead of fixed chunks: recording is
-     continuous, speech start/end are detected by level against an
-     adaptive noise floor, complete utterances are transcribed (min
-     ~0.6s, max 15s, cut at the quietest moment), with 0.45s of
-     pre-roll so first words are never clipped.
-   - Quiet audio is peak-normalized before transcription, and Whisper
-     hallucinations (*chuckles*, [music], "Thank you" on silence) are
-     filtered out and never sent as the user's reply.
-   - Live partial transcripts while speaking, a prioritized transcription
-     queue (finals before partials), model preloading when entering the
-     speaking screens, and a hands-free live conversation loop for Client
-     Role Play and the Cold Calling simulated call. */
+   Kept from earlier versions: manual model install (whisper-base.en
+   folder/files, validated, stored in IndexedDB, served to
+   transformers.js), backup download with retry + mirror only if both
+   bundled models are missing, peak normalization, Whisper hallucination
+   filtering (*chuckles*, [music], "Thank you" on silence), VAD with
+   pre-roll, model preloading on speaking screens, hands-free live
+   conversation, and honest loading states (never fake "Listening"). */
 var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var WHISPER_CDN = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
 /* The transformers.js library is also bundled with the installed app at
@@ -1581,6 +1597,7 @@ var WHISPER_CDN = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
 var TRANSFORMERS_LOCAL = "./transformers/transformers.min.js";
 var transformersLocal = false;
 var MODEL_ID = "Xenova/whisper-base.en";
+var TINY_MODEL_ID = "Xenova/whisper-tiny.en";
 var MODEL_INFO = { id:MODEL_ID, label:"Accurate", size:"about 77 MB" };
 function modelInfo(){ return MODEL_INFO; }
 /* Last-resort backup download hosts, used ONLY if the built-in model
@@ -1599,8 +1616,29 @@ try {
 function saveSpeechSettings(){
   try { localStorage.setItem(SPEECH_KEY, JSON.stringify(speechSettings)); } catch(e){}
 }
-var whisperPipe = null, whisperPromise = null, loadedQuality = "", modelSource = "";
+var whisperPipe = null;      /* base.en — refinement / accurate-only live */
+var tinyPipe = null;         /* tiny.en — fast live writing */
+var whisperPromise = null, baseLoadPromise = null;
+var loadedQuality = "", modelSource = "", modelMode = "";
+var tinyState = "not loaded", baseState = "not loaded";
 var transformersPromise = null;
+function anyModelReady(){ return !!(tinyPipe || whisperPipe); }
+function livePipe(){ return tinyPipe || whisperPipe; }
+var speechDiag = { threads:0, simd:false, capture:"not started yet",
+  lastMs:0, lastModel:"", queued:0, processed:0, refined:0 };
+function renderSpeechDiag(){
+  var el = $("speechDiag");
+  if (!el) return;
+  el.textContent = "Diagnostics: Live model (tiny.en): " + tinyState +
+    " · Refine model (base.en): " + baseState +
+    " · Threads: " + (speechDiag.threads || "—") +
+    (speechDiag.simd ? " + SIMD" : "") +
+    " · Capture: " + speechDiag.capture +
+    " · Last transcription: " + (speechDiag.lastMs ?
+      speechDiag.lastMs + " ms (" + speechDiag.lastModel + ")" : "—") +
+    " · Segments queued/processed: " + speechDiag.queued + "/" +
+    speechDiag.processed + " · Refined: " + speechDiag.refined;
+}
 /* status: not-loaded | loading | downloading | preparing | ready | error */
 var modelState = { status:"not-loaded", pct:0, msg:"", source:"" };
 
@@ -1795,6 +1833,8 @@ async function installManualModel(fileList){
   renderManualStatus();
   try {
     await ensureModel({ force:true });
+    if (modelSource !== "manual")
+      throw new Error("the manual files could not start the model");
     manualStatusMsg = "Manual model installed ✓ and running now (" +
       fmtMB(total) + ")" +
       (persistent ? " — saved in the app, no download will ever be needed." :
@@ -1823,6 +1863,9 @@ async function removeManualModel(){
   renderManualStatus();
   if (wasActive){
     modelSource = "";
+    whisperPipe = null;
+    baseState = "loading…";
+    refreshModelMode();
     ensureModel({ force:true }).catch(function(){});
   } else {
     renderModelStatus();
@@ -1904,9 +1947,17 @@ function renderModelStatus(){
   var busy = modelState.status === "loading" ||
     modelState.status === "downloading" || modelState.status === "preparing";
   if (modelState.status === "ready"){
-    text = "Speech model ready ✓ (" + sourceLabel(modelState.source) +
-      ") — no download needed, your voice is written inside the app, " +
-      "even offline.";
+    text = modelMode === "two-pass" ?
+      "Speech models ready ✓ — Live (fast) → refined. Your words are " +
+      "written as you speak, then refined for accuracy. No download " +
+      "needed, works offline." :
+      modelMode === "live-only" ?
+      "Fast live speech model ready ✓ — your words are written as you " +
+      "speak. The accurate refine model is still loading or missing; " +
+      "live writing works fully offline." :
+      "Speech model ready ✓ (" + sourceLabel(modelState.source) +
+      ") — your words are written live, piece by piece, inside the " +
+      "app, even offline.";
     cls += " status-ok";
   } else if (busy){
     text = modelState.msg ||
@@ -1935,6 +1986,7 @@ function renderModelStatus(){
   }
   if (wrap) wrap.style.display = busy ? "block" : "none";
   if (bar) bar.style.width = modelState.pct + "%";
+  renderSpeechDiag();
   renderManualStatus();
   syncSpeakButtons();
   updateMicNotes();
@@ -1976,9 +2028,14 @@ function updateMicNotes(){
     "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
   var html;
   if (modelState.status === "ready")
-    html = "<b>Microphone ready.</b> The speech model is built into the app — " +
-      "press a speak button and talk, your words are written live while you " +
-      "speak. For a real conversation, use <b>Start Live Conversation</b> " +
+    html = "<b>Microphone ready.</b> " +
+      (modelMode === "two-pass" ?
+        "Live (fast) → refined: press a speak button and talk — your " +
+        "words appear as you speak, then get refined. Nothing is " +
+        "dropped, keep talking while it writes." :
+        "Press a speak button and talk — your words are written live, " +
+        "piece by piece. Nothing is dropped, keep talking while it writes.") +
+      " For a real conversation, use <b>Start Live Conversation</b> " +
       "in Client Role Play." + testBtn;
   else if (modelState.status === "loading" ||
            modelState.status === "downloading" ||
@@ -2034,23 +2091,30 @@ function waitWithStatus(seconds, makeText){
   });
 }
 /* One pipeline load from one source:
-   - "manual":   files served from IndexedDB by the fetch override
-   - "builtin":  files bundled in the app at ./models/Xenova/whisper-base.en/
+   - "manual":   base.en files served from IndexedDB by the fetch override
+   - "builtin":  files bundled in the app at ./models/Xenova/<model>/
    - "downloaded": last-resort backup download from a model host
    Local sources never touch the network for model files
-   (allowRemoteModels = false), so there is no download and no 429. */
-async function loadPipelineFrom(source, host){
+   (allowRemoteModels = false), so there is no download and no 429.
+   ONNX WASM runs with SIMD and numThreads = min(4, hardwareConcurrency);
+   if multi-threading cannot start on this device, the load retries once
+   single-threaded instead of failing. */
+async function loadPipelineFrom(source, host, modelId, report){
+  modelId = modelId || MODEL_ID;
+  var isTiny = modelId === TINY_MODEL_ID;
   var local = source !== "downloaded";
-  modelState = { status: local ? "loading" : "downloading", pct:0,
-    source:source,
-    msg: source === "manual" ?
-        "Loading the manually installed speech model… 0%" :
-      source === "builtin" ?
-        "Loading the built-in speech model (already inside the app, " +
-        "no download)… 0%" :
-        "Built-in model files were not found in this copy of the app, so " +
-        "a backup copy is downloading from the " + host.label + "… 0%" };
-  renderModelStatus();
+  if (report !== false){
+    modelState = { status: local ? "loading" : "downloading", pct:0,
+      source:source,
+      msg: source === "manual" ?
+          "Loading the manually installed speech model… 0%" :
+        source === "builtin" ?
+          "Loading the built-in speech model (already inside the app, " +
+          "no download)… 0%" :
+          "Built-in model files were not found in this copy of the app, so " +
+          "a backup copy is downloading from the " + host.label + "… 0%" };
+    renderModelStatus();
+  }
   var mod = await loadTransformers();
   var env = mod.env;
   env.allowLocalModels = local;
@@ -2064,60 +2128,74 @@ async function loadPipelineFrom(source, host){
     env.remoteHost = host.url;
     env.remotePathTemplate = "{model}/resolve/{revision}/";
   }
-  try {
-    env.backends.onnx.wasm.wasmPaths = transformersLocal ? "./transformers/" : WHISPER_CDN + "/dist/";
-    env.backends.onnx.wasm.proxy = false;
-    env.backends.onnx.wasm.numThreads =
-      window.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
-  } catch(e){}
-  var files = {};
-  manualServeEnabled = source === "manual";
-  var pipe;
-  try {
-    pipe = await mod.pipeline("automatic-speech-recognition", MODEL_ID, {
-      quantized: true,
-      progress_callback: function(p){
-        if (p && p.file && p.total){
-          files[p.file] = { loaded:p.loaded || 0, total:p.total };
-          var loaded = 0, total = 0;
-          Object.keys(files).forEach(function(k){
-            loaded += files[k].loaded; total += files[k].total;
-          });
-          if (total > 0 && modelState.source === source &&
-              (modelState.status === "loading" ||
-               modelState.status === "downloading")){
-            modelState.pct = Math.min(99, Math.round(loaded / total * 100));
-            modelState.msg = (source === "manual" ?
-                "Loading the manually installed speech model… " :
-              source === "builtin" ?
-                "Loading the built-in speech model (already inside the " +
-                "app, no download)… " :
-                "Downloading the backup speech model from the " +
-                host.label + "… ") + modelState.pct + "%" +
-              (source === "downloaded" ?
-                " Keep the internet on — you can test your microphone " +
-                "while it downloads." :
-                " You can test your microphone meanwhile.");
-            renderModelStatus();
+  var wantThreads = Math.min(4, navigator.hardwareConcurrency || 2);
+  var threadTries = wantThreads > 1 ? [wantThreads, 1] : [1];
+  var lastErr = null;
+  for (var ti = 0; ti < threadTries.length; ti++){
+    try {
+      env.backends.onnx.wasm.wasmPaths = transformersLocal ? "./transformers/" : WHISPER_CDN + "/dist/";
+      env.backends.onnx.wasm.proxy = false;
+      env.backends.onnx.wasm.numThreads = threadTries[ti];
+      try { env.backends.onnx.wasm.simd = true; speechDiag.simd = true; } catch(e){}
+    } catch(e){}
+    var files = {};
+    manualServeEnabled = source === "manual";
+    var pipe;
+    try {
+      pipe = await mod.pipeline("automatic-speech-recognition", modelId, {
+        quantized: true,
+        progress_callback: function(p){
+          if (report === false) return;
+          if (p && p.file && p.total){
+            files[p.file] = { loaded:p.loaded || 0, total:p.total };
+            var loaded = 0, total = 0;
+            Object.keys(files).forEach(function(k){
+              loaded += files[k].loaded; total += files[k].total;
+            });
+            if (total > 0 && modelState.source === source &&
+                (modelState.status === "loading" ||
+                 modelState.status === "downloading")){
+              modelState.pct = Math.min(99, Math.round(loaded / total * 100));
+              modelState.msg = (source === "manual" ?
+                  "Loading the manually installed speech model… " :
+                source === "builtin" ?
+                  "Loading the built-in speech model (already inside the " +
+                  "app, no download)… " :
+                  "Downloading the backup speech model from the " +
+                  host.label + "… ") + modelState.pct + "%" +
+                (source === "downloaded" ?
+                  " Keep the internet on — you can test your microphone " +
+                  "while it downloads." :
+                  " You can test your microphone meanwhile.");
+              renderModelStatus();
+            }
           }
         }
+      });
+      /* Warm up the engine on half a second of silence so the first real
+         words are written without a long first-run delay. A warmup
+         failure counts as a load failure (thread retry above). */
+      if (report !== false && !anyModelReady()){
+        modelState = { status:"preparing", pct:99, source:source,
+          msg:"Speech model loaded. Preparing it for fast first use…" };
+        renderModelStatus();
       }
-    });
-  } finally {
+      await pipe(new Float32Array(8000), {
+        chunk_length_s:30, stride_length_s:5, num_beams:1,
+        language:"english", task:"transcribe", return_timestamps:false
+      });
+    } catch(err){
+      lastErr = err;
+      manualServeEnabled = false;
+      if (pipe && pipe.dispose){ try { pipe.dispose(); } catch(e){} }
+      continue;
+    }
     manualServeEnabled = false;
+    speechDiag.threads = threadTries[ti];
+    renderSpeechDiag();
+    return pipe;
   }
-  /* Warm up the engine on half a second of silence so the first real
-     sentence is transcribed without a long first-run delay. */
-  modelState = { status:"preparing", pct:99, source:source,
-    msg:"Speech model loaded. Preparing it for fast first use…" };
-  renderModelStatus();
-  try {
-    await pipe(new Float32Array(8000), {
-      chunk_length_s:30, stride_length_s:5,
-      language:"english", task:"transcribe", return_timestamps:false
-    });
-  } catch(e){}
-  return pipe;
+  throw lastErr || new Error("model load failed");
 }
 /* Last-resort backup download with retry + mirror fallback. This runs
    only when the built-in files and any manual model are both missing
@@ -2149,7 +2227,7 @@ async function loadModelDownloaded(){
       });
     }
     try {
-      return await loadPipelineFrom("downloaded", host);
+      return await loadPipelineFrom("downloaded", host, MODEL_ID, true);
     } catch(err){
       lastErr = err;
       if (!isRetryableModelError(err) && navigator.onLine !== false){
@@ -2164,13 +2242,34 @@ async function loadModelDownloaded(){
   }
   throw lastErr || new Error("backup download failed");
 }
+function refreshModelMode(){
+  modelMode = tinyPipe && whisperPipe ? "two-pass" :
+    tinyPipe ? "live-only" : whisperPipe ? "accurate-only" : "";
+  if (anyModelReady() && modelState.status !== "error")
+    modelState = { status:"ready", pct:100, msg:"",
+      source:modelSource || "builtin" };
+}
+function activateTiny(pipe){
+  var old = tinyPipe;
+  tinyPipe = pipe;
+  tinyState = "ready (built-in)";
+  refreshModelMode();
+  renderModelStatus();
+  if (old && old !== pipe)
+    setTimeout(function(){ try { if (old.dispose) old.dispose(); } catch(e){} }, 20000);
+  return pipe;
+}
 function activateModel(pipe, source){
   var old = whisperPipe;
   whisperPipe = pipe;
   loadedQuality = "base";
   modelSource = source;
-  modelState = { status:"ready", pct:100, msg:"", source:source };
+  baseState = "ready (" + sourceLabel(source) + ")";
+  refreshModelMode();
   renderModelStatus();
+  /* Refinement can start now for segments written live meanwhile. */
+  if (typeof activeSession !== "undefined" && activeSession &&
+      !activeSession.done) pumpQueue(activeSession);
   if (old && old !== pipe){
     /* Dispose the replaced model later, not instantly, so a sentence
        still being transcribed with it is not cut off. */
@@ -2180,52 +2279,100 @@ function activateModel(pipe, source){
   }
   return pipe;
 }
-/* Load the speech model: manually installed first (the user's own
-   install), then the built-in bundled model (the normal path — fully
-   offline, no download), then the backup download as a last resort. */
-function ensureModel(opts){
-  opts = opts || {};
-  if (whisperPipe && !opts.force) return Promise.resolve(whisperPipe);
-  if (whisperPromise){
-    /* A forced reload (manual install/remove) waits for the load in
-       progress, then loads again from the new source. */
-    return opts.force ?
-      whisperPromise.catch(function(){}).then(function(){
-        return ensureModel({ force:true });
-      }) : whisperPromise;
-  }
-  whisperPromise = (async function(){
-    if (manualReadyPromise) { try { await manualReadyPromise; } catch(e){} }
-    var errors = [];
-    if (manualModel.installed){
-      try {
-        return activateModel(await loadPipelineFrom("manual"), "manual");
-      } catch(err){ errors.push("manual: " + cleanErrorText(err)); }
-    }
+/* Load base.en (refinement): manually installed first, then built-in,
+   then — only when there is no live tiny model to fall back on — the
+   backup download. Throws only when nothing at all can write. */
+async function loadBaseModel(){
+  if (manualReadyPromise) { try { await manualReadyPromise; } catch(e){} }
+  var errors = [];
+  if (manualModel.installed){
     try {
-      return activateModel(await loadPipelineFrom("builtin"), "builtin");
-    } catch(err){ errors.push("built-in: " + cleanErrorText(err)); }
+      return activateModel(
+        await loadPipelineFrom("manual", null, MODEL_ID, !tinyPipe), "manual");
+    } catch(err){ errors.push("manual: " + cleanErrorText(err)); }
+  }
+  try {
+    return activateModel(
+      await loadPipelineFrom("builtin", null, MODEL_ID, !tinyPipe), "builtin");
+  } catch(err){ errors.push("built-in: " + cleanErrorText(err)); }
+  if (!tinyPipe){
     try {
       return activateModel(await loadModelDownloaded(), "downloaded");
-    } catch(err){
-      errors.push("backup download: " + cleanErrorText(err));
-      modelState = { status:"error", pct:0, source:"",
-        msg:"The speech model could not load (" + errors.join("; ") +
-          "). Install it manually: in Speak & Score, press " +
-          "\"Install Speech Model Manually\" and select the " +
-          "whisper-base.en folder. After that it works offline with " +
-          "no download." };
-      renderModelStatus();
-      throw err;
+    } catch(err){ errors.push("backup download: " + cleanErrorText(err)); }
+  }
+  baseState = tinyPipe ? "missing — live model only" : "could not load";
+  renderSpeechDiag();
+  if (tinyPipe){ refreshModelMode(); renderModelStatus(); return null; }
+  modelState = { status:"error", pct:0, source:"",
+    msg:"The speech model could not load (" + errors.join("; ") +
+      "). Install it manually: in Speak & Score, press " +
+      "\"Install Speech Model Manually\" and select the " +
+      "whisper-base.en folder. After that it works offline with " +
+      "no download." };
+  renderModelStatus();
+  throw new Error(errors.join("; ") || "speech model could not load");
+}
+function loadBaseInBackground(){
+  if (whisperPipe || baseLoadPromise) return baseLoadPromise;
+  baseState = "loading…";
+  renderSpeechDiag();
+  baseLoadPromise = loadBaseModel().catch(function(){ return null; });
+  var mine = baseLoadPromise;
+  mine.then(function(){ if (baseLoadPromise === mine) baseLoadPromise = null; });
+  return baseLoadPromise;
+}
+/* Load the speech models. The fast tiny model loads first and speaking
+   can start as soon as it is ready; base.en refinement loads right
+   behind it in the background. If tiny files are missing, base.en alone
+   writes live with the same never-drop queue. Resolves with the live
+   pipe. opts.force reloads base.en (manual install/remove). */
+function ensureModel(opts){
+  opts = opts || {};
+  if (opts.force){
+    var reload = (async function(){
+      if (!tinyPipe){
+        try {
+          activateTiny(await loadPipelineFrom("builtin", null,
+            TINY_MODEL_ID, false));
+        } catch(e){ tinyState = "missing — accurate model only"; }
+      }
+      if (baseLoadPromise) { try { await baseLoadPromise; } catch(e){} }
+      await loadBaseModel();
+      return livePipe();
+    })();
+    return reload;
+  }
+  if (anyModelReady()){
+    if (!whisperPipe) loadBaseInBackground();
+    return Promise.resolve(livePipe());
+  }
+  if (whisperPromise) return whisperPromise;
+  whisperPromise = (async function(){
+    if (manualReadyPromise) { try { await manualReadyPromise; } catch(e){} }
+    tinyState = "loading…";
+    renderSpeechDiag();
+    try {
+      activateTiny(await loadPipelineFrom("builtin", null,
+        TINY_MODEL_ID, false));
+    } catch(e){
+      tinyState = "missing — accurate model only";
+      renderSpeechDiag();
     }
+    if (tinyPipe){
+      /* Speak now; refinement joins in the background. */
+      loadBaseInBackground();
+      return tinyPipe;
+    }
+    await loadBaseModel();
+    return whisperPipe;
   })();
   var mine = whisperPromise;
   function clearMine(){ if (whisperPromise === mine) whisperPromise = null; }
   mine.then(clearMine, clearMine);
   return whisperPromise;
 }
-/* Preload/warm the built-in model when entering a speaking screen, so
-   it is ready before the first sentence. Loading is from inside the
+/* Preload/warm the built-in models when entering a speaking screen, so
+   they are ready before the first sentence. Loading is from inside the
    app — no download is involved. */
 function warmModel(){
   ensureModel().catch(function(){});
@@ -2373,11 +2520,29 @@ function accuracyScore(target, heard){
   return t.length ? Math.round(hit / t.length * 100) : 0;
 }
 
-/* ---------- live capture + transcription session (VAD) ---------- */
+/* ---------- live capture + streaming transcription session ----------
+   Capture (AudioWorklet on the audio thread where available) feeds a
+   continuous buffer with audio-clock timestamps, so no sample is lost
+   while Whisper is busy on the UI thread. Speech is flushed as ordered
+   segments every ~3s or after a 0.8s pause (0.5s overlap, de-duplicated);
+   segments queue sequentially: live writing first, base.en refinement
+   behind it, partial previews only when idle. */
 var activeSession = null;
+var SEGMENT_SECONDS = 3.0;      /* stream flush while talking */
+var SEGMENT_PAUSE = 0.8;        /* flush after this pause */
+var SEGMENT_OVERLAP = 0.5;      /* overlap kept between streamed pieces */
 function sessionStatus(sess, html){
   if (sess.opts.meta) sess.opts.meta.innerHTML = html;
   if (sess.opts.onStatus) sess.opts.onStatus(html.replace(/<[^>]*>/g, ""));
+}
+function joinedSegments(sess, turnOnly){
+  return sess.segments.filter(function(g){
+    return g.text && (!turnOnly || g.turnId === sess.turnId);
+  }).map(function(g){ return g.text; }).join(" ").replace(/\s+/g, " ").trim();
+}
+function syncJoined(sess){
+  sess.text = joinedSegments(sess, false);
+  sess.turnText = joinedSegments(sess, true);
 }
 function displayText(sess){
   var base = sess.opts.continuous ? sess.turnText : sess.text;
@@ -2385,8 +2550,8 @@ function displayText(sess){
 }
 function renderTranscript(sess){
   if (sess.opts.box){
-    var writing = sess.pending > 0 ?
-      " <span class='writing'>✍ writing your words…</span>" : "";
+    var writing = sess.livePending > 0 ?
+      " <span class='writing'>writing your words…</span>" : "";
     var base = sess.opts.continuous ? sess.turnText : sess.text;
     sess.opts.box.innerHTML = esc(base) +
       (sess.partial ? " <span class='interim'>" + esc(sess.partial) + "</span>" : "") + writing;
@@ -2394,7 +2559,7 @@ function renderTranscript(sess){
   if (sess.opts.onText) sess.opts.onText(displayText(sess));
   if (sess.opts.onPartial) sess.opts.onPartial(displayText(sess));
 }
-/* Mic level meter as CSS bars (divs), never unicode blocks — those
+/* Mic level meter as filled CSS segments — never unicode blocks, which
    render as empty boxes on some Windows fonts. */
 function levelBarsHTML(rms){
   var level = Math.sqrt(Math.max(0,
@@ -2413,9 +2578,9 @@ function speechThreshold(sess){
 }
 function updateLiveMeta(sess){
   if (sess.finishing || sess.done || sess.opts.continuous) return;
-  var bars = " mic " + levelBarsHTML(sess.level);
-  /* NEVER say "Listening" until the model is loaded AND the mic stream
-     is live. While loading, say so plainly and do not count time. */
+  var bars = levelBarsHTML(sess.level);
+  /* NEVER say "Listening" until a speech model is loaded AND the mic
+     stream is live. While loading, say so plainly, do not count time. */
   if (!sess.modelReady){
     sessionStatus(sess, "<b>Loading speech model… please wait, do not " +
       "speak yet.</b> " + esc(modelState.msg || "") + bars);
@@ -2427,9 +2592,10 @@ function updateLiveMeta(sess){
   }
   var now = Date.now();
   var secs = Math.max(0, Math.round((now - sess.startedAt) / 1000));
-  var words = normWords(sess.text).length;
+  /* Count every word written so far, live pieces and partial included. */
+  var words = normWords(displayText(sess)).length;
   var state;
-  if (sess.pending > 0) state = "Listening… writing your words…";
+  if (sess.livePending > 0) state = "Listening… writing your words…";
   else if (!sess.text && now - sess.readyAt > 8000 &&
            now - sess.lastAudibleAt > 8000)
     state = "Listening… but no sound detected. Check your microphone " +
@@ -2439,74 +2605,185 @@ function updateLiveMeta(sess){
     state = "Listening… speak a little closer to the microphone.";
   else state = "Listening… speak now.";
   sessionStatus(sess, "<span class='rec-dot'></span><b>" + state + "</b> " +
-    secs + "s · " + words + " words ·" + bars);
+    secs + "s · " + words + " words" + bars);
 }
-/* Prioritized queue: final utterances always jump ahead of partials. */
-function enqueueTranscription(sess, audio16, kind, reason, segmentRms){
-  var task = { audio:audio16, kind:kind, reason:reason, rms:segmentRms };
-  if (kind === "final"){
-    sess.pending++;
-    var idx = sess.tasks.findIndex(function(t){ return t.kind === "partial"; });
-    if (idx >= 0) sess.tasks.splice(idx, 0, task); else sess.tasks.push(task);
-  } else {
-    sess.tasks.push(task);
+/* Remove words repeated from the 0.5s overlap: the longest prefix of the
+   new piece that matches the suffix of what is already written. */
+function dedupeOverlap(prevText, newText, hadOverlap){
+  if (!newText) return "";
+  if (!hadOverlap || !prevText) return newText;
+  var prev = normWords(prevText), nextRaw = newText.split(/\s+/).filter(Boolean);
+  var next = normWords(newText);
+  var maxK = Math.min(8, prev.length, next.length);
+  for (var k = maxK; k >= 1; k--){
+    var match = true;
+    for (var i = 0; i < k; i++)
+      if (prev[prev.length - k + i] !== next[i]){ match = false; break; }
+    if (match){
+      /* Drop k words from the raw text (punctuation rides along). */
+      var drop = 0, seen = 0;
+      while (drop < nextRaw.length && seen < k){
+        if (normWords(nextRaw[drop]).length) seen++;
+        drop++;
+      }
+      return nextRaw.slice(drop).join(" ").trim();
+    }
   }
+  return newText;
+}
+function prevSegmentText(sess, seg){
+  var prev = "";
+  sess.segments.forEach(function(g){
+    if (g.seq < seg.seq && g.text) prev = g.text;
+  });
+  return prev;
+}
+/* Sequential prioritized queue: live segments first (in order), then
+   partial previews, then refinement. Audio keeps recording and queueing
+   while a piece is being written — nothing is overwritten or dropped. */
+function enqueueSegment(sess, audio16, rms, reason, hadOverlap){
+  var seg = { seq: ++sess.segSeq, turnId: sess.turnId, text: "",
+    liveDone: false, refined: false, audio16: audio16, rms: rms,
+    overlap: !!hadOverlap, reason: reason };
+  sess.segments.push(seg);
+  sess.livePending++;
+  sess.pending = sess.livePending;
+  speechDiag.queued++;
+  renderSpeechDiag();
+  sess.queue.push({ kind: "live", seg: seg });
   renderTranscript(sess);
+  pumpQueue(sess);
+  return seg;
+}
+function enqueueRefine(sess, seg){
+  if (!tinyPipe || (!whisperPipe && !baseLoadPromise)) { seg.audio16 = null; return; }
+  var backlog = sess.queue.filter(function(t){ return t.kind === "refine"; }).length;
+  if (backlog >= 4){ seg.audio16 = null; return; } /* live text stands */
+  sess.refinePending++;
+  sess.queue.push({ kind: "refine", seg: seg });
+}
+function maybePartial(sess, segDur){
+  if (!tinyPipe || sess.transcribing || sess.livePending > 0) return;
+  if (segDur < 1.6 || Date.now() - sess.lastPartialAt < 1600) return;
+  sess.lastPartialAt = Date.now();
+  var all = concatChunks(sess);
+  var segment = all.subarray(sess.segmentStart);
+  sess.queue.push({ kind: "partial", forSeq: sess.segSeq + 1,
+    audio16: prepareForWhisper(segment, sess.sampleRate),
+    rms: rmsOf(segment), overlap: sess.segOverlap });
   pumpQueue(sess);
 }
 function pumpQueue(sess){
-  if (sess.transcribing) return;
-  var task = sess.tasks.shift();
-  if (!task){ resolveIdle(sess); return; }
+  if (!sess || sess.transcribing || sess.cancelled) return;
+  /* Drop stale partials: a live segment or a pause supersedes them. */
+  sess.queue = sess.queue.filter(function(t){
+    return t.kind !== "partial" ||
+      (sess.speaking && t.forSeq === sess.segSeq + 1 && sess.livePending === 0);
+  });
+  var idx = sess.queue.findIndex(function(t){ return t.kind === "live"; });
+  if (idx < 0) idx = sess.queue.findIndex(function(t){ return t.kind === "partial"; });
+  if (idx < 0) idx = sess.queue.findIndex(function(t){
+    return t.kind === "refine" && !!whisperPipe;
+  });
+  if (idx < 0){ resolveIdle(sess); return; }
+  var task = sess.queue.splice(idx, 1)[0];
   sess.transcribing = true;
+  sess.runningKind = task.kind;
   (async function(){
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     try {
-      var pipe = await ensureModel();
+      var pipe = task.kind === "refine" ? whisperPipe : livePipe();
+      if (!pipe) pipe = await ensureModel();
+      var audio = task.kind === "partial" ? task.audio16 : task.seg.audio16;
+      var rms = task.kind === "partial" ? task.rms : task.seg.rms;
+      var out = await pipe(audio, {
+        chunk_length_s: 30, stride_length_s: 5, num_beams: 1,
+        language: "english", task: "transcribe", return_timestamps: false
+      });
+      speechDiag.lastMs = Math.round(
+        ((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+      speechDiag.lastModel = task.kind === "refine" ? "base.en refine" :
+        (tinyPipe && pipe === tinyPipe ? "tiny.en live" : "base.en live");
+      if (task.kind !== "partial") speechDiag.processed++;
+      renderSpeechDiag();
+      var text = cleanWhisperText(out && out.text, rms);
       if (!sess.cancelled){
-        var out = await pipe(task.audio, {
-          chunk_length_s: 30, stride_length_s: 5,
-          language: "english", task: "transcribe", return_timestamps: false
-        });
-        var text = cleanWhisperText(out && out.text, task.rms);
-        if (!sess.cancelled){
-          if (task.kind === "partial"){
-            if (!sess.finishing && sess.speaking) sess.partial = text;
-          } else {
-            sess.partial = "";
-            if (text){
-              if (sess.opts.continuous)
-                sess.turnText = (sess.turnText ? sess.turnText + " " : "") + text;
-              else
-                sess.text = (sess.text ? sess.text.replace(/\s+$/, "") + " " : "") + text;
-            }
-            if (sess.opts.continuous && (task.reason === "silence" || task.reason === "final")){
-              var turn = sess.turnText.trim();
-              sess.turnText = "";
-              if (sess.opts.onUtterance) sess.opts.onUtterance(turn);
-            }
-          }
+        if (task.kind === "partial"){
+          if (sess.speaking && task.forSeq === sess.segSeq + 1)
+            sess.partial = dedupeOverlap(
+              sess.opts.continuous ? sess.turnText : sess.text,
+              text, task.overlap);
+        } else if (task.kind === "live"){
+          task.seg.text = dedupeOverlap(prevSegmentText(sess, task.seg),
+            text, task.seg.overlap);
+          task.seg.liveDone = true;
+          sess.partial = "";
+          syncJoined(sess);
+          enqueueRefine(sess, task.seg);
+        } else { /* refine: replace the live text with the accurate one */
+          var refined = dedupeOverlap(prevSegmentText(sess, task.seg),
+            text, task.seg.overlap);
+          if (refined) task.seg.text = refined;
+          task.seg.refined = true;
+          task.seg.audio16 = null;
+          speechDiag.refined++;
+          renderSpeechDiag();
+          syncJoined(sess);
         }
       }
     } catch(err){
       sess.transcribeError = err;
-      if (task.kind === "final") maybeFallback(sess);
+      if (task.kind === "live"){
+        task.seg.liveDone = true;
+        task.seg.audio16 = null;
+        maybeFallback(sess);
+      }
+      if (task.kind === "refine") task.seg.audio16 = null;
     } finally {
       sess.transcribing = false;
-      if (task.kind === "final") sess.pending = Math.max(0, sess.pending - 1);
-      if (!sess.cancelled) renderTranscript(sess);
+      sess.runningKind = "";
+      if (task.kind === "live"){
+        sess.livePending = Math.max(0, sess.livePending - 1);
+        sess.pending = sess.livePending;
+      }
+      if (task.kind === "refine")
+        sess.refinePending = Math.max(0, sess.refinePending - 1);
+      if (!sess.cancelled && !sess.done) renderTranscript(sess);
+      checkTurnComplete(sess);
+      resolveIdle(sess);
       pumpQueue(sess);
     }
   })();
 }
+function queueIdle(sess, includeRefine){
+  if (sess.livePending > 0) return false;
+  if (sess.runningKind === "live" || sess.runningKind === "partial") return false;
+  if (includeRefine && (sess.refinePending > 0 || sess.runningKind === "refine"))
+    return false;
+  return true;
+}
 function resolveIdle(sess){
-  if (sess.pending > 0 || sess.transcribing) return;
+  if (!queueIdle(sess, true) && !queueIdle(sess, false)) return;
   var waiters = sess.idleWaiters;
   sess.idleWaiters = [];
-  waiters.forEach(function(r){ r(); });
+  waiters.forEach(function(w){
+    if (queueIdle(sess, w.includeRefine)) w.resolve();
+    else sess.idleWaiters.push(w);
+  });
 }
-function waitForIdle(sess){
-  if (sess.pending === 0 && !sess.transcribing) return Promise.resolve();
-  return new Promise(function(r){ sess.idleWaiters.push(r); });
+function waitForIdle(sess, timeoutMs, includeRefine){
+  if (queueIdle(sess, includeRefine)) return Promise.resolve();
+  return new Promise(function(resolve){
+    var done = false;
+    var waiter = { includeRefine: !!includeRefine, resolve: function(){
+      if (!done){ done = true; resolve(); }
+    } };
+    sess.idleWaiters.push(waiter);
+    if (timeoutMs) setTimeout(function(){
+      sess.idleWaiters = sess.idleWaiters.filter(function(w){ return w !== waiter; });
+      waiter.resolve();
+    }, timeoutMs);
+  });
 }
 function maybeFallback(sess){
   /* Only outside Electron: browser recognition can take over if the model
@@ -2554,11 +2831,11 @@ function trimBuffer(sess, keepSeconds){
     if (first.length <= excess){
       sess.chunks.shift();
       sess.buffered -= first.length;
-      sess.utteranceStart = Math.max(0, sess.utteranceStart - first.length);
+      sess.segmentStart = Math.max(0, sess.segmentStart - first.length);
     } else {
       sess.chunks[0] = first.subarray(excess);
       sess.buffered -= excess;
-      sess.utteranceStart = Math.max(0, sess.utteranceStart - excess);
+      sess.segmentStart = Math.max(0, sess.segmentStart - excess);
     }
   }
 }
@@ -2570,18 +2847,22 @@ function prepareForWhisper(segment, rate){
   out.set(audio16, pad);
   return out;
 }
-/* Transcribe one complete utterance. reason: silence | max | final */
-function flushUtterance(sess, reason){
+/* Flush the current speech segment into the transcription queue.
+   reason: stream (every ~3s while talking, 0.5s overlap kept) |
+   pause (0.8s silence) | final (session ending). The rest of the audio
+   stays buffered — recording never stops while a segment is written. */
+function flushSegment(sess, reason){
   var rate = sess.sampleRate;
   var all = concatChunks(sess);
-  var start = Math.min(sess.utteranceStart, all.length);
+  var start = Math.min(sess.segmentStart, all.length);
   var end = all.length;
-  if (reason === "max"){
-    /* Cut at the quietest moment in the last 2.5s so words are not split;
-       the tail stays in the buffer as the start of the next utterance. */
+  if (reason === "stream"){
+    /* Cut at the quietest moment in the last 0.8s so words are not split;
+       the tail (plus 0.5s overlap) starts the next segment. */
     var win = Math.floor(rate * 0.08), step = Math.floor(rate * 0.02);
-    var from = Math.max(start + Math.floor(rate * 3), all.length - Math.floor(rate * 2.5));
-    var best = Infinity, bestAt = all.length - Math.floor(rate * 0.3);
+    var from = Math.max(start + Math.floor(rate * 2.0),
+      all.length - Math.floor(rate * 0.8));
+    var best = Infinity, bestAt = all.length - Math.floor(rate * 0.2);
     for (var at = from; at + win <= all.length; at += step){
       var r = rmsOf(all.subarray(at, at + win));
       if (r < best){ best = r; bestAt = at; }
@@ -2589,26 +2870,74 @@ function flushUtterance(sess, reason){
     end = bestAt + Math.floor(win / 2);
   }
   var segment = all.subarray(start, end);
-  var rest = all.subarray(end);
+  var keepFrom = reason === "stream" ?
+    Math.max(start, end - Math.floor(rate * SEGMENT_OVERLAP)) : end;
+  var rest = all.subarray(keepFrom);
+  var hadOverlap = sess.segOverlap;
   sess.chunks = rest.length ? [new Float32Array(rest)] : [];
   sess.buffered = rest.length;
-  sess.utteranceStart = 0;
-  sess.above = 0;
+  sess.segmentStart = 0;
+  sess.segOverlap = reason === "stream";
   sess.partial = "";
   sess.lastPartialAt = 0;
-  if (reason !== "max") sess.speaking = false;
-  if (reason === "silence") trimBuffer(sess, 0.45);
+  if (reason !== "stream"){
+    sess.speaking = false;
+    sess.above = 0;
+    trimBuffer(sess, 0.6); /* pre-roll for the next sentence */
+  }
   var segRms = rmsOf(segment);
   var gate = Math.max(0.0025, sess.noiseFloor * 1.3) / speechSettings.sensitivity;
-  if (segment.length < rate * 0.45 || segRms < gate){
-    /* Too short/quiet to be speech (a cough, a click, silence). In live
-       conversation, report an empty turn so the loop keeps listening. */
-    if (sess.opts.continuous && reason === "silence" && sess.opts.onUtterance)
-      sess.opts.onUtterance("");
+  /* Voiced time inside the piece: a tail that is almost all silence
+     (for example the overlap left after a streamed flush) is skipped
+     instead of wasting a transcription on duplicate words. */
+  var winLen = Math.floor(rate * 0.08), voiced = 0;
+  var voiceGate = Math.max(0.004, sess.noiseFloor * 1.5) / speechSettings.sensitivity;
+  for (var w = 0; w + winLen <= segment.length; w += winLen)
+    if (rmsOf(segment.subarray(w, w + winLen)) > voiceGate) voiced += 0.08;
+  if (segment.length < rate * 0.35 || segRms < gate || voiced < 0.3){
     renderTranscript(sess);
-    return;
+    return false; /* a cough, a click, silence — not speech */
   }
-  enqueueTranscription(sess, prepareForWhisper(segment, rate), "final", reason, segRms);
+  enqueueSegment(sess, prepareForWhisper(segment, rate), segRms, reason, hadOverlap);
+  return true;
+}
+/* Live conversation: a turn is sent only after ALL its queued segments
+   are written (refinement included if it lands in time), waiting at
+   most ~4s after the silence while "Writing…" is shown. */
+function endTurn(sess){
+  if (sess.turnEnding) return;
+  if (sess.speaking) flushSegment(sess, "pause");
+  sess.turnEnding = true;
+  sess.turnEndAt = Date.now();
+  if (sess.opts.onTurnEnd) sess.opts.onTurnEnd();
+  checkTurnComplete(sess);
+}
+function checkTurnComplete(sess){
+  if (!sess.opts.continuous || !sess.turnEnding || sess.cancelled || sess.done) return;
+  var waited = Date.now() - sess.turnEndAt;
+  var liveDone = sess.livePending === 0 && sess.runningKind !== "live";
+  if (!liveDone && waited < 4000) return;
+  /* Give refinement a brief chance, but never hold the call hostage. */
+  if (liveDone && sess.refinePending > 0 && whisperPipe && waited < 2500)
+    return;
+  sess.turnEnding = false;
+  sess.turnSpeech = false;
+  var text = sess.turnText.trim();
+  var oldTurn = sess.turnId;
+  sess.turnId++;
+  sess.turnText = "";
+  sess.partial = "";
+  /* Refinement for the sent turn is no longer needed. */
+  sess.queue = sess.queue.filter(function(t){
+    if (t.kind === "refine" && t.seg.turnId === oldTurn){
+      sess.refinePending = Math.max(0, sess.refinePending - 1);
+      t.seg.audio16 = null;
+      return false;
+    }
+    return true;
+  });
+  renderTranscript(sess);
+  if (sess.opts.onUtterance) sess.opts.onUtterance(text);
 }
 function pauseSession(sess){
   if (!sess || sess.paused) return;
@@ -2624,17 +2953,26 @@ function resumeSession(sess, keepBuffer){
     /* Keep a short pre-roll so words spoken the instant the client stops
        are not clipped; echo cancellation keeps the client voice out. */
     trimBuffer(sess, 0.5);
-    sess.utteranceStart = 0; sess.speaking = false;
+    sess.segmentStart = 0;
+    sess.segOverlap = false;
+    sess.speaking = false;
   } else if (sess.buffered > 0){
     /* Barge-in: the words that interrupted are already in the buffer. */
     sess.speaking = true;
     sess.speechDetected = true;
-    sess.utteranceStart = 0;
-    sess.lastSpeechAt = Date.now();
+    sess.turnSpeech = true;
+    sess.segmentStart = 0;
+    sess.segOverlap = false;
+    sess.lastSpeechTime = sess.audioTime;
   }
 }
 function stopCapture(sess){
   if (sess.timer){ clearInterval(sess.timer); sess.timer = null; }
+  if (sess.workletNode){
+    try { sess.workletNode.port.onmessage = null; } catch(e){}
+    try { sess.workletNode.disconnect(); } catch(e){}
+    sess.workletNode = null;
+  }
   if (sess.processor){ try { sess.processor.disconnect(); } catch(e){} sess.processor = null; }
   if (sess.source){ try { sess.source.disconnect(); } catch(e){} sess.source = null; }
   if (sess.stream){
@@ -2643,6 +2981,106 @@ function stopCapture(sess){
   }
   if (sess.ctx){ try { sess.ctx.close(); } catch(e){} sess.ctx = null; }
 }
+/* One captured chunk, in audio-clock order. VAD and segment flushing are
+   decided here (not only on a timer), so chunks that queued up while
+   Whisper blocked the UI thread are still segmented correctly. */
+function processChunk(sess, copy, frame){
+  if (sess.cancelled) return;
+  var rate = sess.sampleRate;
+  sess.audioTime = (typeof frame === "number" && frame >= 0) ?
+    (frame + copy.length) / rate : sess.audioTime + copy.length / rate;
+  var r = rmsOf(copy);
+  sess.level = r;
+  if (r > sess.peak) sess.peak = r;
+  sess.recentPeak = Math.max(r, sess.recentPeak * 0.92);
+  if (sess.opts.onLevel) sess.opts.onLevel(r, sess);
+  sess.chunks.push(copy);
+  sess.buffered += copy.length;
+  if (sess.finishing) return;
+  if (sess.paused){
+    /* Keep a short rolling buffer so barge-in speech is not lost, and
+       watch for the user speaking over the client voice. */
+    trimBuffer(sess, 0.6);
+    var bargeThresh = 0.055 / speechSettings.sensitivity;
+    if (sess.opts.onBargeIn && Date.now() - sess.pausedAt > 700 && r > bargeThresh){
+      sess.bargeChunks++;
+      if (sess.bargeChunks >= 3){ sess.bargeChunks = 0; sess.opts.onBargeIn(); }
+    } else sess.bargeChunks = 0;
+    return;
+  }
+  if (!sess.modelReady || !sess.micLive){
+    /* Model still loading: no fake listening, keep only pre-roll. */
+    trimBuffer(sess, 0.6);
+    return;
+  }
+  var thresh = speechThreshold(sess);
+  if (r > thresh * 0.8 || r * speechSettings.sensitivity > 0.006)
+    sess.lastAudibleAt = Date.now();
+  if (r > thresh){
+    sess.above += (r > thresh * 1.8 ? 2 : 1);
+    sess.lastSpeechTime = sess.audioTime;
+    if (!sess.speaking && sess.above >= 2){
+      sess.speaking = true;
+      sess.speechDetected = true;
+      sess.turnSpeech = true;
+      /* Pre-roll: include the last 0.5s so the first word is whole. */
+      sess.segmentStart = Math.max(0,
+        sess.buffered - Math.floor(rate * 0.5));
+      sess.segOverlap = false;
+      sess.lastPartialAt = Date.now();
+    }
+  } else {
+    sess.above = 0;
+    if (!sess.speaking)
+      sess.noiseFloor = Math.min(0.02, sess.noiseFloor * 0.95 + r * 0.05);
+  }
+  var silence = sess.audioTime - sess.lastSpeechTime;
+  if (sess.speaking){
+    var segDur = (sess.buffered - sess.segmentStart) / rate;
+    if (segDur >= SEGMENT_SECONDS && silence < 0.35)
+      flushSegment(sess, "stream");
+    else if (silence >= SEGMENT_PAUSE && segDur >= 0.5)
+      flushSegment(sess, "pause");
+    else
+      maybePartial(sess, segDur);
+  } else {
+    trimBuffer(sess, 0.6);
+  }
+  /* Turn / auto-finish decisions use the audio clock, so a UI-thread
+     block during transcription cannot fake a long silence. */
+  if (sess.opts.continuous && sess.turnSpeech && !sess.turnEnding &&
+      silence >= (sess.opts.silenceMs || 1200) / 1000)
+    endTurn(sess);
+  else if (sess.opts.autoSilence && sess.speechDetected &&
+           silence >= (sess.opts.silenceMs || 1200) / 1000)
+    finishSession(sess, false);
+  if (Date.now() - sess.lastMetaAt > 200){
+    sess.lastMetaAt = Date.now();
+    updateLiveMeta(sess);
+  }
+}
+var WORKLET_CODE = [
+  "class EnglishCapture extends AudioWorkletProcessor {",
+  "  constructor(){ super(); this.buf = new Float32Array(2048);",
+  "    this.fill = 0; this.frame = 0; }",
+  "  process(inputs){",
+  "    var ch = inputs[0] && inputs[0][0];",
+  "    if (ch){",
+  "      for (var i = 0; i < ch.length; i++){",
+  "        this.buf[this.fill++] = ch[i]; this.frame++;",
+  "        if (this.fill === 2048){",
+  "          var out = this.buf.slice();",
+  "          this.port.postMessage({ samples: out,",
+  "            frame: this.frame - 2048 }, [out.buffer]);",
+  "          this.fill = 0;",
+  "        }",
+  "      }",
+  "    }",
+  "    return true;",
+  "  }",
+  "}",
+  "registerProcessor('english-capture', EnglishCapture);"
+].join("\n");
 async function beginCapture(sess){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
     throw new Error("no-media-devices");
@@ -2659,111 +3097,66 @@ async function beginCapture(sess){
   sess.sampleRate = ctx.sampleRate;
   var source = ctx.createMediaStreamSource(stream);
   sess.source = source;
-  var processor = ctx.createScriptProcessor(4096, 1, 1);
-  sess.processor = processor;
   var mute = ctx.createGain(); mute.gain.value = 0;
-  processor.onaudioprocess = function(ev){
-    if (sess.cancelled || sess.finishing) return;
-    var copy = new Float32Array(ev.inputBuffer.getChannelData(0));
-    var r = rmsOf(copy);
-    sess.level = r;
-    if (r > sess.peak) sess.peak = r;
-    sess.recentPeak = Math.max(r, sess.recentPeak * 0.92);
-    if (sess.opts.onLevel) sess.opts.onLevel(r, sess);
-    sess.chunks.push(copy);
-    sess.buffered += copy.length;
-    if (sess.paused){
-      /* Keep a short rolling buffer so barge-in speech is not lost, and
-         watch for the user speaking over the client voice. */
-      trimBuffer(sess, 0.6);
-      var bargeThresh = 0.055 / speechSettings.sensitivity;
-      if (sess.opts.onBargeIn && Date.now() - sess.pausedAt > 700 && r > bargeThresh){
-        sess.bargeChunks++;
-        if (sess.bargeChunks >= 3){ sess.bargeChunks = 0; sess.opts.onBargeIn(); }
-      } else sess.bargeChunks = 0;
-      return;
-    }
-    var thresh = speechThreshold(sess);
-    if (r > thresh * 0.8 || r * speechSettings.sensitivity > 0.006)
-      sess.lastAudibleAt = Date.now();
-    if (r > thresh){
-      sess.above += (r > thresh * 1.8 ? 2 : 1);
-      sess.lastSpeechAt = Date.now();
-      if (!sess.speaking && sess.above >= 2){
-        sess.speaking = true;
-        sess.speechDetected = true;
-        /* Pre-roll: include the last 0.5s so the first word is whole. */
-        sess.utteranceStart = Math.max(0, sess.buffered - Math.floor(sess.sampleRate * 0.5));
-        sess.lastPartialAt = Date.now();
-      }
-    } else {
-      sess.above = 0;
-      if (!sess.speaking)
-        sess.noiseFloor = Math.min(0.02, sess.noiseFloor * 0.95 + r * 0.05);
-    }
-  };
-  source.connect(processor);
-  processor.connect(mute);
+  var workletOk = false;
+  if (ctx.audioWorklet && window.AudioWorkletNode && window.Blob && window.URL){
+    try {
+      var blobUrl = URL.createObjectURL(
+        new Blob([WORKLET_CODE], { type: "application/javascript" }));
+      await ctx.audioWorklet.addModule(blobUrl);
+      URL.revokeObjectURL(blobUrl);
+      var node = new AudioWorkletNode(ctx, "english-capture",
+        { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1 });
+      node.port.onmessage = function(ev){
+        processChunk(sess, new Float32Array(ev.data.samples), ev.data.frame);
+      };
+      source.connect(node);
+      node.connect(mute);
+      sess.workletNode = node;
+      workletOk = true;
+      speechDiag.capture = "AudioWorklet (never drops)";
+    } catch(e){ workletOk = false; }
+  }
+  if (!workletOk){
+    var processor = ctx.createScriptProcessor(4096, 1, 1);
+    sess.processor = processor;
+    processor.onaudioprocess = function(ev){
+      processChunk(sess,
+        new Float32Array(ev.inputBuffer.getChannelData(0)), -1);
+    };
+    source.connect(processor);
+    processor.connect(mute);
+    speechDiag.capture = "ScriptProcessor (fallback)";
+  }
   mute.connect(ctx.destination);
+  renderSpeechDiag();
   sess.micLive = true;
   if (sess.modelReady) markSessionReady(sess);
   else updateLiveMeta(sess);
-  var silenceMs = sess.opts.silenceMs || 1100;
-  var maxUtterance = sess.opts.maxUtteranceSeconds || 15;
   sess.timer = setInterval(function(){
-    if (sess.cancelled || sess.done || sess.paused) return;
-    var now = Date.now();
-    if (!sess.modelReady || !sess.micLive){
-      /* Model still loading: no transcription, no timer counting,
-         no fake listening. Keep only a short pre-roll buffer. */
-      trimBuffer(sess, 0.6);
-      updateLiveMeta(sess);
-      return;
-    }
-    if (sess.speaking){
-      var dur = (sess.buffered - sess.utteranceStart) / sess.sampleRate;
-      var silence = now - sess.lastSpeechAt;
-      if (sess.opts.autoSilence && silence > silenceMs && dur >= 0.6){
-        finishSession(sess, false);
-        return;
-      }
-      if (silence > silenceMs && dur >= 0.6){
-        if (sess.opts.continuous && sess.opts.onTurnEnd) sess.opts.onTurnEnd();
-        flushUtterance(sess, "silence");
-      } else if (dur > maxUtterance){
-        flushUtterance(sess, "max");
-      } else if (modelState.status === "ready" && dur >= 3 && sess.pending === 0 &&
-                 !sess.transcribing && now - sess.lastPartialAt > 3500){
-        /* Live partial transcript while the user is still talking. */
-        sess.lastPartialAt = now;
-        var all = concatChunks(sess);
-        var segment = all.subarray(sess.utteranceStart);
-        enqueueTranscription(sess, prepareForWhisper(segment, sess.sampleRate),
-          "partial", "partial", rmsOf(segment));
-      }
-    } else {
-      trimBuffer(sess, 0.6);
-    }
+    if (sess.cancelled || sess.done) return;
+    checkTurnComplete(sess);
+    if (sess.paused || sess.finishing) return;
     updateLiveMeta(sess);
-    var elapsed = (now - sess.startedAt) / 1000;
-    if (sess.opts.maxSeconds && elapsed > sess.opts.maxSeconds)
+    var elapsed = (Date.now() - sess.startedAt) / 1000;
+    if (sess.opts.maxSeconds && sess.readyAt && elapsed > sess.opts.maxSeconds)
       finishSession(sess, false);
   }, 200);
   updateLiveMeta(sess);
 }
-/* The session only becomes "Listening" when BOTH the speech model is
+/* The session only becomes "Listening" when BOTH a speech model is
    loaded and the microphone stream is live. Time and word counting
    start here, not when the button was pressed. */
 function markSessionReady(sess){
   if (sess.readyAt || sess.done || sess.cancelled) return;
   sess.readyAt = Date.now();
   sess.startedAt = sess.readyAt;
-  sess.lastSpeechAt = sess.readyAt;
+  sess.lastSpeechTime = sess.audioTime;
   sess.lastAudibleAt = sess.readyAt;
   sess.speaking = false;
   sess.above = 0;
   trimBuffer(sess, 0.6);
-  sess.utteranceStart = 0;
+  sess.segmentStart = 0;
   updateLiveMeta(sess);
 }
 function startSession(opts){
@@ -2779,15 +3172,19 @@ function startSession(opts){
   if (activeSession && !activeSession.done) finishSession(activeSession, true);
   var sess = {
     opts:opts, text:"", turnText:"", partial:"", chunks:[], buffered:0,
-    utteranceStart:0, sampleRate:48000, startedAt:Date.now(), lastSpeechAt:Date.now(),
+    segments:[], segSeq:0, turnId:1, turnSpeech:false, turnEnding:false,
+    turnEndAt:0, segmentStart:0, segOverlap:false, sampleRate:48000,
+    audioTime:0, lastSpeechTime:0, startedAt:Date.now(),
     level:0, peak:0, recentPeak:0, noiseFloor:0.003, above:0, speaking:false,
     speechDetected:false, paused:false, pausedAt:0, bargeChunks:0,
-    pending:0, tasks:[], transcribing:false, idleWaiters:[], lastPartialAt:0,
+    pending:0, livePending:0, refinePending:0, queue:[], transcribing:false,
+    runningKind:"", idleWaiters:[], lastPartialAt:0, lastMetaAt:0,
     finishing:false, done:false, cancelled:false,
-    modelReady:!!whisperPipe, micLive:false, readyAt:0,
+    modelReady:anyModelReady(), micLive:false, readyAt:0,
     lastAudibleAt:Date.now(),
     transcribeError:null, fallbackTried:false, usingFallback:false,
-    stream:null, ctx:null, source:null, processor:null, timer:null, rec:null
+    stream:null, ctx:null, source:null, processor:null, workletNode:null,
+    timer:null, rec:null
   };
   activeSession = sess;
   if (opts.box){
@@ -2800,8 +3197,8 @@ function startSession(opts){
     sessionStatus(sess, sess.modelReady ?
       "<b>Starting microphone…</b> allow microphone access if asked." :
       "<b>Loading speech model… please wait, do not speak yet.</b>");
-  /* Gate the session on the model: "Listening" is only shown after the
-     model is loaded and the mic is live. If the model fails, show the
+  /* Gate the session on the model: "Listening" is only shown after a
+     model is loaded and the mic is live. If loading fails, show the
      error and the manual-install path — never fake listening. */
   ensureModel().then(function(){
     if (sess.done || sess.cancelled) return;
@@ -2842,6 +3239,7 @@ function finishSession(sess, silent){
   if (!sess || sess.done) return null;
   if (silent){
     sess.cancelled = true; sess.done = true;
+    sess.queue = [];
     if (sess.rec){ try { sess.rec.stop(); } catch(e){} }
     stopCapture(sess);
     if (sess.opts.box) sess.opts.box.classList.remove("recording");
@@ -2852,31 +3250,41 @@ function finishSession(sess, silent){
   sess.finishing = true;
   var seconds = Math.max(1, Math.round((Date.now() - sess.startedAt) / 1000));
   if (sess.rec){ try { sess.rec.stop(); } catch(e){} }
-  if (!sess.usingFallback && sess.speaking) flushUtterance(sess, "final");
-  stopCapture(sess);
   sessionStatus(sess, "<b>Writing your last words…</b> one moment.");
   if (sess.opts.box) sess.opts.box.classList.remove("recording");
-  waitForIdle(sess).then(function(){
+  /* Brief grace period so the last captured chunk (already recorded in
+     the worklet) lands in the buffer before the final flush. */
+  setTimeout(function(){
     if (sess.cancelled) return;
-    sess.done = true;
-    if (activeSession === sess) activeSession = null;
-    var text = sess.text.trim();
-    if (sess.opts.box) sess.opts.box.textContent = text;
-    var err = null;
-    if (!text){
-      if (sess.transcribeError && !sess.speechDetected && sess.peak < 0.018 / speechSettings.sensitivity)
-        err = NO_SOUND_MSG;
-      else if (sess.transcribeError)
-        err = modelState.status === "error" ? modelState.msg :
-          "Your voice could not be written. " + NO_SOUND_MSG;
-      else if (!sess.speechDetected)
-        err = NO_SOUND_MSG;
-      else
-        err = "Your voice was heard but no clear English words were recognised. Speak a little slower " +
-          "and closer to the microphone, or raise Mic Sensitivity in Speak & Score, then try again.";
-    }
-    if (sess.opts.onDone) sess.opts.onDone(text, seconds, err);
-  });
+    if (!sess.usingFallback && sess.speaking) flushSegment(sess, "final");
+    stopCapture(sess);
+    /* Wait for every queued live segment (never drop words), then give
+       refinement a few seconds — the score uses the fullest text. */
+    waitForIdle(sess, 0, false).then(function(){
+      return waitForIdle(sess, sess.opts.refineWaitMs || 6000, true);
+    }).then(function(){
+      if (sess.cancelled) return;
+      sess.done = true;
+      if (activeSession === sess) activeSession = null;
+      syncJoined(sess);
+      var text = sess.text.trim();
+      if (sess.opts.box) sess.opts.box.textContent = text;
+      var err = null;
+      if (!text){
+        if (sess.transcribeError && !sess.speechDetected && sess.peak < 0.018 / speechSettings.sensitivity)
+          err = NO_SOUND_MSG;
+        else if (sess.transcribeError)
+          err = modelState.status === "error" ? modelState.msg :
+            "Your voice could not be written. " + NO_SOUND_MSG;
+        else if (!sess.speechDetected)
+          err = NO_SOUND_MSG;
+        else
+          err = "Your voice was heard but no clear English words were recognised. Speak a little slower " +
+            "and closer to the microphone, or raise Mic Sensitivity in Speak & Score, then try again.";
+      }
+      if (sess.opts.onDone) sess.opts.onDone(text, seconds, err);
+    });
+  }, 180);
   return { text:sess.text.trim(), seconds:seconds };
 }
 /* Live continuous transcription. opts: box, meta, onText, onPartial, onLevel,
@@ -2895,7 +3303,7 @@ function stopLive(silent){
 function listenOnce(target, box){
   box.className = "heard show";
   box.innerHTML =
-    "<b class='once-state'>" + (whisperPipe ? "Starting microphone…" :
+    "<b class='once-state'>" + (anyModelReady() ? "Starting microphone…" :
       "Loading speech model… please wait, do not speak yet.") + "</b> " +
     "<span class='muted'>Your words will be written here live. Press Done when you finish, " +
     "or just stop speaking.</span>" +
@@ -2906,6 +3314,7 @@ function listenOnce(target, box){
   var maxSeconds = Math.min(25, Math.max(8, normWords(target).length * 1.1));
   var sess = startSession({
     box: liveEl, meta: null, autoSilence: true, silenceMs: 1200, maxSeconds: maxSeconds,
+    refineWaitMs: 2500,
     onStatus: function(status){
       var head = box.querySelector(".once-state");
       if (head) head.textContent = status;
@@ -3027,7 +3436,7 @@ function createLiveConversation(cfg){
     if (ctl.active) return;
     ctl.active = true;
     ctl.errorMsg = "";
-    if (!whisperPipe){
+    if (!anyModelReady()){
       ctl.render("downloading");
       try { await ensureModel(); }
       catch(e){
@@ -3046,7 +3455,7 @@ function createLiveConversation(cfg){
     });
     var greeting = cfg.ensureStarted();
     ctl.sess = startSession({
-      continuous: true, silenceMs: 1200, maxUtteranceSeconds: 15,
+      continuous: true, silenceMs: 1200,
       onLevel: function(r){
         if (els.meterFill)
           els.meterFill.style.width =
@@ -3251,9 +3660,10 @@ async function recordAndPlayBack(){
     setMicStatus("Loading the built-in speech model from inside the app — " +
       "no download needed. You can test your microphone while it loads.");
     ensureModel({ force:true }).then(function(){
-      setMicStatus("<b>Speech model ready ✓</b> (" + sourceLabel(modelSource) +
-        ") Now test your microphone, then start speaking — " +
-        "your words will be written live.", "status-ok");
+      setMicStatus("<b>Speech models ready ✓</b> " +
+        (modelMode === "two-pass" ? "Live (fast) → refined. " : "") +
+        "Now test your microphone, then start speaking — " +
+        "your words will be written as you speak.", "status-ok");
     }).catch(function(){
       setMicStatus("<b>Speech model problem.</b> " + esc(modelState.msg), "status-bad");
     });
@@ -4345,11 +4755,12 @@ function voiceReply(btn, input, sendFn){
     return;
   }
   input.value = "";
-  input.placeholder = whisperPipe ?
+  input.placeholder = anyModelReady() ?
     "Starting microphone…" :
     "Loading speech model… please wait, do not speak yet.";
   var ok = startLive({
     box:document.createElement("div"), meta:null, autoSilence:true, silenceMs:1200,
+    refineWaitMs:2500,
     onText:function(t){ input.value = t; },
     onStatus:function(status){
       if (btn.getAttribute("data-rec") !== "1") return;
@@ -4368,7 +4779,7 @@ function voiceReply(btn, input, sendFn){
   });
   if (ok){
     btn.setAttribute("data-rec","1");
-    btn.innerHTML = whisperPipe ?
+    btn.innerHTML = anyModelReady() ?
       "<span class='rec-dot'></span>Listening… Stop &amp; Send" :
       "Loading… please wait";
   }
@@ -4742,7 +5153,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.4.0";
+  var FALLBACK_VERSION = "1.5.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
