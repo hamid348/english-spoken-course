@@ -305,6 +305,9 @@ nav.tabs button{position:relative}
 .live-start{font-size:20px;padding:16px 24px;width:100%}
 .ai-status{font-weight:800;margin:10px 0 0;color:var(--teal)}
 .ai-status.offline{color:var(--amber)}
+.ai-status-top{display:inline-block;margin:2px 0 14px;padding:8px 16px;border-radius:99px;
+  background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.45);font-size:15.5px}
+.ai-status-top.offline{background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.5)}
 .coach-toggle{display:flex;gap:10px;align-items:center;font-weight:700;cursor:pointer;margin-top:12px}
 .coach-toggle input{width:24px;height:24px;flex:none;accent-color:var(--green);cursor:pointer}
 .msg.coach{align-self:flex-end;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.45);border-bottom-right-radius:4px;font-size:15.5px}
@@ -332,7 +335,7 @@ nav.tabs button{position:relative}
   .msg{max-width:94%}
 }
 
-/* ================= v1.8.0 PREMIUM RESPONSIVE FRONTEND ================= */
+/* ================= v1.8.1 PREMIUM RESPONSIVE FRONTEND ================= */
 :root{--radius:20px;--shadow:0 18px 44px rgba(0,0,0,.34),0 2px 10px rgba(0,0,0,.22);
   --glass:linear-gradient(160deg,rgba(30,48,86,.92),rgba(15,27,52,.94));
   --grad-teal:linear-gradient(135deg,#2dd4bf,#22c55e);
@@ -524,7 +527,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 <body>
 <div class="layout">
 <aside>
-  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v1.8.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v1.8.1</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
   <nav class="tabs" id="tabs">
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="speak">Speak &amp; Score</button>
@@ -539,7 +542,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.8.0</div>
+  <div class="version" id="sideVersion">v1.8.1</div>
 </aside>
 <main><div class="wrap">
 
@@ -603,7 +606,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.8.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.8.1</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -748,8 +751,12 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
              Groq. In Online Fast Mode, short pieces of your voice audio are sent to Groq
              to be written as text, and in Client Role Play / Cold Calling your typed or
              spoken replies are sent to Groq so the AI client and Coach can answer.
-             Turn Online Fast Mode off and everything stays on
-             this device with the built-in offline model. Never share your key with anyone.</p>
+             The AI Client / AI Owner brain uses your saved key whenever a key is
+             saved — even if Online Fast Mode transcription is off (the header pill
+             in Client Role Play / Cold Calling always shows ON or OFF). To keep
+             everything on this device, press <b>Remove Key</b> above: then the
+             built-in offline model and offline practice partner are used.
+             Never share your key with anyone.</p>
         </div>
         <p class="muted" style="margin-top:0"><b style="color:var(--text)">Built-in offline model (backup).</b>
            When Online Fast Mode is off — or the internet/key fails — your voice is turned
@@ -991,6 +998,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
   <h1>Cold Calling <span class="hl">Trainer</span></h1>
   <p class="lead">Train yourself to call local businesses and offer social media services —
      opening lines, objection handling, and a full simulated call with the business owner.</p>
+  <p class="ai-status ai-status-top offline" id="coldAiStatusTop" role="status"></p>
   <div class="card">
     <h2>1. Choose Who You Are Calling</h2>
     <div class="pickgrid" id="coldScenarios"></div>
@@ -1059,6 +1067,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
   <h1>Client <span class="hl">Role Play</span></h1>
   <p class="lead">Warm up before a real client conversation. Tell the system about your client,
      and it will act as that client — asking questions, raising concerns and negotiating with you.</p>
+  <p class="ai-status ai-status-top offline" id="clientAiStatusTop" role="status"></p>
   <div class="card">
     <h2>Set Up Your Client</h2>
     <div class="formgrid">
@@ -1203,7 +1212,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.8.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.8.1</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -1224,7 +1233,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.8.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.8.1</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1849,8 +1858,8 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT (v1.8.0) =================
-   v1.8.0 — ECHO FIX + AI CLIENT BRAIN: while the client/owner TTS voice
+/* ================= SPEECH-TO-TEXT (v1.8.1) =================
+   v1.8.1 — ECHO FIX + AI CLIENT BRAIN: while the client/owner TTS voice
    is speaking the microphone capture is fully muted and every sample is
    discarded (the v1.7.0 barge-in buffer was hearing the client's own
    voice from the speakers, transcribing fragments like "Before I..." /
@@ -1956,7 +1965,7 @@ var GROQ_ENABLED_STORAGE = "english-online-fast-mode-v1";
 var GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 var GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
 var GROQ_MODEL = "whisper-large-v3-turbo";
-/* AI Client Brain (v1.8.0): same free user key, Groq chat completions.
+/* AI Client Brain (v1.8.1): same free user key, Groq chat completions.
    70B for natural conversation + coaching, 8B instant as fast fallback. */
 var GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 var GROQ_CHAT_MODEL = "llama-3.3-70b-versatile";
@@ -2008,8 +2017,10 @@ function renderOnlineStatus(){
       "free Groq key above — until then the built-in offline model is used.";
     el.className = "statusline status-warn";
   } else if (onlineSettings.key){
-    el.textContent = "Your key is saved on this device. Turn Online Fast Mode on " +
-      "for real-time writing; right now the built-in offline model is used.";
+    el.textContent = "Your key is saved on this device, so the AI Client / AI Owner " +
+      "brain is ON in the role plays. Turn Online Fast Mode on for real-time writing; " +
+      "right now transcription uses the built-in offline model. Remove the key to " +
+      "turn the AI brain off.";
     el.className = "statusline";
   } else {
     el.textContent = "Online Fast Mode is off. The built-in offline model is used.";
@@ -3065,7 +3076,7 @@ function cleanWhisperText(t, segmentRms){
 function normWords(s){
   return String(s).toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/).filter(Boolean);
 }
-/* ---------- echo + meaningful-reply guard (v1.8.0) ----------
+/* ---------- echo + meaningful-reply guard (v1.8.1) ----------
    The client's TTS voice coming out of the speakers must never be sent
    as the user's reply ("Ah.", "Before I...", "B4 up." loop, v1.7.0). */
 var FILLER_WORDS = { ah:1, uh:1, um:1, umm:1, hmm:1, oh:1, eh:1, ha:1,
@@ -3811,7 +3822,7 @@ function processChunk(sess, copy, frame){
   sess.recentPeak = Math.max(r, sess.recentPeak * 0.92);
   if (sess.opts.onLevel) sess.opts.onLevel(r, sess);
   if (sess.paused){
-    /* ECHO FIX (v1.8.0): microphone muted while the client/owner voice
+    /* ECHO FIX (v1.8.1): microphone muted while the client/owner voice
        is speaking (or the brain is thinking). Every sample is discarded
        — never buffered, never transcribed, no auto barge-in on speaker
        echo. Press Interrupt to cut in manually. Level meter still moves
@@ -5718,7 +5729,7 @@ $("newsStop").addEventListener("click", function(){ var b = $("newsStop"); b.dis
 </script>
 <script>
 "use strict";
-/* ================= AI CLIENT BRAIN + COACH (v1.8.0) =================
+/* ================= AI CLIENT BRAIN + COACH (v1.8.1) =================
    Real conversation brain for Client Role Play and Cold Calling, using
    the SAME free Groq key as Online Fast Mode (llama-3.3-70b-versatile,
    fallback llama-3.1-8b-instant on error/429). One JSON call returns the
@@ -5736,19 +5747,42 @@ function coachOn(){ return !coachSettings || coachSettings.enabled !== false; }
 function saveCoachSettings(){
   try { localStorage.setItem(COACH_KEY, JSON.stringify(coachSettings)); } catch(e){}
 }
-function aiBrainAvailable(){ return onlineActive(); }
+/* v1.8.1: the AI brain needs only the saved key — it must not silently
+   fall back to the offline script just because the transcription toggle
+   is off. No key = offline mode, and the header pill says so. */
+function aiBrainAvailable(){ return !!(onlineSettings && onlineSettings.key); }
+var aiBrainLastError = "";
+function aiErrorReason(err){
+  if (err && err.groqStatus === 429) return "Groq free-plan limit (429) for now";
+  if (err && (err.groqStatus === 401 || err.groqStatus === 403))
+    return "key not accepted — check it in Speak & Score";
+  if (err && err.groqStatus) return "Groq error " + err.groqStatus;
+  return "could not reach Groq — check internet";
+}
+function noteAiFailure(box, label, err){
+  aiBrainLastError = aiErrorReason(err);
+  renderAiBrainStatus();
+  addSystemMsg(box, label + " could not answer (" + aiBrainLastError +
+    "). The offline partner answered this reply instead — your practice continues. " +
+    "Fix the key/internet in Speak & Score and the AI will answer the next reply.");
+}
 function renderAiBrainStatus(){
   var on = aiBrainAvailable();
-  [["clientAiStatus","AI Client Brain"],["coldAiStatus","AI Owner Brain"]].forEach(function(pair){
-    var el = $(pair[0]);
-    if (!el) return;
-    el.textContent = on ?
-      pair[1] + ": ON ✓ (" + GROQ_CHAT_MODEL + ", free with your Groq key)" +
-        (coachOn() ? " + Coach corrections after each reply." : ". Coach is off.") :
-      pair[1] + ": OFF — offline practice partner is used. For a real AI " +
-        "conversation with Coach corrections, add your free Groq key and turn on " +
-        "Online Fast Mode in Speak & Score (same key, free).";
-    el.className = "ai-status" + (on ? "" : " offline");
+  [["clientAiStatus","clientAiStatusTop","AI Client"],
+   ["coldAiStatus","coldAiStatusTop","AI Owner"]].forEach(function(trio){
+    var text = on ?
+      trio[2] + ": ON (Groq)" + (coachOn() ? " + Coach on" : " · Coach off") +
+        (aiBrainLastError ?
+          " — last AI reply failed (" + aiBrainLastError +
+          "), offline reply was used" : "") :
+      trio[2] + ": OFF — offline mode, add key in Speak & Score";
+    [trio[0], trio[1]].forEach(function(id){
+      var el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "ai-status" + (id.indexOf("Top") >= 0 ? " ai-status-top" : "") +
+        (on && !aiBrainLastError ? "" : " offline");
+    });
   });
   document.querySelectorAll(".coach-toggle-input").forEach(function(el){
     el.checked = coachOn();
@@ -5788,31 +5822,219 @@ function addCoachCard(box, userText, corrected, tip, score){
   html += "</div>";
   var same = corrected && normWords(corrected).join(" ") === normWords(userText).join(" ");
   if (corrected && !same)
-    html += "Say it like this: <span class='corrected'>“" + esc(corrected) + "”</span>";
+    html += "You said: “" + esc(userText) + "”<br>Say it like this: " +
+      "<span class='corrected'>“" + esc(corrected) + "”</span>";
   else if (corrected)
-    html += "<span class='corrected'>That sentence was correct ✓</span>";
+    html += "<span class='corrected'>Correct ✓ — “" + esc(userText) + "”</span>";
   if (tip) html += (corrected ? "<br>" : "") + esc(tip);
   d.innerHTML = html;
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
   return d;
 }
-/* Light offline coach so feedback still appears without a key. */
+/* Specific offline coach (v1.8.1): quotes the learner's actual words,
+   names the exact issue or the exact strength — never the same generic
+   tip for every sentence. Also used to repair generic AI coach output. */
 function localCoach(text){
   var t = String(text || "").trim();
-  var corrected = t.replace(/\bi am agree\b/i, "I agree")
-    .replace(/\bi am understand\b/i, "I understand")
-    .replace(/\bmy name is (\w)/i, function(m, c){ return "My name is " + c.toUpperCase(); })
-    .replace(/\bi\b/g, "I");
+  var low = t.toLowerCase();
+  var corrected = t, issues = [];
+  function fix(re, to, issue){
+    if (re.test(corrected)){
+      var before = corrected.match(re);
+      corrected = corrected.replace(re, to);
+      issues.push({ said: before ? before[0] : "", fix: typeof to === "string" ? to : "", issue: issue });
+    }
+  }
+  fix(/\bi am agree\b/i, "I agree", "no “am” before “agree”");
+  fix(/\bi am understand\b/i, "I understand", "no “am” before “understand”");
+  fix(/\bwhat is you name\b/i, "What is your name", "“your name”, not “you name”");
+  fix(/\bhow much price\b/i, "what is the price", "ask “What is the price?”, not “How much price?”");
+  fix(/\bdiscuss about\b/i, "discuss", "“discuss” needs no “about” after it");
+  fix(/\bmore better\b/i, "better", "“better” alone — never “more better”");
+  fix(/\b(he|she|it) don't\b/i, "$1 doesn't", "with he/she/it use “doesn't”");
+  fix(/\bwe was\b/i, "we were", "with “we” use “were”, not “was”");
+  fix(/\bi has\b/i, "I have", "with “I” use “have”, not “has”");
+  fix(/\bsend me details\b/i, "send me the details", "add “the” before “details”");
+  fix(/\bi will send you the details\. and tomorrow\.?\s*/i,
+      "I will send you the details, and tomorrow ",
+      "join “And tomorrow…” to the first sentence with a comma — “And” alone is a fragment");
+  corrected = corrected.replace(/\bi\b/g, "I")
+    .replace(/\bmy name is (\w)/i, function(m, c){ return "My name is " + c.toUpperCase(); });
   if (corrected) corrected = corrected.charAt(0).toUpperCase() + corrected.slice(1);
-  if (corrected && !/[.!?]$/.test(corrected)) corrected += ".";
+  var isQuestion = /^(what|where|when|why|how|who|which|can|could|may|do|does|is|are|will|would|shall)\b/i.test(t);
+  if (corrected && !/[.!?]$/.test(corrected)) corrected += isQuestion ? "?" : ".";
   var words = normWords(t).length;
-  var tip = words < 7 ?
-    "Speak in a fuller sentence: add the benefit or the next step, not only a few words." :
-    "Good length. Now add one clear benefit (customers, bookings, orders) and one question.";
-  if (/\bi am agree\b|\bi am understand\b/i.test(t))
-    tip = "Say “I agree” / “I understand” — no “am” before these verbs.";
-  return { corrected: corrected, tip: tip, score: null };
+  var tip, score;
+  if (issues.length){
+    var first = issues[0];
+    tip = "You said “" + first.said + "” — " + first.issue + "." +
+      (issues.length > 1 ? " Also check: " + issues[1].issue + "." : "");
+    score = Math.max(40, 82 - issues.length * 14);
+  } else if (/\b(and|the|because|to|for)$/i.test(t.replace(/[.!?]+$/, ""))){
+    tip = "Your sentence stopped in the middle (“…" +
+      t.split(/\s+/).slice(-3).join(" ") + "”). Finish the idea: say who, what, and when — " +
+      "for example “…and tomorrow we will conduct a meeting.”";
+    score = 55;
+  } else if (isQuestion){
+    tip = "Your question form in “" + t.replace(/[.!?]+$/, "") + "?” is correct. " +
+      (/\bplease\b/i.test(t) ? "“Please” makes it polite — keep that." :
+       "Make it softer with “please” or “May I ask…?” — clients like polite questions.");
+    score = 92;
+  } else if (/\b(please|thank you|sorry|of course|i understand)\b/i.test(t)){
+    tip = "Good polite words in that sentence — “" +
+      (t.match(/\b(please|thank you|sorry|of course|I understand)\b/i) || [""])[0] +
+      "” builds trust with a client. Now add one clear next step with a day or time.";
+    score = 90;
+  } else if (/\b(customer|booking|order|lead|sales|result|report)\w*\b/i.test(t)){
+    tip = "Strong benefit word — “" +
+      (t.match(/\b(customer|booking|order|lead|sales|result|report)\w*\b/i) || [""])[0] +
+      "” is what a client pays for. Add a number or time to make it real, like “in the first month”.";
+    score = 88;
+  } else if (/\b(tomorrow|today|this week|monday|tuesday|wednesday|thursday|friday|morning|evening)\b/i.test(t)){
+    tip = "Clear time word (“" +
+      (t.match(/\b(tomorrow|today|this week|monday|tuesday|wednesday|thursday|friday|morning|evening)\b/i) || [""])[0] +
+      "”) — a fixed time turns talk into action. Add the exact hour, like “tomorrow at 4 pm”.";
+    score = 87;
+  } else if (words < 6){
+    tip = "“" + t.replace(/[.!?]+$/, "") + "” is correct but very short. " +
+      "Add one reason or benefit after it, for example “…because it brings more customers.”";
+    score = 74;
+  } else {
+    tip = "Clear sentence. Make it stronger by ending with a question, so the client replies — " +
+      "for example add “Shall I send it on WhatsApp?”";
+    score = 85;
+  }
+  return { corrected: corrected, tip: tip, score: score, issues: issues.length };
+}
+/* If the AI coach was generic (or missed a real error), repair it with
+   the specific local analysis so feedback always matches the sentence. */
+function improveCoach(text, turn){
+  var lc = localCoach(text);
+  var sameAsUser = turn.corrected &&
+    normWords(turn.corrected).join(" ") === normWords(text).join(" ");
+  var genericTip = !turn.tip ||
+    /good length|fuller sentence|add one clear benefit|not only a few words/i.test(turn.tip);
+  if (lc.issues > 0 && sameAsUser){
+    turn.corrected = lc.corrected; turn.tip = lc.tip;
+    if (typeof turn.score !== "number") turn.score = lc.score;
+  } else if (genericTip){
+    turn.tip = lc.tip;
+    if (!turn.corrected) turn.corrected = lc.corrected;
+    if (typeof turn.score !== "number") turn.score = lc.score;
+  }
+  return turn;
+}
+/* ===== ANSWER THE QUESTION FIRST (v1.8.1) =====
+   A direct question must get a direct answer before any sales flow —
+   in the offline engine AND as a safety net over AI replies. Persona
+   facts are fixed per session so answers stay consistent. */
+function directAnswer(text, persona){
+  var t = String(text || "").trim(), low = t.toLowerCase();
+  var name = persona.name || "Ahmed", biz = persona.business || "my business";
+  function ans(reply, expect, tail){ return { reply: reply, expect: expect || null, tail: tail !== false }; }
+  if (/what('s| is) your name|your name\s*\?|who are you|may i know your name/.test(low))
+    return ans("My name is " + name + ". I run " + biz + ".", new RegExp(name.split(" ").pop(), "i"));
+  if (/how are you|how is it going|how do you feel/.test(low))
+    return ans("I am fine, thank you. A little busy with " + biz + ", but fine.", /fine|good|well|busy/i);
+  if (/where (is|are)|your (shop|restaurant|business|office|location|address)|which (city|area)|address/.test(low))
+    return ans("My business is here in the main market area, near the main road. Customers from the nearby streets come to us.", /market|road|area|near/i);
+  if (/what (do you do|is your business|business do you)|what do you sell|your business type/.test(low))
+    return ans("I run " + biz + ". That is my daily work, and I want more customers for it.", null);
+  if (/how long|since when|how many years|when did you start/.test(low))
+    return ans("I have been running " + biz + " for about five years now.", /year/i);
+  if (/how many (customers|clients|tables|patients|people)|customers (do you|per day)|busy (is|are) (your|you)/.test(low))
+    return ans("Weekends are busy, but weekdays are slow — that is exactly my problem. I need more customers on slow days.", /week|slow|busy|customer/i);
+  if (/your budget|how much can you (pay|spend|afford)|budget/.test(low))
+    return ans("My budget is limited. I can think about fifteen to twenty-five thousand a month if the results are clear.", /thousand|budget|limited/i);
+  if (/what is your (price|charge|fee)|your price\s*\?/.test(low))
+    return ans("That is my question for you — you are selling, so you tell me your price clearly.", /price|tell me|you/i, false);
+  if (/when (are you free|can we meet|should we meet|is a good time)|what time|free time|your time/.test(low))
+    return ans("Evening is best for me, after four o'clock, when the rush is less. Tomorrow evening also works.", /evening|four|tomorrow/i);
+  if (/whatsapp number|phone number|your number|contact number|how can i contact/.test(low))
+    return ans("Message me on WhatsApp on this same number — I reply faster there than on calls.", /whatsapp|number/i);
+  if (/email|website|facebook page|instagram|online page/.test(low))
+    return ans("We have a Facebook page, but honestly nobody updates it regularly. That is part of my problem.", /facebook|page|website/i);
+  if (/are you the owner|who is the owner|decision|final decision|are you the boss/.test(low))
+    return ans("Yes, I am the owner, and I take the final decision myself.", /owner|decision|myself/i);
+  if (/what (food|services|items|dishes)|your menu|what do you (serve|offer)/.test(low))
+    return ans("Our regular customers know us for good quality at a fair price. New customers just do not find us online.", null);
+  if (/speak (urdu|english)|urdu (aati|ati)|english (aati|ati)/.test(low))
+    return ans("I speak Urdu daily, and simple English is fine for me — please keep it simple and clear.", /urdu|english/i);
+  if (/can you hear me|are you listening|hello\? are you there/.test(low))
+    return ans("Yes, I can hear you clearly. Please continue.", /hear|continue/i, false);
+  if (/say (it )?again|repeat|what did you say|pardon/.test(low))
+    return ans(persona.last ? "I said: " + persona.last : "Sorry, let me say it simply: tell me the benefit, the price, and the next step.", null, false);
+  if (/are you interested|do you want (it|this|to start)|shall we start|are you ready|do you agree/.test(low))
+    return ans(persona.ready ?
+      "Yes, I am ready to start small and see the results." :
+      "I am interested, but first I need the benefit and price clear in simple words.", /yes|interested|ready/i);
+  if (/^(hi|hello|hey|assalam|salam)\b[^a-z]*$/i.test(t))
+    return ans("Hello! Good to talk to you. Please tell me about your offer.", /hello/i, false);
+  if (/thank you|thanks|shukriya/.test(low) && normWords(t).length <= 8)
+    return ans("You are welcome. I appreciate honest and clear talk.", /welcome/i);
+  if (/\b(bye|goodbye|allah hafiz|see you)\b/.test(low))
+    return ans("Goodbye, and thank you for your time. We will talk on WhatsApp.", /goodbye|thank/i, false);
+  return null;
+}
+function isQuestionText(text){
+  var t = String(text || "").trim();
+  return t.indexOf("?") >= 0 ||
+    /^(what|where|when|why|how|who|which|can|could|may|do|does|is|are|will|would|shall)\b/i.test(t);
+}
+/* Forward-moving lines once the partner has already agreed / asked for
+   details twice — repeating "send details / first step" is banned. */
+function forwardClosingLine(c, kind){
+  var facts = (c && c.facts) || [];
+  var meeting = facts.filter(function(f){ return /tomorrow|meeting|evening|morning/i.test(f); })[0];
+  var lines = [
+    "Good. Then let us fix the start: which day will the first work be ready?",
+    "Alright. What do you need from my side — photos, menu, or my logo?",
+    "Okay. How will payment work — advance, or after the first week?",
+    meeting ? "Perfect. We already fixed " + meeting + " — please come prepared with the full plan."
+            : "Perfect. Let us fix a short meeting this week and finalise everything face to face.",
+    "Thank you. I am satisfied for now — message me on WhatsApp and we will continue there."
+  ];
+  var idx = Math.abs((c && c.turns) || 0) % lines.length;
+  return lines[idx];
+}
+function isClosingRepeat(reply){
+  return /send (me )?(the )?(package |full )?details|tell me the first step|how we start|send it on whatsapp/i.test(reply || "");
+}
+/* Safety net over every reply (AI or offline): direct question answered
+   first; banned closing repeat replaced with a forward step. */
+function ensureAnswerFirst(reply, userText, persona, c, kind){
+  var direct = directAnswer(userText, persona);
+  if (direct){
+    var answered = direct.expect ? direct.expect.test(reply || "") :
+      normWords(reply).join(" ").indexOf(normWords(direct.reply).slice(0, 4).join(" ")) >= 0;
+    if (!answered){
+      if (isClosingRepeat(reply) || (c && c.closingAsks >= 2))
+        return direct.reply + (direct.tail ? " " + forwardClosingLine(c, kind) : "");
+      return direct.reply + (direct.tail && reply ? " " + reply : "");
+    }
+  } else if (isQuestionText(userText) && isClosingRepeat(reply)){
+    return "Good question. Honestly, for " + (persona.business || "my business") +
+      " the main thing is more customers without extra headache. " +
+      forwardClosingLine(c, kind);
+  }
+  if (c && c.closingAsks >= 2 && isClosingRepeat(reply))
+    return forwardClosingLine(c, kind);
+  return reply;
+}
+function extractUserFacts(c, text){
+  if (!c.facts) c.facts = [];
+  var low = String(text || "").toLowerCase();
+  [["tomorrow","a meeting/contact tomorrow"],["this week","contact this week"],
+   ["whatsapp","WhatsApp follow-up"],["meeting","a meeting"],
+   ["evening","evening time"],["morning","morning time"],
+   ["fifteen thousand","price of fifteen thousand"],
+   ["twenty-five thousand","price of twenty-five thousand"],
+   ["25 thousand","price of twenty-five thousand"],
+   ["15 thousand","price of fifteen thousand"]]
+  .forEach(function(pair){
+    if (low.indexOf(pair[0]) >= 0 && c.facts.indexOf(pair[1]) < 0) c.facts.push(pair[1]);
+  });
 }
 async function groqChatOnce(model, messages){
   var ctrl = window.AbortController ? new AbortController() : null;
@@ -5825,7 +6047,7 @@ async function groqChatOnce(model, messages){
                 "Content-Type":"application/json" },
       body: JSON.stringify({
         model: model, messages: messages,
-        temperature: 0.7, max_tokens: 380,
+        temperature: 0.55, max_tokens: 380,
         response_format: { type:"json_object" }
       }),
       signal: ctrl ? ctrl.signal : undefined
@@ -5874,8 +6096,12 @@ function aiSystemPrompt(kind, info, memory){
   var coachAsk = coachOn() ?
     "Also act as a kind English coach for the learner's LAST message: " +
     "\"corrected\" = their sentence rewritten in correct, natural English " +
-    "(keep their meaning; if already correct, repeat it), " +
-    "\"tip\" = ONE short simple-English tip (grammar or vocabulary), " +
+    "(keep their meaning; change it ONLY if there is a real error, otherwise repeat it exactly), " +
+    "\"tip\" = ONE specific tip about THEIR actual words: quote the exact words with the " +
+    "issue and name the fix (example: You said 'I am agree' — say 'I agree', no 'am'); " +
+    "if their sentence was correct, praise the specific part that was good (the question form, " +
+    "a polite word, a benefit word, a clear time) and give one upgrade using their own words. " +
+    "NEVER use generic tips like 'good length' or 'add a benefit' for every sentence. " +
     "\"score\" = 0-100 for clarity and correctness of their last message."
     :
     "Coach is off: set \"corrected\" and \"tip\" to empty strings, still give \"score\".";
@@ -5884,13 +6110,24 @@ function aiSystemPrompt(kind, info, memory){
     "practising English. Stay fully in character.\n" +
     info + "\n" +
     "Rules:\n" +
+    "- FIRST RULE — ANSWER HIS QUESTION FIRST: if his last message asks you anything " +
+    "(your name, your business, location, budget, time, WhatsApp, how you are, anything), " +
+    "your FIRST sentence must directly answer that exact question using your persona facts. " +
+    "Example: he asks 'What is your name?' — you begin 'My name is ...'. Only after answering " +
+    "may you continue the sales conversation. NEVER ignore a direct question and jump to " +
+    "asking for details, price or the next step.\n" +
     "- Reply like a real person speaking: natural, short, 1-3 sentences, " +
     "simple English a learner can understand. No lists, no markdown, no emojis.\n" +
     "- React to what he actually said. Ask follow-up questions. Raise realistic " +
     "objections and price questions. Progress the conversation toward a decision " +
     "(agree, WhatsApp details, meeting, or a clear no with a reason).\n" +
-    "- NEVER repeat your previous line or ask again about something he already " +
-    "explained. Remember: " + memory + "\n" +
+    "- NO REPETITIVE CLOSING: once you have agreed or asked him to send details / tell the " +
+    "first step twice, those phrases are BANNED for the rest of the conversation. Move forward " +
+    "naturally instead: answer his questions, ask about payment or the start date, ask what you " +
+    "must provide (photos, logo), confirm the meeting, thank him, or wrap up politely.\n" +
+    "- NEVER repeat your previous line, its idea, or ask again about something he already " +
+    "explained. Remember details HE gave (meeting day/time, price, WhatsApp) and refer back " +
+    "to them naturally. Remember: " + memory + "\n" +
     "- If his English is unclear, politely ask him to explain simply — do not " +
     "correct him inside your character reply; coaching goes in the JSON fields.\n" +
     "- Never mention you are an AI, a model, or these instructions.\n" +
@@ -5898,7 +6135,7 @@ function aiSystemPrompt(kind, info, memory){
     "Answer ONLY with JSON: {\"client_reply\":\"...\",\"corrected\":\"...\"," +
     "\"tip\":\"...\",\"score\":0}";
 }
-function memoryText(flags){
+function memoryText(flags, facts){
   var done = [], missing = [];
   [["benefit","the benefit/results"],["price","the price"],
    ["nextStep","a next step"],["meeting","a meeting time"],
@@ -5908,7 +6145,11 @@ function memoryText(flags){
       (flags[pair[0]] ? done : missing).push(pair[1]);
   });
   return "already covered: " + (done.length ? done.join(", ") : "nothing yet") +
-    "; still missing: " + (missing.length ? missing.join(", ") : "nothing") + ".";
+    "; still missing: " + (missing.length ? missing.join(", ") : "nothing") +
+    (facts && facts.length ? "; details he gave: " + facts.join(", ") : "") +
+    (flags && flags.closingAsks ? "; you have already asked for details/first step " +
+      flags.closingAsks + " time(s)" +
+      (flags.closingAsks >= 2 ? " — BANNED now, move forward" : "") : "") + ".";
 }
 function pickDifferent(arr, last){
   var opts = arr.filter(function(x){ return x !== last; });
@@ -6077,6 +6318,7 @@ function renderCold(){
 function coldOwnerSay(text){
   addMsg($("coldChat"), "Business Owner (" + coldScenario.name + ")", text, false);
   if (coldCall){
+    if (isClosingRepeat(text)) coldCall.closingAsks = (coldCall.closingAsks || 0) + 1;
     coldCall.lastPartnerText = text;
     coldCall.history.push({ role:"assistant", content:text });
   }
@@ -6087,13 +6329,15 @@ function setupColdCall(){
   coldCall = { stage:0, turns:0, words:0, intro:false, benefit:false, price:false,
     whatsapp:false, meeting:false, question:false, polite:false, handled:0,
     history:[], userTurns:[], lastPartnerText:"", pending:false,
-    aiNoticeShown:false };
+    aiNoticeShown:false, closingAsks:0, facts:[],
+    ownerName:{restaurant:"Bilal",salon:"Ayesha",clinic:"Dr. Usman",
+               realestate:"Shahid"}[coldScenario.id] || "Bilal" };
   $("coldChat").innerHTML = "";
   $("coldResult").innerHTML = "";
   $("coldEndCall").disabled = false;
   renderAiBrainStatus();
   if (!aiBrainAvailable())
-    addSystemMsg($("coldChat"), "Offline owner is playing this call. Add your free Groq key in Speak & Score (Online Fast Mode) for the AI Owner Brain with Coach corrections.");
+    addSystemMsg($("coldChat"), "AI Owner: OFF — offline mode. Add your free Groq key in Speak & Score and the AI owner will answer instead.");
   return pick([
     "Hello, who is this?",
     "Hello. Yes, speaking. Who is calling?",
@@ -6117,7 +6361,15 @@ createLiveConversation({
   say:function(text){ coldOwnerSay(text); },
   sendUserText:function(text){ $("coldInput").value = text; coldSend(); }
 });
-function offlineColdReply(c){
+function offlineColdReply(c, userText){
+  var direct = directAnswer(userText, { name:c.ownerName,
+    business:"a " + coldScenario.name.toLowerCase() + " business",
+    last:c.lastPartnerText, ready:!!(c.benefit && c.price) });
+  if (direct)
+    return direct.reply + (direct.tail ?
+      (c.closingAsks >= 2 ? " " + forwardClosingLine(c, "cold") :
+       " Now please tell me your offer in simple words.") : "");
+  if (c.closingAsks >= 2 && c.stage >= 4) return forwardClosingLine(c, "cold");
   var reply;
   if (c.stage === 1){
     reply = c.intro ?
@@ -6177,6 +6429,7 @@ async function coldSend(){
   if (hasAny(low,["please","thank","sorry","sir","madam","no problem","i understand","of course"])) c.polite = true;
   if (normWords(text).length >= 10 && hasAny(low,["result","report","sample","understand","customer","whatsapp","meeting","free"])) c.handled++;
   c.stage++;
+  extractUserFacts(c, text);
   var turn = { text:text, corrected:"", tip:"", score:null };
   c.userTurns.push(turn);
   c.history.push({ role:"user", content:text });
@@ -6185,39 +6438,39 @@ async function coldSend(){
   var reply = null;
   if (aiBrainAvailable()){
     try {
-      var info = "You are the busy owner of a " + coldScenario.name +
-        " business in Pakistan. Hamid has cold-called you to sell: " +
+      var info = "You are " + c.ownerName + ", the busy owner of a " + coldScenario.name +
+        " business in the main market area in Pakistan (running it about five years, " +
+        "weekdays slow, budget limited, evening after 4 pm is your free time, WhatsApp on " +
+        "this same number, you take the final decision). Hamid has cold-called you to sell: " +
         coldScenario.desc + ". Your real problem: " + coldScenario.pain +
         ". He must convince you it brings " + coldScenario.benefit +
         ". You are polite but busy and a little doubtful at first. " +
         "Your goal in character: only agree to WhatsApp details or a short " +
         "meeting if he explains clearly and respectfully.";
       var ai = await groqChatJSON(
-        [{ role:"system", content: aiSystemPrompt("cold", info, memoryText(c)) }]
+        [{ role:"system", content: aiSystemPrompt("cold", info, memoryText(c, c.facts)) }]
         .concat(c.history.slice(-16)));
       reply = ai.reply;
       turn.corrected = ai.corrected; turn.tip = ai.tip; turn.score = ai.score;
+      if (aiBrainLastError){ aiBrainLastError = ""; renderAiBrainStatus(); }
     } catch(err){
-      if (!c.aiNoticeShown){
-        c.aiNoticeShown = true;
-        addSystemMsg($("coldChat"), "AI Owner Brain could not answer (" +
-          (err && err.groqStatus === 429 ? "free-plan limit for now" :
-           err && (err.groqStatus === 401 || err.groqStatus === 403) ?
-             "key not accepted — check it in Speak & Score" : "connection problem") +
-          "). The offline owner is replying instead — your practice continues.");
-      }
+      noteAiFailure($("coldChat"), "AI Owner", err);
     }
   }
   if (typing.parentNode) typing.parentNode.removeChild(typing);
   c.pending = false;
   if (coldCall !== c) return; /* call ended / restarted while thinking */
   if (!reply){
-    reply = offlineColdReply(c);
+    reply = offlineColdReply(c, text);
     var lc = localCoach(text);
-    turn.corrected = lc.corrected; turn.tip = lc.tip;
+    turn.corrected = lc.corrected; turn.tip = lc.tip; turn.score = lc.score;
   }
+  reply = ensureAnswerFirst(reply, text, { name:c.ownerName,
+    business:"a " + coldScenario.name.toLowerCase() + " business",
+    last:c.lastPartnerText, ready:!!(c.benefit && c.price) }, c, "cold");
+  improveCoach(text, turn);
   if (normWords(reply).join(" ") === normWords(c.lastPartnerText).join(" "))
-    reply += " Please tell me your next point clearly.";
+    reply = forwardClosingLine(c, "cold");
   addCoachCard($("coldChat"), text, turn.corrected, turn.tip, turn.score);
   coldOwnerSay(reply);
 }
@@ -6268,6 +6521,7 @@ var client = null;
 function clientSay(text){
   if (!client) return;
   addMsg($("clientChat"), client.name + " (" + client.business + ")", text, false);
+  if (isClosingRepeat(text)) client.closingAsks = (client.closingAsks || 0) + 1;
   client.lastPartnerText = text;
   client.history.push({ role:"assistant", content:text });
   if (liveConv.client && liveConv.client.active && liveConv.client.speakTurn(text)) return;
@@ -6283,13 +6537,13 @@ function setupClient(){
     stage:0, turns:0, words:0, price:false, benefit:false, nextStep:false,
     meeting:false, questions:0, listening:false, overpromise:false, asked:{},
     history:[], userTurns:[], lastPartnerText:"", pending:false,
-    aiNoticeShown:false };
+    aiNoticeShown:false, closingAsks:0, facts:[] };
   $("clientChat").innerHTML = "";
   $("clientResult").innerHTML = "";
   $("endClient").disabled = false;
   renderAiBrainStatus();
   if (!aiBrainAvailable())
-    addSystemMsg($("clientChat"), "Offline client is playing this session. Add your free Groq key in Speak & Score (Online Fast Mode) for the AI Client Brain with Coach corrections.");
+    addSystemMsg($("clientChat"), "AI Client: OFF — offline mode. Add your free Groq key in Speak & Score and the AI client will answer instead.");
   var greetings = {
     friendly:[
       "Hello! Thank you for coming. I run " + business + ", and I am interested in " + sell + ". Please tell me how it works.",
@@ -6340,7 +6594,18 @@ function clientQuestions(){
     "How do I know I can trust you? Many people take advance and disappear.",
     "Give me a discount and maybe I will think about it. What is your best offer?"];
 }
-function offlineClientReply(c, low){
+function offlineClientReply(c, low, userText){
+  var direct = directAnswer(userText, { name:c.name, business:c.business,
+    last:c.lastPartnerText, ready:!!(c.price && c.benefit) });
+  if (direct){
+    if (!direct.tail) return direct.reply;
+    if (c.closingAsks >= 2) return direct.reply + " " + forwardClosingLine(c, "client");
+    if (c.price && c.benefit && (c.nextStep || c.meeting))
+      return direct.reply + " Now, when can we start?";
+    return direct.reply + " Now please continue — tell me the benefit for my business.";
+  }
+  if (c.closingAsks >= 2 && c.price && c.benefit && (c.nextStep || c.meeting))
+    return forwardClosingLine(c, "client");
   var reaction = "";
   if (hasAny(low,["guarantee","100%"]))
     reaction = "Guarantee is a strong word. I prefer honest expectations. ";
@@ -6413,6 +6678,7 @@ async function clientSend(){
   if (text.indexOf("?") >= 0) c.questions++;
   if (hasAny(low,["understand","of course","sure","no problem","thank you","good question"])) c.listening = true;
   if (hasAny(low,["guarantee","100%","hundred percent sure","definitely double"])) c.overpromise = true;
+  extractUserFacts(c, text);
   var turn = { text:text, corrected:"", tip:"", score:null };
   c.userTurns.push(turn);
   c.history.push({ role:"user", content:text });
@@ -6425,37 +6691,39 @@ async function clientSend(){
                    busy:"busy, short on time, wants short clear answers",
                    tough:"tough, doubtful, many objections, negotiates hard" }[c.difficulty] || "busy";
       var info = "You are " + c.name + ", owner of " + c.business +
-        " in Pakistan. Hamid wants to sell you " + c.sell + ". " +
+        " in the main market area in Pakistan. Persona facts (never contradict them): " +
+        "your name is " + c.name + "; you run " + c.business + " for about five years; " +
+        "weekends busy, weekdays slow; budget limited (fifteen to twenty-five thousand a " +
+        "month if results are clear); free in the evening after 4 pm; WhatsApp on this same " +
+        "number; Facebook page exists but is not updated; you take the final decision. " +
+        "Hamid wants to sell you " + c.sell + ". " +
         "Your personality today: " + mood + ". " +
         "Care about customers, price, trust and your time. " +
         "If he explains benefit, price and next step well, move toward yes: " +
         "ask for WhatsApp details or fix a meeting.";
       var ai = await groqChatJSON(
-        [{ role:"system", content: aiSystemPrompt("client", info, memoryText(c)) }]
+        [{ role:"system", content: aiSystemPrompt("client", info, memoryText(c, c.facts)) }]
         .concat(c.history.slice(-16)));
       reply = ai.reply;
       turn.corrected = ai.corrected; turn.tip = ai.tip; turn.score = ai.score;
+      if (aiBrainLastError){ aiBrainLastError = ""; renderAiBrainStatus(); }
     } catch(err){
-      if (!c.aiNoticeShown){
-        c.aiNoticeShown = true;
-        addSystemMsg($("clientChat"), "AI Client Brain could not answer (" +
-          (err && err.groqStatus === 429 ? "free-plan limit for now" :
-           err && (err.groqStatus === 401 || err.groqStatus === 403) ?
-             "key not accepted — check it in Speak & Score" : "connection problem") +
-          "). The offline client is replying instead — your practice continues.");
-      }
+      noteAiFailure($("clientChat"), "AI Client", err);
     }
   }
   if (typing.parentNode) typing.parentNode.removeChild(typing);
   c.pending = false;
   if (client !== c) return;
   if (!reply){
-    reply = offlineClientReply(c, low);
+    reply = offlineClientReply(c, low, text);
     var lc = localCoach(text);
-    turn.corrected = lc.corrected; turn.tip = lc.tip;
+    turn.corrected = lc.corrected; turn.tip = lc.tip; turn.score = lc.score;
   }
+  reply = ensureAnswerFirst(reply, text, { name:c.name, business:c.business,
+    last:c.lastPartnerText, ready:!!(c.price && c.benefit) }, c, "client");
+  improveCoach(text, turn);
   if (normWords(reply).join(" ") === normWords(c.lastPartnerText).join(" "))
-    reply += " Please tell me your next point clearly.";
+    reply = forwardClosingLine(c, "client");
   addCoachCard($("clientChat"), text, turn.corrected, turn.tip, turn.score);
   clientSay(reply);
 }
@@ -6534,7 +6802,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.8.0";
+  var FALLBACK_VERSION = "1.8.1";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
