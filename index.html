@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
+<link rel="preconnect" href="https://api.groq.com" crossorigin />
+<link rel="dns-prefetch" href="https://api.groq.com" />
 <title>English Speaking System — 90-Day Course</title>
 <style>
 *{box-sizing:border-box}
@@ -319,12 +321,200 @@ nav.tabs button{position:relative}
   .card{padding:17px}
   .msg{max-width:94%}
 }
+
+/* ================= v1.7.0 PREMIUM RESPONSIVE FRONTEND ================= */
+:root{--radius:20px;--shadow:0 18px 44px rgba(0,0,0,.34),0 2px 10px rgba(0,0,0,.22);
+  --glass:linear-gradient(160deg,rgba(30,48,86,.92),rgba(15,27,52,.94));
+  --grad-teal:linear-gradient(135deg,#2dd4bf,#22c55e);
+  --grad-amber:linear-gradient(135deg,#fcd34d,#f59e0b);
+  --grad-blue:linear-gradient(135deg,#38bdf8,#818cf8)}
+html{-webkit-tap-highlight-color:transparent}
+body{background:
+  radial-gradient(1000px 520px at 88% -12%,rgba(45,212,191,.20),transparent 60%),
+  radial-gradient(900px 520px at -12% 4%,rgba(56,189,248,.16),transparent 55%),
+  radial-gradient(700px 500px at 55% 115%,rgba(129,140,248,.12),transparent 60%),
+  linear-gradient(180deg,var(--bg2),var(--bg) 380px);background-attachment:fixed}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid rgba(45,212,191,.75);outline-offset:2px}
+.layout{max-width:1340px;grid-template-columns:252px minmax(0,1fr)}
+aside{background:linear-gradient(180deg,rgba(10,20,40,.88),rgba(8,16,32,.82));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 16px}
+.brand-mark{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  font-size:24px;font-weight:900;color:#04241f;background:var(--grad-teal);
+  box-shadow:0 10px 24px rgba(45,212,191,.35)}
+.brand-text{font-weight:900;font-size:17px;line-height:1.2;letter-spacing:.2px}
+.brand-text small{display:block;color:var(--soft);font-weight:700;font-size:12.5px;margin-top:2px}
+nav.tabs{gap:5px}
+nav.tabs button{position:relative;border-radius:14px;padding:12px 14px 12px 30px;
+  transition:background .15s ease,color .15s ease,transform .08s ease}
+nav.tabs button::before{content:"";position:absolute;left:13px;top:50%;width:8px;height:8px;
+  border-radius:50%;background:var(--line);transform:translateY(-50%)}
+nav.tabs button:hover{background:rgba(38,54,94,.55);color:var(--text)}
+nav.tabs button.active{background:var(--grad-teal);color:#04241f;
+  box-shadow:0 10px 26px rgba(45,212,191,.30)}
+nav.tabs button.active::before{background:#04241f}
+nav.tabs button:active{transform:scale(.98)}
+.side-note{background:var(--glass);border-radius:16px;box-shadow:var(--shadow)}
+main{padding:30px 26px 64px}
+.wrap{max-width:1010px}
+section.view.active{animation:viewIn .16s ease}
+@keyframes viewIn{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,4.8vw,46px);font-weight:900;letter-spacing:-.8px}
+h1 .hl{background:linear-gradient(92deg,var(--teal),var(--green) 55%,var(--blue));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18.5px}
+.card,.stat,.speakbox,.linkcard{background:var(--glass);border:1px solid rgba(84,112,170,.42);
+  border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:24px;margin:18px 0}
+.card h2{font-size:26px;letter-spacing:-.3px}
+.btn{border-radius:14px;padding:11px 18px;min-height:48px;
+  transition:transform .08s ease,border-color .15s ease,box-shadow .15s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.97)}
+.btn.teal{background:var(--grad-teal);border-color:transparent;
+  box-shadow:0 10px 24px rgba(45,212,191,.26)}
+.btn.amber{background:var(--grad-amber);border-color:transparent;
+  box-shadow:0 10px 24px rgba(245,158,11,.24)}
+.btn.primary{background:var(--grad-teal);border-color:transparent;color:#04241f;
+  box-shadow:0 12px 28px rgba(34,197,94,.28)}
+.btn:disabled{box-shadow:none;filter:saturate(.55)}
+.chip{min-height:44px;padding:9px 15px}
+.check .timerlink{min-height:44px}
+.stat{padding:16px 18px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:auto -30% -70% auto;width:110px;height:110px;
+  border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.22),transparent 70%)}
+.stat .num{font-size:34px;font-weight:900}
+.pbar{height:18px;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.pfill{background:linear-gradient(90deg,var(--blue),var(--teal),var(--green));
+  transition:width .7s cubic-bezier(.22,.9,.3,1)}
+/* XP / streak strip + quick start */
+.xpstrip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 0;
+  background:var(--glass);border:1px solid rgba(84,112,170,.42);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 20px}
+.xp-level{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--amber) calc(var(--xp,0)*1%),rgba(38,54,94,.8) 0);
+  font-weight:900;font-size:13px;color:var(--text);text-align:center;line-height:1.1;
+  box-shadow:inset 0 0 0 6px #0d1930}
+.xp-main{flex:1 1 240px;min-width:0}
+.xp-title{font-weight:900;font-size:18px}
+.xp-bar{height:12px;background:var(--card3);border:1px solid var(--line);border-radius:99px;
+  overflow:hidden;margin:7px 0 5px}
+.xp-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad-amber);
+  transition:width .8s cubic-bezier(.22,.9,.3,1)}
+.xp-sub{color:var(--muted);font-size:14px}
+.streak-badge{flex:none;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.5);
+  color:#fde68a;border-radius:99px;padding:9px 16px;font-weight:900}
+.quicktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 2px}
+.qtile{text-align:left;border-radius:var(--radius);padding:20px;color:var(--text);
+  border:1px solid rgba(84,112,170,.45);box-shadow:var(--shadow);min-height:132px;
+  display:flex;flex-direction:column;gap:6px;
+  transition:transform .15s ease,border-color .15s ease}
+.qtile .q-ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  font-weight:900;font-size:19px;color:#04241f}
+.qtile .q-t{font-size:20px;font-weight:900;line-height:1.2}
+.qtile .q-d{color:var(--muted);font-size:14.5px;line-height:1.45}
+.qtile .q-go{margin-top:auto;font-weight:900;color:var(--teal)}
+.qtile.live{background:linear-gradient(150deg,rgba(45,212,191,.24),rgba(17,30,56,.95))}
+.qtile.live .q-ico{background:var(--grad-teal)}
+.qtile.speak{background:linear-gradient(150deg,rgba(56,189,248,.22),rgba(17,30,56,.95))}
+.qtile.speak .q-ico{background:var(--grad-blue);color:#0a1a33}
+.qtile.pic{background:linear-gradient(150deg,rgba(251,191,36,.20),rgba(17,30,56,.95))}
+.qtile.pic .q-ico{background:var(--grad-amber);color:#3a2a02}
+.qtile.pic .q-go{color:var(--amber)}
+@media (hover:hover){.qtile:hover{transform:translateY(-3px);border-color:var(--teal)}
+  .pick:hover,.vword:hover,.linkcard:hover{transform:translateY(-2px)}}
+.qtile:active{transform:scale(.985)}
+/* transcript + score */
+.transcript{background:linear-gradient(170deg,#0a1730,#081226);border-radius:16px;
+  padding:18px;min-height:118px;box-shadow:inset 0 2px 10px rgba(0,0,0,.35)}
+.transcript.recording{border-color:var(--red);box-shadow:0 0 0 3px rgba(248,113,113,.18),
+  inset 0 2px 10px rgba(0,0,0,.35)}
+.transcript.is-empty::before{content:"Your words will appear here as you speak…";color:var(--soft)}
+.live-meta{font-weight:700;color:var(--muted)}
+.score-hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:8px 0 4px}
+.score-ring{position:relative;width:132px;height:132px;flex:none}
+.score-ring svg{width:132px;height:132px;transform:rotate(-90deg)}
+.score-ring .ring-bg{fill:none;stroke:rgba(38,54,94,.85);stroke-width:11}
+.score-ring .ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:326.7;stroke-dashoffset:326.7;
+  animation:ringFill 1s cubic-bezier(.22,.9,.3,1) forwards}
+@keyframes ringFill{to{stroke-dashoffset:var(--off,326.7)}}
+.score-ring .ring-num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  font-size:34px;font-weight:900;line-height:1}
+.score-ring .ring-num small{display:block;font-size:13px;color:var(--muted);font-weight:800;margin-top:3px}
+.scorecell{background:linear-gradient(160deg,rgba(30,48,86,.9),rgba(15,27,52,.92));border-radius:16px}
+.bar i{transition:width .8s cubic-bezier(.22,.9,.3,1)}
+.pick,.vword,.newsitem,.script-line,.quiz-q,.sent,.micpanel,.check{
+  border-radius:16px;transition:transform .15s ease,border-color .15s ease}
+.flash .face{box-shadow:var(--shadow)}
+.scenebox{border-radius:var(--radius);box-shadow:var(--shadow)}
+.live-panel,.online-box{border-radius:18px;box-shadow:var(--shadow)}
+.live-partial{border-radius:14px}
+.msg{box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.grid button{border-radius:13px;transition:transform .08s ease,border-color .15s ease}
+.grid button:active{transform:scale(.96)}
+.skeleton-line{position:relative;overflow:hidden;color:var(--soft)}
+input,select,textarea{border-radius:14px;min-height:48px}
+footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
+.nav-toggle{display:none;margin-left:auto;background:var(--grad-teal);color:#04241f;
+  border:none;border-radius:12px;padding:10px 18px;font-weight:900;min-height:44px}
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .layout{display:block}
+  aside{position:sticky;top:0;z-index:60;height:auto;border-right:none;
+    border-bottom:1px solid rgba(84,112,170,.4);padding:10px 12px 12px;overflow:visible}
+  .brand{padding:0 2px 10px}
+  .brand-mark{width:38px;height:38px;border-radius:11px;font-size:20px}
+  .brand-text{font-size:15.5px}.brand-text small{font-size:11.5px}
+  .side-note,.version{display:none}
+  .nav-toggle{display:block}
+  .brand{padding-bottom:2px}
+  nav.tabs{display:none;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+  aside.nav-open nav.tabs{display:grid}
+  nav.tabs button{text-align:center;padding:11px 8px;font-size:14.5px;line-height:1.25;
+    min-height:48px;border-radius:12px;background:rgba(22,38,74,.55)}
+  nav.tabs button::before{display:none}
+  main{padding:20px 14px calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .quicktiles{grid-template-columns:1fr}
+  .qtile{min-height:0}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  h1{font-size:31px}
+  .lead{font-size:16.5px}
+  .card{padding:18px 16px;border-radius:18px}
+  .stats{gap:8px}.stat{padding:12px}.stat .num{font-size:23px}.stat .lbl{font-size:12.5px}
+  .rowbtns .btn{flex:1 1 100%}
+  .chatrow .btn{flex:1 1 40%}
+  .keyrow .btn{flex:1 1 40%}
+  .scoregrid{grid-template-columns:1fr 1fr}
+  .pickgrid,.vocabgrid,.micgrid,.formgrid,.links,.voicegrid{grid-template-columns:1fr}
+  .transcript{font-size:17px;padding:15px;min-height:104px}
+  .story-text{font-size:18px;padding:16px}
+  .msg{max-width:95%}
+  .score-hero{gap:16px}
+  .score-ring,.score-ring svg{width:112px;height:112px}
+  .xpstrip{padding:14px 16px;gap:12px}
+  .check{flex-wrap:wrap}.check .time{order:3}
+  .daynav .btn{flex:1 1 auto}
+  .presets{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .score-ring .ring-fg{stroke-dashoffset:var(--off,326.7)}
+  .qtile:hover,.pick:hover,.vword:hover,.linkcard:hover,.btn:active,
+  nav.tabs button:active,.grid button:active,.qtile:active{transform:none}
+}
 </style>
 </head>
 <body>
 <div class="layout">
 <aside>
-  <div class="side-label">English Speaking System</div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v1.7.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
   <nav class="tabs" id="tabs">
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="speak">Speak &amp; Score</button>
@@ -339,7 +529,7 @@ nav.tabs button{position:relative}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.6.0</div>
+  <div class="version" id="sideVersion">v1.7.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -361,6 +551,37 @@ nav.tabs button{position:relative}
   <div class="pbar"><div class="pfill" id="pfill"></div></div>
   <div class="plabel"><span>Day 1 — Start</span><span id="plabelMid">0 of 90 days</span><span>Day 90 — Final speech</span></div>
 
+  <div class="xpstrip" aria-label="Your level and streak">
+    <div class="xp-level" id="xpLevel">LVL<br>1</div>
+    <div class="xp-main">
+      <div class="xp-title" id="xpTitle">Level 1 Speaker</div>
+      <div class="xp-bar"><i id="xpFill"></i></div>
+      <div class="xp-sub" id="xpText">0 XP — complete days and speaking sessions to level up.</div>
+    </div>
+    <div class="streak-badge" id="streakText">Best streak: 0 days</div>
+  </div>
+
+  <div class="quicktiles">
+    <button class="qtile live" data-go="client" data-scroll="clientLivePanel">
+      <span class="q-ico" aria-hidden="true">◉</span>
+      <span class="q-t">Live Conversation</span>
+      <span class="q-d">Talk hands-free with a client, like a real call. Your reply sends by itself.</span>
+      <span class="q-go">Start talking →</span>
+    </button>
+    <button class="qtile speak" data-go="speak">
+      <span class="q-ico" aria-hidden="true">Aa</span>
+      <span class="q-t">Speak &amp; Score</span>
+      <span class="q-d">Speak on a topic, watch your words appear live, and get your fluency score.</span>
+      <span class="q-go">Get my score →</span>
+    </button>
+    <button class="qtile pic" data-go="picture">
+      <span class="q-ico" aria-hidden="true">▦</span>
+      <span class="q-t">Picture Talk</span>
+      <span class="q-d">Describe a generated scene out loud — people, colours, weather and action.</span>
+      <span class="q-go">Describe it →</span>
+    </button>
+  </div>
+
   <div class="card">
     <h2>Microphone &amp; Voice Check</h2>
     <p class="statusline" id="dashMicStatus">Before speaking, test your microphone so you know your voice is coming through clearly.</p>
@@ -372,7 +593,7 @@ nav.tabs button{position:relative}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.6.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.7.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -428,7 +649,7 @@ nav.tabs button{position:relative}
     <h2>90-Day Roadmap</h2>
     <p class="muted" style="margin-top:0">Tap any day to open it. <b style="color:var(--green)">Green</b> means completed.
        One day at a time — consistency beats speed.</p>
-    <div id="roadmap"></div>
+    <div id="roadmap"><p class="muted skeleton-line">Loading your 90-day roadmap…</p></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--green)"></span>Completed</span>
       <span><span class="dot" style="background:transparent;border:3px solid var(--amber)"></span>Current day</span>
@@ -951,7 +1172,7 @@ nav.tabs button{position:relative}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.6.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.7.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -972,7 +1193,7 @@ nav.tabs button{position:relative}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.6.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.7.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1597,7 +1818,18 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT (v1.6.0) =================
+/* ================= SPEECH-TO-TEXT (v1.7.0) =================
+   v1.7.0 — speed + responsiveness pass: online segments are 2s and up to
+   TWO Groq requests run in parallel, committed strictly in spoken order;
+   the "Writing your last words…" state is hard-capped (~5s, then the
+   score is shown with whatever text exists and the status clears to
+   Done/Ready — it can never hang); transcript rendering updates only
+   the tail text nodes (no full innerHTML rebuild per partial); the mic
+   meter / status line are throttled and change-checked; the accurate
+   offline refine model loads lazily when the app is idle (never while
+   you are speaking, never at all in Online Fast Mode); offline
+   inference is serialized with a UI yield between segments so buttons
+   stay clickable; navigation lazy-initialises heavy screens.
    v1.6.0 — Online Fast Mode (recommended): segments of the continuous
    AudioWorklet capture are sent as 16kHz WAV to Groq's free
    whisper-large-v3-turbo API and written ~1s later, in order, with the
@@ -1611,7 +1843,7 @@ if ("speechSynthesis" in window){
    So offline speech is transcribed inside the app with Whisper
    (transformers.js), as described below.
 
-   v1.6.0 — true real-time streaming, nothing dropped. The v1.4.0 bug:
+   v1.7.0 — true real-time streaming, nothing dropped. The v1.4.0 bug:
    partials re-transcribed the whole growing utterance on the main thread
    while the microphone was captured by ScriptProcessor on that same
    thread, so while Whisper was busy writing the first sentence, the next
@@ -1739,16 +1971,17 @@ var whisperPipe = null;      /* base.en — refinement / accurate-only live */
 var tinyPipe = null;         /* tiny.en — fast live writing */
 var whisperPromise = null, baseLoadPromise = null;
 var loadedQuality = "", modelSource = "", modelMode = "";
-var tinyState = "not loaded", baseState = "not loaded";
+var tinyState = "not loaded", baseState = "not loaded (loads when idle)";
 var transformersPromise = null;
 function anyModelReady(){ return !!(tinyPipe || whisperPipe); }
 function livePipe(){ return tinyPipe || whisperPipe; }
 var speechDiag = { threads:0, simd:false, capture:"not started yet",
   lastMs:0, lastModel:"", queued:0, processed:0, refined:0 };
+var lastDiagText = "";
 function renderSpeechDiag(){
   var el = $("speechDiag");
   if (!el) return;
-  el.textContent = "Diagnostics: Engine: " + engineLabel() +
+  var diagText = "Diagnostics: Engine: " + engineLabel() +
     (onlineActive() ? " (Groq " + GROQ_MODEL + ")" : "") +
     " · Live model (tiny.en): " + tinyState +
     " · Refine model (base.en): " + baseState +
@@ -1758,7 +1991,9 @@ function renderSpeechDiag(){
     " · Last transcription: " + (speechDiag.lastMs ?
       speechDiag.lastMs + " ms (" + speechDiag.lastModel + ")" : "—") +
     " · Segments queued/processed: " + speechDiag.queued + "/" +
-    speechDiag.processed + " · Refined: " + speechDiag.refined;
+    speechDiag.processed + " · Refined: " + speechDiag.refined +
+    " · Online: 2s pieces, 2 in parallel";
+  if (diagText !== lastDiagText){ lastDiagText = diagText; el.textContent = diagText; }
 }
 /* status: not-loaded | loading | downloading | preparing | ready | error */
 var modelState = { status:"not-loaded", pct:0, msg:"", source:"" };
@@ -2136,11 +2371,14 @@ function renderModelStatus(){
    after it failed), so nobody is told to speak before the app can
    actually hear them. Buttons disabled for other reasons (a session
    already running) are left alone via the modelGate marker. */
-function syncSpeakButtons(){
+var lastSpeakGate = null;
+function syncSpeakButtons(force){
   var gate = !onlineActive() && (modelState.status === "loading" ||
     modelState.status === "downloading" ||
     modelState.status === "preparing" ||
     modelState.status === "error");
+  if (!force && gate === lastSpeakGate) return;
+  lastSpeakGate = gate;
   var btns = document.querySelectorAll(
     "#speakStart,#storyReadStart,#picStart,#newsStart,#flashSpeak," +
     "#clientVoice,#coldVoice,#clientLiveStart,#coldLiveStart,.sent .speak");
@@ -2158,6 +2396,7 @@ function syncSpeakButtons(){
     }
   });
 }
+var lastMicNoteHtml = "";
 function updateMicNotes(){
   var testBtn = " <button type='button' class='btn goto-mic-test' " +
     "style='min-height:36px;padding:4px 14px;margin-left:6px'>Test My Microphone</button>";
@@ -2191,6 +2430,8 @@ function updateMicNotes(){
     html = "<b>Before you speak:</b> test your microphone first. The speech " +
       "model loads from inside the app — no download needed — and writes " +
       "your words live once it is ready." + testBtn;
+  if (html === lastMicNoteHtml) return;
+  lastMicNoteHtml = html;
   document.querySelectorAll(".mic-note").forEach(function(n){ n.innerHTML = html; });
 }
 document.addEventListener("click", function(ev){
@@ -2462,6 +2703,22 @@ function loadBaseInBackground(){
   mine.then(function(){ if (baseLoadPromise === mine) baseLoadPromise = null; });
   return baseLoadPromise;
 }
+/* The accurate refine model is heavy: load it only when the app is idle
+   (not while the user is speaking, never in Online Fast Mode), so it
+   never steals CPU from live writing or button clicks. */
+var baseLoadTimer = 0;
+function scheduleBaseLoad(){
+  if (onlineActive() || whisperPipe || baseLoadPromise) return;
+  clearTimeout(baseLoadTimer);
+  baseLoadTimer = setTimeout(function(){
+    if (onlineActive() || whisperPipe || baseLoadPromise) return;
+    var sess = (typeof activeSession !== "undefined") ? activeSession : null;
+    if (sess && !sess.done && (sess.speaking || sess.livePending > 0)){
+      scheduleBaseLoad(); return;
+    }
+    loadBaseInBackground();
+  }, 4000);
+}
 /* Load the speech models. The fast tiny model loads first and speaking
    can start as soon as it is ready; base.en refinement loads right
    behind it in the background. If tiny files are missing, base.en alone
@@ -2484,7 +2741,7 @@ function ensureModel(opts){
     return reload;
   }
   if (anyModelReady()){
-    if (!whisperPipe) loadBaseInBackground();
+    if (!whisperPipe) scheduleBaseLoad();
     return Promise.resolve(livePipe());
   }
   if (whisperPromise) return whisperPromise;
@@ -2500,8 +2757,8 @@ function ensureModel(opts){
       renderSpeechDiag();
     }
     if (tinyPipe){
-      /* Speak now; refinement joins in the background. */
-      loadBaseInBackground();
+      /* Speak now; refinement loads later, when the app is idle. */
+      scheduleBaseLoad();
       return tinyPipe;
     }
     await loadBaseModel();
@@ -2773,7 +3030,7 @@ function accuracyScore(target, heard){
    segments queue sequentially: live writing first, base.en refinement
    behind it, partial previews only when idle. */
 var activeSession = null;
-var SEGMENT_SECONDS = 3.0;      /* stream flush while talking */
+var SEGMENT_SECONDS = 2.6;      /* stream flush while talking */
 var SEGMENT_PAUSE = 0.8;        /* flush after this pause */
 var SEGMENT_OVERLAP = 0.5;      /* overlap kept between streamed pieces */
 function sessionStatus(sess, html){
@@ -2788,28 +3045,52 @@ function joinedSegments(sess, turnOnly){
 function syncJoined(sess){
   sess.text = joinedSegments(sess, false);
   sess.turnText = joinedSegments(sess, true);
+  sess.committedWords = sess.text ? normWords(sess.text).length : 0;
 }
 function displayText(sess){
   var base = sess.opts.continuous ? sess.turnText : sess.text;
   return (base + (sess.partial ? " " + sess.partial : "")).trim();
 }
 function renderTranscript(sess){
+  var base = sess.opts.continuous ? sess.turnText : sess.text;
   if (sess.opts.box){
-    var writing = sess.livePending > 0 ?
-      " <span class='writing'>writing your words…</span>" : "";
-    var base = sess.opts.continuous ? sess.turnText : sess.text;
-    sess.opts.box.innerHTML = esc(base) +
-      (sess.partial ? " <span class='interim'>" + esc(sess.partial) + "</span>" : "") + writing;
+    var box = sess.opts.box, nodes = sess.boxNodes;
+    if (!nodes || nodes.box !== box || box.firstChild !== nodes.main){
+      box.innerHTML = "";
+      var main = document.createElement("span");
+      var interim = document.createElement("span"); interim.className = "interim";
+      var writing = document.createElement("span"); writing.className = "writing";
+      box.appendChild(main); box.appendChild(interim); box.appendChild(writing);
+      nodes = sess.boxNodes = { box:box, main:main, interim:interim,
+        writing:writing, lastMain:null, lastInterim:null, lastWriting:null };
+    }
+    if (nodes.lastMain !== base){ nodes.lastMain = base; nodes.main.textContent = base; }
+    var interimText = sess.partial ? " " + sess.partial : "";
+    if (nodes.lastInterim !== interimText){
+      nodes.lastInterim = interimText; nodes.interim.textContent = interimText;
+    }
+    var writingText = sess.livePending > 0 ? " writing your words…" : "";
+    if (nodes.lastWriting !== writingText){
+      nodes.lastWriting = writingText; nodes.writing.textContent = writingText;
+    }
+    box.classList.toggle("is-empty", !base && !sess.partial && !writingText);
   }
-  if (sess.opts.onText) sess.opts.onText(displayText(sess));
-  if (sess.opts.onPartial) sess.opts.onPartial(displayText(sess));
+  var disp = displayText(sess);
+  if (disp !== sess.lastDisplayText){
+    sess.lastDisplayText = disp;
+    if (sess.opts.onText) sess.opts.onText(disp);
+    if (sess.opts.onPartial) sess.opts.onPartial(disp);
+  }
 }
 /* Mic level meter as filled CSS segments — never unicode blocks, which
    render as empty boxes on some Windows fonts. */
-function levelBarsHTML(rms){
+function levelBucket(rms){
   var level = Math.sqrt(Math.max(0,
     (rms * speechSettings.sensitivity - 0.002)) / 0.10);
-  var n = Math.max(0, Math.min(10, Math.round(level * 10)));
+  return Math.max(0, Math.min(10, Math.round(level * 10)));
+}
+function levelBarsHTML(rms){
+  var n = levelBucket(rms);
   var s = "<span class='mic-bars' aria-label='Microphone level'>";
   for (var i = 0; i < 10; i++)
     s += "<i class='" + (i < n ? (i >= 8 ? "on hot" : "on") : "") + "'></i>";
@@ -2827,18 +3108,26 @@ function updateLiveMeta(sess){
   /* NEVER say "Listening" until a speech model is loaded AND the mic
      stream is live. While loading, say so plainly, do not count time. */
   if (!sess.modelReady){
-    sessionStatus(sess, "<b>Loading speech model… please wait, do not " +
-      "speak yet.</b> " + esc(modelState.msg || "") + bars);
+    var loadSig = "loading|" + (modelState.msg || "");
+    if (sess.lastMetaSig !== loadSig){
+      sess.lastMetaSig = loadSig;
+      sessionStatus(sess, "<b>Loading speech model… please wait, do not " +
+        "speak yet.</b> " + esc(modelState.msg || "") + bars);
+    }
     return;
   }
   if (!sess.micLive){
-    sessionStatus(sess, "<b>Starting microphone… please wait.</b>" + bars);
+    if (sess.lastMetaSig !== "mic-start"){
+      sess.lastMetaSig = "mic-start";
+      sessionStatus(sess, "<b>Starting microphone… please wait.</b>" + bars);
+    }
     return;
   }
   var now = Date.now();
   var secs = Math.max(0, Math.round((now - sess.startedAt) / 1000));
   /* Count every word written so far, live pieces and partial included. */
-  var words = normWords(displayText(sess)).length;
+  var words = (sess.committedWords || 0) +
+    (sess.partial ? normWords(sess.partial).length : 0);
   var state;
   if (sess.livePending > 0) state = "Listening… writing your words…";
   else if (!sess.text && now - sess.readyAt > 8000 &&
@@ -2849,6 +3138,10 @@ function updateLiveMeta(sess){
   else if (sess.speaking && sess.recentPeak < speechThreshold(sess) * 1.7)
     state = "Listening… speak a little closer to the microphone.";
   else state = "Listening… speak now.";
+  var sig = state + "|" + secs + "|" + words + "|" +
+    levelBucket(sess.level) + "|" + (sess.notice || "");
+  if (sess.lastMetaSig === sig) return;
+  sess.lastMetaSig = sig;
   sessionStatus(sess, "<span class='rec-dot'></span><b>" + state + "</b> " +
     secs + "s · " + words + " words" + bars +
     (sess.notice ? "<br><b>" + esc(sess.notice) + "</b>" : ""));
@@ -2889,6 +3182,7 @@ function prevSegmentText(sess, seg){
    while a piece is being written — nothing is overwritten or dropped. */
 function enqueueSegment(sess, audio16, rms, reason, hadOverlap){
   var seg = { seq: ++sess.segSeq, turnId: sess.turnId, text: "",
+    rawText: "", committed: false,
     liveDone: false, refined: false, audio16: audio16, rms: rms,
     overlap: !!hadOverlap, reason: reason };
   sess.segments.push(seg);
@@ -2902,10 +3196,11 @@ function enqueueSegment(sess, audio16, rms, reason, hadOverlap){
   return seg;
 }
 function enqueueRefine(sess, seg){
+  if (sess.finalized || sess.done) { seg.audio16 = null; return; }
   /* Online large model is already the accurate pass — no refinement.
      After an online failure the engine is offline and refinement applies. */
   if (sess.engine === "online" && !sess.onlineFailed) { seg.audio16 = null; return; }
-  if (!tinyPipe || (!whisperPipe && !baseLoadPromise)) { seg.audio16 = null; return; }
+  if (!tinyPipe || !whisperPipe) { seg.audio16 = null; return; }
   var backlog = sess.queue.filter(function(t){ return t.kind === "refine"; }).length;
   if (backlog >= 4){ seg.audio16 = null; return; } /* live text stands */
   sess.refinePending++;
@@ -2913,11 +3208,10 @@ function enqueueRefine(sess, seg){
 }
 function maybePartial(sess, segDur){
   if (sess.engine === "online" && !sess.onlineFailed) return;
-  if (!tinyPipe || sess.transcribing || sess.livePending > 0) return;
-  if (segDur < 1.6 || Date.now() - sess.lastPartialAt < 1600) return;
+  if (!tinyPipe || sess.inFlight > 0 || sess.livePending > 0) return;
+  if (segDur < 1.8 || Date.now() - sess.lastPartialAt < 2200) return;
   sess.lastPartialAt = Date.now();
-  var all = concatChunks(sess);
-  var segment = all.subarray(sess.segmentStart);
+  var segment = bufferSlice(sess, sess.segmentStart, sess.buffered);
   sess.queue.push({ kind: "partial", forSeq: sess.segSeq + 1,
     audio16: prepareForWhisper(segment, sess.sampleRate),
     rms: rmsOf(segment), overlap: sess.segOverlap });
@@ -2939,9 +3233,9 @@ async function transcribeOnlineOnce(sess, seg){
   form.append("temperature", "0");
   /* Recent transcript as context so names/terms stay consistent. */
   var context = prevSegmentText(sess, seg) || sess.text || "";
-  if (context) form.append("prompt", context.slice(-220));
+  if (context) form.append("prompt", context.slice(-140));
   var ctrl = window.AbortController ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 20000) : 0;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 9000) : 0;
   var res;
   try {
     res = await fetch(GROQ_TRANSCRIBE_URL, {
@@ -2976,9 +3270,9 @@ async function transcribeOnline(sess, seg){
     if (status === 429){
       sess.notice = "Online server is busy (free-plan limit) — retrying your words…";
       if (sess.opts.onNotice) sess.opts.onNotice(sess.notice);
-      await sleepMs(3000);
+      await sleepMs(1200);
     } else {
-      await sleepMs(1500);
+      await sleepMs(600);
     }
     return transcribeOnlineOnce(sess, seg);
   }
@@ -3007,7 +3301,16 @@ function notifyOnlineFallback(sess, err){
   updateMicNotes();
   renderSpeechDiag();
 }
-async function transcribeOffline(task){
+var offlineChain = Promise.resolve();
+function transcribeOffline(task){
+  /* Serialized with a yield first, so a click / paint always gets a
+     chance between heavy offline inference runs. */
+  var run = offlineChain.then(function(){ return sleepMs(0); })
+    .then(function(){ return doTranscribeOffline(task); });
+  offlineChain = run.then(function(){}, function(){});
+  return run;
+}
+async function doTranscribeOffline(task){
   var pipe = task.kind === "refine" ? whisperPipe : livePipe();
   if (!pipe) pipe = await ensureModel();
   var audio = task.kind === "partial" ? task.audio16 : task.seg.audio16;
@@ -3020,22 +3323,69 @@ async function transcribeOffline(task){
     (tinyPipe && pipe === tinyPipe ? "tiny.en live (offline)" : "base.en live (offline)");
   return cleanWhisperText(out && out.text, rms);
 }
+function commitReady(sess, force){
+  var changed = false;
+  function commitSeg(seg){
+    seg.text = dedupeOverlap(prevSegmentText(sess, seg),
+      seg.rawText || "", seg.overlap);
+    seg.committed = true;
+    sess.livePending = Math.max(0, sess.livePending - 1);
+    sess.pending = sess.livePending;
+    enqueueRefine(sess, seg);
+    changed = true;
+  }
+  for (;;){
+    var seg = null;
+    for (var i = 0; i < sess.segments.length; i++)
+      if (sess.segments[i].seq === sess.nextCommit){ seg = sess.segments[i]; break; }
+    if (!seg) break;
+    if (!seg.liveDone && !force) break;
+    if (seg.liveDone && !seg.committed) commitSeg(seg);
+    sess.nextCommit++;
+  }
+  if (force){
+    /* Finalize with whatever exists: commit finished pieces even if an
+       earlier piece is still in flight (it is ignored when it lands). */
+    sess.segments.forEach(function(seg){
+      if (seg.liveDone && !seg.committed) commitSeg(seg);
+    });
+    sess.livePending = sess.segments.filter(function(g){ return !g.committed; }).length;
+    sess.pending = sess.livePending;
+  }
+  if (changed){
+    sess.partial = "";
+    syncJoined(sess);
+    if (!sess.done) renderTranscript(sess);
+  }
+}
 function pumpQueue(sess){
-  if (!sess || sess.transcribing || sess.cancelled) return;
-  /* Drop stale partials: a live segment or a pause supersedes them. */
+  if (!sess || sess.cancelled) return;
   sess.queue = sess.queue.filter(function(t){
     return t.kind !== "partial" ||
-      (sess.speaking && t.forSeq === sess.segSeq + 1 && sess.livePending === 0);
+      (sess.speaking && t.forSeq === sess.segSeq + 1 &&
+       sess.livePending === 0 && sess.inFlight === 0);
   });
-  var idx = sess.queue.findIndex(function(t){ return t.kind === "live"; });
-  if (idx < 0) idx = sess.queue.findIndex(function(t){ return t.kind === "partial"; });
-  if (idx < 0) idx = sess.queue.findIndex(function(t){
-    return t.kind === "refine" && !!whisperPipe;
-  });
-  if (idx < 0){ resolveIdle(sess); return; }
-  var task = sess.queue.splice(idx, 1)[0];
-  sess.transcribing = true;
-  sess.runningKind = task.kind;
+  /* Online: two requests in parallel, committed in spoken order.
+     Offline: one at a time so inference never stacks up on the UI. */
+  var maxParallel = (sess.engine === "online" && !sess.onlineFailed) ? 2 : 1;
+  while (sess.inFlight < maxParallel){
+    var idx = sess.queue.findIndex(function(t){ return t.kind === "live"; });
+    if (idx < 0 && sess.inFlight === 0)
+      idx = sess.queue.findIndex(function(t){ return t.kind === "partial"; });
+    if (idx < 0 && sess.inFlight === 0 && sess.livePending === 0)
+      idx = sess.queue.findIndex(function(t){
+        return t.kind === "refine" && !!whisperPipe;
+      });
+    if (idx < 0) break;
+    var task = sess.queue.splice(idx, 1)[0];
+    sess.inFlight++;
+    if (task.kind === "live") sess.runningLive++;
+    if (task.kind === "refine") sess.runningRefine++;
+    runQueueTask(sess, task);
+  }
+  if (sess.inFlight === 0) resolveIdle(sess);
+}
+function runQueueTask(sess, task){
   (async function(){
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     try {
@@ -3046,8 +3396,6 @@ function pumpQueue(sess){
           speechDiag.lastModel = GROQ_MODEL + " (online)";
           if (sess.notice && /retrying/.test(sess.notice)) sess.notice = "";
         } catch(onlineErr){
-          /* Same audio, built-in model — words are never dropped. Capture
-             keeps queueing while the offline backup loads. */
           notifyOnlineFallback(sess, onlineErr);
           text = await transcribeOffline(task);
         }
@@ -3058,47 +3406,51 @@ function pumpQueue(sess){
         ((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
       if (task.kind !== "partial") speechDiag.processed++;
       renderSpeechDiag();
-      if (!sess.cancelled){
+      if (!sess.cancelled && !sess.done){
         if (task.kind === "partial"){
-          if (sess.speaking && task.forSeq === sess.segSeq + 1)
+          if (sess.speaking && task.forSeq === sess.segSeq + 1){
             sess.partial = dedupeOverlap(
               sess.opts.continuous ? sess.turnText : sess.text,
               text, task.overlap);
+            renderTranscript(sess);
+          }
         } else if (task.kind === "live"){
-          task.seg.text = dedupeOverlap(prevSegmentText(sess, task.seg),
-            text, task.seg.overlap);
+          task.seg.rawText = text;
           task.seg.liveDone = true;
-          sess.partial = "";
-          syncJoined(sess);
-          enqueueRefine(sess, task.seg);
-        } else { /* refine: replace the live text with the accurate one */
+          commitReady(sess, false);
+        } else {
           var refined = dedupeOverlap(prevSegmentText(sess, task.seg),
             text, task.seg.overlap);
-          if (refined) task.seg.text = refined;
+          if (refined && task.seg.committed) task.seg.text = refined;
           task.seg.refined = true;
           task.seg.audio16 = null;
           speechDiag.refined++;
           renderSpeechDiag();
           syncJoined(sess);
+          renderTranscript(sess);
         }
+      } else if (task.kind === "live"){
+        task.seg.rawText = text;
+        task.seg.liveDone = true;
       }
     } catch(err){
       sess.transcribeError = err;
       if (task.kind === "live"){
+        task.seg.rawText = "";
         task.seg.liveDone = true;
         task.seg.audio16 = null;
+        if (!sess.done) commitReady(sess, false);
         maybeFallback(sess);
       }
       if (task.kind === "refine") task.seg.audio16 = null;
     } finally {
-      sess.transcribing = false;
-      sess.runningKind = "";
-      if (task.kind === "live"){
-        sess.livePending = Math.max(0, sess.livePending - 1);
-        sess.pending = sess.livePending;
-      }
-      if (task.kind === "refine")
+      sess.inFlight = Math.max(0, sess.inFlight - 1);
+      if (task.kind === "live")
+        sess.runningLive = Math.max(0, sess.runningLive - 1);
+      if (task.kind === "refine"){
+        sess.runningRefine = Math.max(0, sess.runningRefine - 1);
         sess.refinePending = Math.max(0, sess.refinePending - 1);
+      }
       if (!sess.cancelled && !sess.done) renderTranscript(sess);
       checkTurnComplete(sess);
       resolveIdle(sess);
@@ -3107,9 +3459,8 @@ function pumpQueue(sess){
   })();
 }
 function queueIdle(sess, includeRefine){
-  if (sess.livePending > 0) return false;
-  if (sess.runningKind === "live" || sess.runningKind === "partial") return false;
-  if (includeRefine && (sess.refinePending > 0 || sess.runningKind === "refine"))
+  if (sess.livePending > 0 || sess.runningLive > 0) return false;
+  if (includeRefine && (sess.refinePending > 0 || sess.runningRefine > 0))
     return false;
   return true;
 }
@@ -3168,6 +3519,21 @@ function maybeFallback(sess){
   };
   try { rec.start(); } catch(e){}
 }
+function bufferSlice(sess, start, end){
+  start = Math.max(0, Math.min(start, sess.buffered));
+  end = Math.max(start, Math.min(end, sess.buffered));
+  var out = new Float32Array(end - start), written = 0, pos = 0;
+  for (var i = 0; i < sess.chunks.length && written < out.length; i++){
+    var c = sess.chunks[i], cStart = pos, cEnd = pos + c.length;
+    pos = cEnd;
+    if (cEnd <= start) continue;
+    if (cStart >= end) break;
+    var from = Math.max(0, start - cStart), to = Math.min(c.length, end - cStart);
+    out.set(c.subarray(from, to), written);
+    written += to - from;
+  }
+  return out;
+}
 function concatChunks(sess){
   var out = new Float32Array(sess.buffered);
   var off = 0;
@@ -3204,28 +3570,28 @@ function prepareForWhisper(segment, rate){
    stays buffered — recording never stops while a segment is written. */
 function flushSegment(sess, reason){
   var rate = sess.sampleRate;
-  var all = concatChunks(sess);
-  var start = Math.min(sess.segmentStart, all.length);
-  var end = all.length;
+  var start = Math.min(sess.segmentStart, sess.buffered);
+  var end = sess.buffered;
   if (reason === "stream"){
     /* Cut at the quietest moment in the last 0.8s so words are not split;
        the tail (plus 0.5s overlap) starts the next segment. */
     var win = Math.floor(rate * 0.08), step = Math.floor(rate * 0.02);
-    var from = Math.max(start + Math.floor(rate * 2.0),
-      all.length - Math.floor(rate * 0.8));
-    var best = Infinity, bestAt = all.length - Math.floor(rate * 0.2);
-    for (var at = from; at + win <= all.length; at += step){
-      var r = rmsOf(all.subarray(at, at + win));
-      if (r < best){ best = r; bestAt = at; }
+    var from = Math.max(start + Math.floor(rate * 1.4),
+      sess.buffered - Math.floor(rate * 0.8));
+    var tail = bufferSlice(sess, from, sess.buffered);
+    var best = Infinity, bestAt = sess.buffered - Math.floor(rate * 0.2);
+    for (var at = 0; at + win <= tail.length; at += step){
+      var r = rmsOf(tail.subarray(at, at + win));
+      if (r < best){ best = r; bestAt = from + at; }
     }
     end = bestAt + Math.floor(win / 2);
   }
-  var segment = all.subarray(start, end);
+  var segment = bufferSlice(sess, start, end);
   var keepFrom = reason === "stream" ?
     Math.max(start, end - Math.floor(rate * SEGMENT_OVERLAP)) : end;
-  var rest = all.subarray(keepFrom);
+  var rest = bufferSlice(sess, keepFrom, sess.buffered);
   var hadOverlap = sess.segOverlap;
-  sess.chunks = rest.length ? [new Float32Array(rest)] : [];
+  sess.chunks = rest.length ? [rest] : [];
   sess.buffered = rest.length;
   sess.segmentStart = 0;
   sess.segOverlap = reason === "stream";
@@ -3266,14 +3632,14 @@ function endTurn(sess){
 function checkTurnComplete(sess){
   if (!sess.opts.continuous || !sess.turnEnding || sess.cancelled || sess.done) return;
   var waited = Date.now() - sess.turnEndAt;
-  var liveDone = sess.livePending === 0 && sess.runningKind !== "live";
+  var liveDone = sess.livePending === 0;
   /* Online segments land in ~1s; wait at most ~3s for the queue to drain.
      Offline (or after an online fallback loads the backup) wait longer
      rather than sending a turn without the user's words. */
-  var maxWait = (sess.engine === "online" && !sess.onlineFailed) ? 3000 : 15000;
+  var maxWait = (sess.engine === "online" && !sess.onlineFailed) ? 2500 : 6000;
   if (!liveDone && waited < maxWait) return;
   /* Give refinement a brief chance, but never hold the call hostage. */
-  if (liveDone && sess.refinePending > 0 && whisperPipe && waited < 2500)
+  if (liveDone && sess.refinePending > 0 && whisperPipe && waited < 1200)
     return;
   sess.turnEnding = false;
   sess.turnSpeech = false;
@@ -3392,8 +3758,8 @@ function processChunk(sess, copy, frame){
   var silence = sess.audioTime - sess.lastSpeechTime;
   if (sess.speaking){
     var segDur = (sess.buffered - sess.segmentStart) / rate;
-    var segLimit = sess.engine === "online" ? 2.5 : SEGMENT_SECONDS;
-    var pauseLimit = sess.engine === "online" ? 0.7 : SEGMENT_PAUSE;
+    var segLimit = sess.engine === "online" ? 2.0 : SEGMENT_SECONDS;
+    var pauseLimit = sess.engine === "online" ? 0.65 : SEGMENT_PAUSE;
     if (segDur >= segLimit && silence < 0.35)
       flushSegment(sess, "stream");
     else if (silence >= pauseLimit && segDur >= 0.5)
@@ -3411,7 +3777,7 @@ function processChunk(sess, copy, frame){
   else if (sess.opts.autoSilence && sess.speechDetected &&
            silence >= (sess.opts.silenceMs || 1200) / 1000)
     finishSession(sess, false);
-  if (Date.now() - sess.lastMetaAt > 200){
+  if (Date.now() - sess.lastMetaAt > 250){
     sess.lastMetaAt = Date.now();
     updateLiveMeta(sess);
   }
@@ -3498,7 +3864,7 @@ async function beginCapture(sess){
     var elapsed = (Date.now() - sess.startedAt) / 1000;
     if (sess.opts.maxSeconds && sess.readyAt && elapsed > sess.opts.maxSeconds)
       finishSession(sess, false);
-  }, 200);
+  }, 250);
   updateLiveMeta(sess);
 }
 /* The session only becomes "Listening" when BOTH a speech model is
@@ -3534,9 +3900,11 @@ function startSession(opts){
     audioTime:0, lastSpeechTime:0, startedAt:Date.now(),
     level:0, peak:0, recentPeak:0, noiseFloor:0.003, above:0, speaking:false,
     speechDetected:false, paused:false, pausedAt:0, bargeChunks:0,
-    pending:0, livePending:0, refinePending:0, queue:[], transcribing:false,
-    runningKind:"", idleWaiters:[], lastPartialAt:0, lastMetaAt:0,
-    finishing:false, done:false, cancelled:false,
+    pending:0, livePending:0, refinePending:0, queue:[], committedWords:0,
+    inFlight:0, runningLive:0, runningRefine:0, nextCommit:1,
+    idleWaiters:[], lastPartialAt:0, lastMetaAt:0, lastMetaSig:"",
+    lastDisplayText:null, boxNodes:null,
+    finishing:false, finalized:false, done:false, cancelled:false,
     engine: onlineActive() ? "online" : "offline",
     onlineFailed:false, notice:"",
     modelReady: onlineActive() || anyModelReady(), micLive:false, readyAt:0,
@@ -3614,25 +3982,34 @@ function finishSession(sess, silent){
   sess.finishing = true;
   var seconds = Math.max(1, Math.round((Date.now() - sess.startedAt) / 1000));
   if (sess.rec){ try { sess.rec.stop(); } catch(e){} }
+  sess.lastMetaSig = "";
   sessionStatus(sess, "<b>Writing your last words…</b> one moment.");
   if (sess.opts.box) sess.opts.box.classList.remove("recording");
-  /* Brief grace period so the last captured chunk (already recorded in
-     the worklet) lands in the buffer before the final flush. */
   setTimeout(function(){
     if (sess.cancelled) return;
     if (!sess.usingFallback && sess.speaking) flushSegment(sess, "final");
     stopCapture(sess);
-    /* Wait for every queued live segment (never drop words), then give
-       refinement a few seconds — the score uses the fullest text. */
-    waitForIdle(sess, 0, false).then(function(){
-      return waitForIdle(sess, sess.opts.refineWaitMs || 6000, true);
+    /* HARD CAP: writing never hangs. Wait at most ~4.5s for live pieces
+       and ~6s total including refinement, then show the score with
+       whatever text exists. Late pieces are ignored, status clears. */
+    var t0 = Date.now();
+    waitForIdle(sess, 4500, false).then(function(){
+      var refineBudget = Math.max(0, Math.min(
+        sess.opts.refineWaitMs || 1500, 6000 - (Date.now() - t0)));
+      return waitForIdle(sess, refineBudget, true);
     }).then(function(){
-      if (sess.cancelled) return;
+      if (sess.cancelled || sess.finalized) return;
+      sess.finalized = true;
+      sess.queue = [];
+      commitReady(sess, true);
       sess.done = true;
       if (activeSession === sess) activeSession = null;
       syncJoined(sess);
       var text = sess.text.trim();
-      if (sess.opts.box) sess.opts.box.textContent = text;
+      if (sess.opts.box){
+        sess.opts.box.classList.remove("is-empty");
+        sess.opts.box.textContent = text;
+      }
       var err = null;
       if (!text){
         if (sess.transcribeError && !sess.speechDetected && sess.peak < 0.018 / speechSettings.sensitivity)
@@ -3646,9 +4023,16 @@ function finishSession(sess, silent){
           err = "Your voice was heard but no clear English words were recognised. Speak a little slower " +
             "and closer to the microphone, or raise Mic Sensitivity in Speak & Score, then try again.";
       }
+      /* Clear the Writing state BEFORE the score renders, so the status
+         can never stay stuck on "Writing your last words…" (v1.6 bug). */
+      sess.lastMetaSig = "";
+      sessionStatus(sess, text ?
+        "<b>Done ✓</b> Your score is below. Press Start to speak again." :
+        "<b>Ready.</b> Press Start to speak again.");
       if (sess.opts.onDone) sess.opts.onDone(text, seconds, err);
+      scheduleBaseLoad();
     });
-  }, 180);
+  }, 120);
   return { text:sess.text.trim(), seconds:seconds };
 }
 /* Live continuous transcription. opts: box, meta, onText, onPartial, onLevel,
@@ -3694,7 +4078,7 @@ function listenOnce(target, box){
                 sc >= 80 ? "Very good. A little more practice and it will be perfect." :
                 sc >= 50 ? "Good try. Listen once more, then say it slowly and try again." :
                            "No problem — every speaker starts here. Listen, then repeat word by word.";
-      box.innerHTML = "<span class='score-big " + cls + "' style='font-size:30px'>" + sc + "% accurate</span><br>" +
+      box.innerHTML = "<span class='score-big " + cls + "' style='font-size:30px'><span class='score-num' data-target='" + sc + "'>0</span>% accurate</span><br>" +
         "<span class='muted'>The system heard:</span> “" + esc(text) + "”<br>" + msg;
     }
   });
@@ -3821,9 +4205,12 @@ function createLiveConversation(cfg){
     ctl.sess = startSession({
       continuous: true, silenceMs: 1200,
       onLevel: function(r){
-        if (els.meterFill)
+        var meterNow = Date.now();
+        if (els.meterFill && meterNow - (ctl.lastMeterAt || 0) >= 80){
+          ctl.lastMeterAt = meterNow;
           els.meterFill.style.width =
             Math.max(0, Math.min(100, Math.round(r * 320 * speechSettings.sensitivity))) + "%";
+        }
         if (ctl.state === "listening"){
           if (r > ctl.windowPeak) ctl.windowPeak = r;
           var now = Date.now();
@@ -3949,17 +4336,21 @@ async function startMicTest(){
     "The level bar must move while you speak.");
   var data = new Float32Array(analyser.fftSize);
   var fill = $("micLevelFill"), label = $("micLevelText");
-  function loop(){
+  var lastLoopAt = 0, lastLabel = "";
+  function loop(ts){
     if (!micTest.analyser) return;
+    if (ts && ts - lastLoopAt < 33){ micTest.raf = requestAnimationFrame(loop); return; }
+    lastLoopAt = ts || 0;
     micTest.analyser.getFloatTimeDomainData(data);
     var r = rmsOf(data);
     if (r > micTest.peak) micTest.peak = r;
     var pct = Math.max(0, Math.min(100, Math.round(r * 320 * speechSettings.sensitivity)));
     if (fill) fill.style.width = pct + "%";
     var scaled = r * speechSettings.sensitivity;
-    if (label) label.textContent = scaled < 0.004 ? "Silent" :
+    var labelText = scaled < 0.004 ? "Silent" :
       scaled < 0.02 ? "Very quiet — speak closer, or raise Mic Sensitivity below" :
       scaled < 0.12 ? "Good level ✓" : "Loud — a little further from the mic is fine";
+    if (label && labelText !== lastLabel){ lastLabel = labelText; label.textContent = labelText; }
     if (scaled > 0.02 && !micTest.heard){
       micTest.heard = true;
       setMicStatus("<b>Microphone working ✓</b> Your voice is coming through clearly. " +
@@ -4105,9 +4496,17 @@ function scoreHTML(a, title){
     return "<div class='scorecell'><div class='v'>" + v + "</div><div class='k'>" + k + "</div>" +
       (score !== null ? "<div class='bar'><i style='width:" + Math.max(0,Math.min(100,score)) + "%'></i></div>" : "") + "</div>";
   }
+  var ringOff = Math.round(326.7 * (1 - Math.max(0, Math.min(100, a.total)) / 100));
   return "<div style='margin-top:18px'><h3>" + esc(title || "Your Speaking Score") + "</h3>" +
-    "<div class='score-big " + cls + "'>" + a.total + " / 100</div>" +
-    "<p class='muted' style='margin:4px 0 0'>" + verdict + "</p>" +
+    "<div class='score-hero'><div class='score-ring' style='--off:" + ringOff + "'>" +
+    "<svg viewBox='0 0 120 120' aria-hidden='true'><defs><linearGradient id='ringGrad' x1='0' y1='0' x2='1' y2='1'>" +
+    "<stop offset='0%' stop-color='#2dd4bf'/><stop offset='60%' stop-color='#22c55e'/>" +
+    "<stop offset='100%' stop-color='#38bdf8'/></linearGradient></defs>" +
+    "<circle class='ring-bg' cx='60' cy='60' r='52'/>" +
+    "<circle class='ring-fg' cx='60' cy='60' r='52'/></svg>" +
+    "<div class='ring-num " + cls + "'><span><span class='score-num' data-target='" + a.total + "'>0</span>" +
+    "<small>/ 100</small></span></div></div>" +
+    "<p class='muted' style='margin:0;flex:1 1 220px;font-size:18px'>" + verdict + "</p></div>" +
     "<div class='scoregrid'>" +
       cell("Fluency (words per minute)", a.wpm || "—", a.fluency) +
       cell("Vocabulary range (unique words)", a.unique, a.vocabScore) +
@@ -4138,28 +4537,87 @@ function renderHistory(){
       "<span>" + h.words + " words · " + esc(h.date) + "</span></div>";
   }).join("");
 }
+/* Animated score count-up wherever a score lands. */
+function animateScoreNums(root){
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll(".score-num:not(.counted)").forEach(function(el){
+    el.classList.add("counted");
+    var target = +el.getAttribute("data-target") || 0;
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){
+      el.textContent = target; return;
+    }
+    var t0 = performance.now(), dur = 750;
+    (function step(now){
+      var k = Math.min(1, (now - t0) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+if (window.MutationObserver){
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(n){
+        if (n.nodeType === 1) animateScoreNums(n.parentNode || n);
+      });
+    });
+  }).observe(document.body, { childList:true, subtree:true });
+}
 </script>
 <script>
 "use strict";
 /* ================= TABS ================= */
 var VIEWS = ["dashboard","speak","stories","vocabulary","dictionary","picture","news","cold","client","timer","update"];
+var viewInited = {};
+function ensureViewInit(name){
+  if (viewInited[name]) return;
+  viewInited[name] = true;
+  if (name === "stories"){ renderStoryList(); renderStory(); }
+  else if (name === "vocabulary"){
+    applyVocabFilter();
+    $("vocabBest").textContent = state.vocabBest ? state.vocabBest + "%" : "—";
+  }
+  else if (name === "picture"){ if (!currentScene) generateScene(); }
+  else if (name === "cold"){ renderCold(); }
+}
 function showView(name){
   document.querySelectorAll("#tabs button").forEach(function(b){
-    b.classList.toggle("active", b.getAttribute("data-view") === name);
+    var on = b.getAttribute("data-view") === name;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
   });
   VIEWS.forEach(function(v){ $("view-" + v).classList.toggle("active", v === name); });
-  window.scrollTo({top:0, behavior:"smooth"});
+  window.scrollTo(0, 0);
+  ensureViewInit(name);
   if (name === "news" && !newsLoaded) loadNews();
-  /* Preload/warm the built-in speech model before the first sentence is spoken. */
+  /* Warm the speech model after the screen has painted, so navigation
+     itself is always instant. */
   if (name === "speak" || name === "client" || name === "cold" ||
-      name === "picture" || name === "stories") warmModel();
+      name === "picture" || name === "stories")
+    setTimeout(warmModel, 60);
   /* Never leave a live conversation microphone running on another screen. */
   if (name !== "client" && liveConv.client && liveConv.client.active) liveConv.client.end();
   if (name !== "cold" && liveConv.cold && liveConv.cold.active) liveConv.cold.end();
 }
 document.querySelectorAll("#tabs button").forEach(function(b){
-  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+  b.addEventListener("click", function(){
+    showView(b.getAttribute("data-view"));
+    var aside = document.querySelector("aside");
+    if (aside) aside.classList.remove("nav-open");
+    var toggle = $("navToggle");
+    if (toggle){ toggle.setAttribute("aria-expanded", "false"); toggle.textContent = "Menu"; }
+  });
 });
+(function initNavToggle(){
+  var toggle = $("navToggle"), aside = document.querySelector("aside");
+  if (!toggle || !aside) return;
+  toggle.addEventListener("click", function(){
+    var open = aside.classList.toggle("nav-open");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.textContent = open ? "Close" : "Menu";
+  });
+})();
 
 /* ================= DASHBOARD ================= */
 function sentenceCard(text){
@@ -4185,6 +4643,23 @@ function renderStats(){
   $("stPct").textContent = pct + "%";
   $("pfill").style.width = pct + "%";
   $("plabelMid").textContent = done + " of 90 days completed";
+  /* XP / level / streak — derived only from real saved progress. */
+  var xp = done * 100 + state.speakHistory.reduce(function(a,h){ return a + (h.score || 0); }, 0);
+  var level = Math.floor(xp / 500) + 1, into = xp % 500;
+  var sorted = state.completed.slice().sort(function(a,b){ return a - b; });
+  var best = 0, run = 0, prev = -10;
+  sorted.forEach(function(d){ run = (d === prev + 1) ? run + 1 : 1; prev = d;
+    if (run > best) best = run; });
+  var lvlEl = $("xpLevel");
+  if (lvlEl){
+    lvlEl.innerHTML = "LVL<br>" + level;
+    lvlEl.style.setProperty("--xp", Math.round(into / 5));
+    $("xpTitle").textContent = "Level " + level + " Speaker";
+    $("xpFill").style.width = Math.round(into / 5) + "%";
+    $("xpText").textContent = xp + " XP · " + (500 - into) +
+      " XP to Level " + (level + 1) + " — complete days (+100 XP) and speaking sessions.";
+    $("streakText").textContent = "Best streak: " + best + (best === 1 ? " day" : " days");
+  }
 }
 function updateCompleteBtn(){
   var done = state.completed.indexOf(viewDay) >= 0;
@@ -4235,8 +4710,21 @@ function renderToday(){
   updateCompleteBtn();
   renderStats();
 }
+var roadmapBuilt = false;
 function renderRoadmap(){
-  var box = $("roadmap"); box.innerHTML = "";
+  var box = $("roadmap");
+  if (roadmapBuilt){
+    box.querySelectorAll(".grid button[data-day]").forEach(function(b){
+      var dayNum = +b.getAttribute("data-day");
+      var done = state.completed.indexOf(dayNum) >= 0;
+      b.className = (done ? "done" : "") + (dayNum === viewDay ? " today" : "");
+      var small = b.querySelector("small");
+      if (small) small.textContent = done ? "done ✓" :
+        DAYS[dayNum-1].title.split("—")[0].split(" ").slice(0,2).join(" ");
+    });
+    return;
+  }
+  box.innerHTML = "";
   MONTHS.forEach(function(m, mi){
     var head = document.createElement("div"); head.className = "monthhead";
     head.innerHTML = "<span class='badge " + m.cls + "'>Month " + (mi+1) + "</span><h3>" +
@@ -4250,6 +4738,7 @@ function renderRoadmap(){
         b.className = (done ? "done" : "") + (dayNum === viewDay ? " today" : "");
         b.innerHTML = dayNum + "<small>" + (done ? "done ✓" :
           esc(DAYS[dayNum-1].title.split("—")[0].split(" ").slice(0,2).join(" "))) + "</small>";
+        b.setAttribute("data-day", dayNum);
         b.title = "Day " + dayNum + ": " + DAYS[dayNum-1].title;
         b.addEventListener("click", function(){
           viewDay = dayNum; state.currentDay = dayNum; save();
@@ -4260,6 +4749,7 @@ function renderRoadmap(){
     }
     box.appendChild(grid);
   });
+  roadmapBuilt = true;
 }
 $("completeBtn").addEventListener("click", function(){
   var i = state.completed.indexOf(viewDay);
@@ -4290,6 +4780,16 @@ $("speakListen").addEventListener("click", function(){
 });
 $("speakTimerBtn").addEventListener("click", function(){
   setTimer(2, "2-Minute Speaking — " + DAYS[viewDay-1].title); showView("timer"); startTimer();
+});
+document.querySelectorAll(".qtile[data-go]").forEach(function(tile){
+  tile.addEventListener("click", function(){
+    showView(tile.getAttribute("data-go"));
+    var target = tile.getAttribute("data-scroll");
+    if (target) setTimeout(function(){
+      var el = $(target);
+      if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    }, 90);
+  });
 });
 $("goSpeakScore").addEventListener("click", function(){
   setTopic("Talk for two minutes about: " + DAYS[viewDay-1].title);
@@ -4396,7 +4896,7 @@ $("speakStart").addEventListener("click", function(){
   var ok = startLive({
     box:$("liveTranscript"), meta:$("liveMeta"),
     onDone:function(text, seconds, err){
-      $("speakStart").disabled = false; $("speakStop").disabled = true;
+      $("speakStart").disabled = false; $("speakStop").disabled = true; $("speakStop").textContent = "Stop & Get Score";
       if (!text){
         $("liveMeta").innerHTML = "<b>" + esc(err || "Nothing was heard. Test your microphone above, then try again.") + "</b>";
         return;
@@ -4407,14 +4907,15 @@ $("speakStart").addEventListener("click", function(){
       recordSpeakScore(a, currentTopic.slice(0,42));
     }
   });
-  if (ok){ $("speakStart").disabled = true; $("speakStop").disabled = false; }
+  if (ok){ $("speakStart").disabled = true; $("speakStop").disabled = false; $("speakStop").textContent = "Stop & Get Score"; }
 });
-$("speakStop").addEventListener("click", function(){ stopLive(false); });
+$("speakStop").addEventListener("click", function(){ var b = $("speakStop"); b.disabled = true; b.textContent = "Writing your last words…"; stopLive(false); });
 $("speakClear").addEventListener("click", function(){
   stopLive(true);
   $("liveTranscript").innerHTML = "";
   $("speakResult").innerHTML = "";
   $("speakStart").disabled = false; $("speakStop").disabled = true;
+  $("speakStop").textContent = "Stop & Get Score";
   $("liveMeta").textContent = "Aim for 60–120 seconds. Speak in full sentences and do not stop for small mistakes.";
 });
 </script>
@@ -4493,7 +4994,7 @@ function renderStory(){
     var ok = startLive({
       box:$("storyTranscript"), meta:$("storyMeta"),
       onDone:function(text, seconds, err){
-        $("storyReadStart").disabled = false; $("storyReadStop").disabled = true;
+        $("storyReadStart").disabled = false; $("storyReadStop").disabled = true; $("storyReadStop").textContent = "Stop & Get Accuracy";
         if (!text){
           $("storyResult").innerHTML = "<div class='note'><b>" + esc(err || "Nothing was heard. Test your microphone in Speak & Score, then try again.") + "</b></div>";
           return;
@@ -4509,7 +5010,7 @@ function renderStory(){
           return arr.indexOf(w) === i && normWords(text).indexOf(w) < 0 && w.length > 3;
         }).slice(0,10);
         $("storyResult").innerHTML =
-          "<div style='margin-top:16px'><div class='score-big " + cls + "'>" + acc + "% reading accuracy</div>" +
+           "<div style='margin-top:16px'><div class='score-big " + cls + "'><span class='score-num' data-target='" + acc + "'>0</span>% reading accuracy</div>" +
           "<p class='muted'>" + msg + " You read " + a.words + " words in " + seconds +
           " seconds (" + a.wpm + " words per minute).</p>" +
           (missed.length ? "<b>Words to practise:</b><div class='chips'>" +
@@ -4517,10 +5018,10 @@ function renderStory(){
           "</div>";
       }
     });
-    if (ok){ $("storyReadStart").disabled = true; $("storyReadStop").disabled = false; }
+    if (ok){ $("storyReadStart").disabled = true; $("storyReadStop").disabled = false; $("storyReadStop").textContent = "Stop & Get Accuracy"; }
   });
-  $("storyReadStop").addEventListener("click", function(){ stopLive(false); });
-  if (typeof syncSpeakButtons === "function") syncSpeakButtons();
+  $("storyReadStop").addEventListener("click", function(){ var b = $("storyReadStop"); b.disabled = true; b.textContent = "Writing your last words…"; stopLive(false); });
+  if (typeof syncSpeakButtons === "function") syncSpeakButtons(true);
   var answered = {}, correct = 0;
   document.querySelectorAll("#storyDetail .opt").forEach(function(btn){
     btn.addEventListener("click", function(){
@@ -4603,7 +5104,11 @@ function renderVocabGrid(){
     $("vocabGrid").appendChild(b);
   });
 }
-$("vocabSearch").addEventListener("input", renderVocabGrid);
+var vocabSearchTimer = 0;
+$("vocabSearch").addEventListener("input", function(){
+  clearTimeout(vocabSearchTimer);
+  vocabSearchTimer = setTimeout(renderVocabGrid, 130);
+});
 /* vocabulary test */
 var vtest = null;
 $("startVocabTest").addEventListener("click", function(){
@@ -4948,7 +5453,7 @@ $("picStart").addEventListener("click", function(){
   var ok = startLive({
     box:$("picTranscript"), meta:$("picMeta"),
     onDone:function(text, seconds, err){
-      $("picStart").disabled = false; $("picStop").disabled = true;
+      $("picStart").disabled = false; $("picStop").disabled = true; $("picStop").textContent = "Stop & Get Score";
       if (!text){
         $("picResult").innerHTML = "<div class='note'><b>" + esc(err || "Nothing was heard. Test your microphone in Speak & Score, then try again.") + "</b></div>";
         return;
@@ -4965,7 +5470,7 @@ $("picStart").addEventListener("click", function(){
       var cls = total >= 75 ? "good" : (total >= 50 ? "mid" : "low");
       $("picResult").innerHTML =
         "<div style='margin-top:16px'><h3>Picture Talk Score</h3>" +
-        "<div class='score-big " + cls + "'>" + total + " / 100</div>" +
+        "<div class='score-big " + cls + "'><span class='score-num' data-target='" + total + "'>0</span> / 100</div>" +
         "<p class='muted'>Scene coverage: <b>" + coverage + "%</b> (" + hit.length + " of " +
         currentScene.keywords.length + " details) · Speaking quality: <b>" + a.total + "/100</b> · " +
         a.words + " words in " + a.sentences + " sentences.</p>" +
@@ -4982,14 +5487,17 @@ $("picStart").addEventListener("click", function(){
       recordSpeakScore({ total:total, words:a.words }, "Picture Talk: " + currentScene.setting.id);
     }
   });
-  if (ok){ $("picStart").disabled = true; $("picStop").disabled = false; }
+  if (ok){ $("picStart").disabled = true; $("picStop").disabled = false; $("picStop").textContent = "Stop & Get Score"; }
 });
-$("picStop").addEventListener("click", function(){ stopLive(false); });
+$("picStop").addEventListener("click", function(){ var b = $("picStop"); b.disabled = true; b.textContent = "Writing your last words…"; stopLive(false); });
 $("picClear").addEventListener("click", function(){
   stopLive(true);
   $("picTranscript").innerHTML = "";
+  $("picTranscript").classList.remove("is-empty");
   $("picResult").innerHTML = "";
   $("picStart").disabled = false; $("picStop").disabled = true;
+  $("picStop").textContent = "Stop & Get Score";
+  $("picMeta").textContent = "Press Start Describing and talk about the scene. Your words will be written live.";
 });
 
 /* ================= TECH NEWS ================= */
@@ -5072,7 +5580,7 @@ $("newsStart").addEventListener("click", function(){
   var ok = startLive({
     box:$("newsTranscript"), meta:$("newsMeta"),
     onDone:function(text, seconds, err){
-      $("newsStart").disabled = false; $("newsStop").disabled = true;
+      $("newsStart").disabled = false; $("newsStop").disabled = true; $("newsStop").textContent = "Stop & Get Score";
       if (!text){
         $("newsResult").innerHTML = "<div class='note'><b>" + esc(err || "Nothing was heard. Test your microphone in Speak & Score, then try again.") + "</b></div>";
         return;
@@ -5087,9 +5595,9 @@ $("newsStart").addEventListener("click", function(){
       recordSpeakScore(a, "Tech News speaking");
     }
   });
-  if (ok){ $("newsStart").disabled = true; $("newsStop").disabled = false; }
+  if (ok){ $("newsStart").disabled = true; $("newsStop").disabled = false; $("newsStop").textContent = "Stop & Get Score"; }
 });
-$("newsStop").addEventListener("click", function(){ stopLive(false); });
+$("newsStop").addEventListener("click", function(){ var b = $("newsStop"); b.disabled = true; b.textContent = "Writing your last words…"; stopLive(false); });
 </script>
 <script>
 "use strict";
@@ -5322,7 +5830,7 @@ $("coldEndCall").addEventListener("click", function(){
   if (!tips.length) tips.push("Complete call structure. Now practise the same call with a different business type.");
   $("coldResult").innerHTML =
     "<div style='margin-top:16px'><h3>Simulated Call Score — " + esc(coldScenario.name) + "</h3>" +
-    "<div class='score-big " + cls + "'>" + total + " / 100</div>" +
+    "<div class='score-big " + cls + "'><span class='score-num' data-target='" + total + "'>0</span> / 100</div>" +
     "<div class='scoregrid'>" +
     "<div class='scorecell'><div class='v'>" + confidence + "</div><div class='k'>Confidence</div><div class='bar'><i style='width:" + confidence + "%'></i></div></div>" +
     "<div class='scorecell'><div class='v'>" + fluency + "</div><div class='k'>Fluency</div><div class='bar'><i style='width:" + fluency + "%'></i></div></div>" +
@@ -5486,7 +5994,7 @@ $("endClient").addEventListener("click", function(){
   if (!tips.length) tips.push("Complete structure. Try the Tough difficulty next for a harder warm-up.");
   $("clientResult").innerHTML =
     "<div style='margin-top:16px'><h3>Warm-Up Score — " + esc(c.name) + " (" + esc(c.difficulty) + " client)</h3>" +
-    "<div class='score-big " + cls + "'>" + score + " / 100</div>" +
+    "<div class='score-big " + cls + "'><span class='score-num' data-target='" + score + "'>0</span> / 100</div>" +
     "<p class='muted'>" + verdict + " You spoke " + c.words + " words across " + c.turns + " replies.</p>" +
     row("Explained the benefit (customers / results)", c.benefit) +
     row("Mentioned the price clearly", c.price) +
@@ -5502,14 +6010,12 @@ $("endClient").addEventListener("click", function(){
 /* ================= INIT ================= */
 setTopic(currentTopic);
 renderToday();
-renderRoadmap();
 renderHistory();
-renderStoryList();
-renderStory();
-applyVocabFilter();
-$("vocabBest").textContent = state.vocabBest ? state.vocabBest + "%" : "—";
-generateScene();
-renderCold();
+/* Heavy screens (stories, vocabulary grid, scene, cold script, roadmap)
+   initialise lazily on first open / idle — first paint stays instant. */
+if (window.requestIdleCallback)
+  requestIdleCallback(function(){ renderRoadmap(); }, { timeout: 1500 });
+else setTimeout(renderRoadmap, 400);
 setTimer(20, "Guided Lesson");
 $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
   { weekday:"long", day:"numeric", month:"long", year:"numeric" });
@@ -5518,7 +6024,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.6.0";
+  var FALLBACK_VERSION = "1.7.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
