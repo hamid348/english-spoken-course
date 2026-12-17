@@ -532,7 +532,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 <body>
 <div class="layout">
 <aside>
-  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v2.0.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v2.1.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
   <nav class="tabs" id="tabs">
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="speak">Speak &amp; Score</button>
@@ -547,7 +547,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v2.0.0</div>
+  <div class="version" id="sideVersion">v2.1.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -611,7 +611,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v2.0.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v2.1.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -727,14 +727,17 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
             <span>Online Fast Mode (recommended) — real-time, free</span>
           </label>
           <p class="muted" style="margin:8px 0 0">Your voice is written by a big online
-             Whisper model (<b>whisper-large-v3-turbo</b> on Groq). The <b>same free key</b> also
+             Whisper model on Groq. The <b>same free key</b> also
              powers the <b>AI Client Brain</b> in Client Role Play and Cold Calling
-             with Coach corrections after every reply. The brain automatically
-             uses the best model your free account can access
-             (<b>gpt-oss-120b</b>, then <b>llama-3.3-70b</b>, then faster
-             fallbacks) — if one model is unavailable it switches by itself,
-             in the same reply, and remembers the model that works.
-             It is much faster and
+             with Coach corrections after every reply. The app now
+             <b>checks your own Groq account</b> and automatically picks the best
+             models that account can actually use — the best Whisper model for
+             writing your words and the best chat model
+             (<b>gpt-oss-120b</b> or <b>llama-3.3-70b</b> when available, then
+             faster fallbacks) for the AI client and Coach. No model name is
+             guessed: if your key is invalid or deleted, the test below says so
+             clearly instead of silently using the weaker offline model.
+             Online writing is much faster and
              understands accents much better than the small model inside the app.
              Words appear about <b>1 second</b> after each short piece of speech.
              The free plan is enough for daily practice.</p>
@@ -742,7 +745,9 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
             <li>Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com/keys</a> and sign in (free account).</li>
             <li>Press <b>Create API Key</b>, give it any name, and copy the key.</li>
             <li>Paste the key in the box below. It saves by itself on this device only.</li>
-            <li>Press <b>Test Online Mode</b>. If it says success, start speaking anywhere in the app.</li>
+            <li>Press <b>Test Online Mode</b>. It checks your account, picks the best
+                writing + AI models for you, and shows their names. If it says
+                success, start speaking anywhere in the app.</li>
           </ol>
           <label for="groqKey" style="display:block;font-weight:700">Your free Groq API key</label>
           <div class="keyrow">
@@ -755,6 +760,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
             <button type="button" class="btn danger" id="groqKeyRemove">Remove Key</button>
           </div>
           <p class="statusline" id="onlineStatus" role="status">Online Fast Mode is off. The built-in offline model is used.</p>
+          <p class="speech-diag muted" id="groqDiag">Online diagnostics: no key saved yet. Paste your free key and press Test Online Mode — the app will check your account and pick the best models automatically.</p>
           <p class="muted small" style="margin-bottom:0"><b>Privacy:</b> your key is saved
              <b>only on this device</b> (in this app/browser storage) and is sent only to
              Groq. In Online Fast Mode, short pieces of your voice audio are sent to Groq
@@ -1228,7 +1234,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v2.0.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v2.1.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -1249,7 +1255,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v2.0.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v2.1.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1874,7 +1880,25 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT (v2.0.0) =================
+/* ================= SPEECH-TO-TEXT (v2.1.0) =================
+   v2.1.0 — AUTO-DISCOVERY (user test: every guessed AI model failed,
+   the offline partner answered, and offline Whisper wrote wrong words
+   like "I will charge Ejo 15,000 rupees Please, Hament. and"): the app
+   now asks Groq which models THIS account can use (GET /models) on
+   Test Online Mode and on first AI/transcription use, auto-picks the
+   best chat model (gpt-oss-120b > llama-3.3-70b > gpt-oss-20b >
+   llama-3.1-8b > any llama/qwen/gpt-oss chat model, excluding
+   whisper/guard/tts) and the best Whisper model (large-v3-turbo >
+   large-v3 > distil-whisper), saves the choices, and shows both names
+   in the AI pill, test result and diagnostics (key status with last 4
+   only, chat model, writing model, last error code + message). A 401
+   is reported plainly — "Key is invalid/deleted — create a new key" —
+   with specific 403/429 messages, instead of silently writing wrong
+   offline words. Online Whisper gets vocabulary biasing — social media
+   management, rupees, package, benefit, client names), language en,
+   one retry per segment, and a model error re-checks the account list
+   and retries with the newly picked model; any final online failure
+   shows its exact error before the offline model writes the piece.
    v2.0.0 — BETTER AI MODEL + NO DUPLICATE SENDS + FASTER: the AI brain
    no longer dies on a single model name (user test: "Groq error 404",
    offline partner answered, and the same reply was sent twice). Chat
@@ -2010,20 +2034,35 @@ try {
 function saveSpeechSettings(){
   try { localStorage.setItem(SPEECH_KEY, JSON.stringify(speechSettings)); } catch(e){}
 }
-/* Online Fast Mode (Groq whisper-large-v3-turbo, free tier). The key is
-   the user's own, stored ONLY in localStorage on this device, and sent
-   only to api.groq.com in the Authorization header. */
+/* Online Fast Mode (Groq, free tier). The key is the user's own, stored
+   ONLY in localStorage on this device, and sent only to api.groq.com in
+   the Authorization header.
+   v2.1.0 AUTO-DISCOVERY: model names are no longer guessed. On Test
+   Online Mode and on the first AI/transcription use of each session the
+   app asks Groq which models THIS account can actually use
+   (GET /openai/v1/models), auto-picks the best chat model and the best
+   Whisper transcription model from that real list, saves the choices,
+   and shows them in the AI pill, the test result and the diagnostics
+   panel. A 401 means the saved key is invalid/deleted (the user may
+   have deleted the old key that is still saved in the app) and is
+   reported in plain words instead of silently falling back to the
+   weaker offline model, whose wrong words caused this fix. */
 var GROQ_KEY_STORAGE = "english-groq-api-key-v1";
 var GROQ_ENABLED_STORAGE = "english-online-fast-mode-v1";
 var GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 var GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
-var GROQ_MODEL = "whisper-large-v3-turbo";
-/* AI Client Brain (v2.0.0): same free user key, Groq chat completions.
-   Model fallback chain, best first. A model name can 404 on some free
-   accounts (not enabled / renamed / retired), so no single name is
-   trusted: on a 404/400 model error the next model is tried at once,
-   in the same turn, and whichever model answers is remembered on this
-   device and tried first next time (fast, no repeated 404s). */
+var GROQ_MODEL = "whisper-large-v3-turbo"; /* default until discovery runs */
+var GROQ_TRANSCRIBE_MODELS = ["whisper-large-v3-turbo", "whisper-large-v3",
+                              "distil-whisper-large-v3-en"];
+var GROQ_TRANSCRIBE_MODEL_STORAGE = "english-groq-transcribe-model-v1";
+var groqTranscribeModel = "";
+try {
+  groqTranscribeModel = localStorage.getItem(GROQ_TRANSCRIBE_MODEL_STORAGE) || "";
+} catch(e){}
+/* AI Client Brain: same free user key, Groq chat completions. This static
+   chain is only a fallback for when the account model list cannot be
+   fetched (network); after discovery, only models the account really
+   has are tried, best first. */
 var GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 var GROQ_CHAT_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile",
                         "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
@@ -2033,31 +2072,394 @@ var GROQ_CHAT_MODEL_STORAGE = "english-groq-chat-model-v1";
 var groqChatWorkingModel = "";
 try {
   var savedChatModel = localStorage.getItem(GROQ_CHAT_MODEL_STORAGE) || "";
-  if (GROQ_CHAT_MODELS.indexOf(savedChatModel) >= 0)
+  if (savedChatModel && !/whisper|guard|tts/i.test(savedChatModel))
     groqChatWorkingModel = savedChatModel;
 } catch(e){}
+var GROQ_DISCOVERY_STORAGE = "english-groq-discovery-v1";
+function freshGroqDiscovery(){
+  return { fingerprint:"", keyStatus:"not tested", chatModel:"",
+    transcribeModel:"", chatModels:[], transcribeModels:[],
+    availableCount:0, lastErrorCode:"", lastErrorMessage:"", checkedAt:0 };
+}
+var groqDiscovery = freshGroqDiscovery();
+var groqDiscoveryPromise = null, groqDiscoveryPromiseKey = "";
+var groqDiscoverySessionKey = "", groqDiscoverySessionError = null;
 function shortModelName(model){
   return String(model || "").split("/").pop();
 }
+/* A fingerprint identifies WHICH key the saved choices belong to without
+   storing the key itself a second time. */
+function groqKeyFingerprint(key){
+  var k = String(key || ""), h = 5381;
+  for (var i = 0; i < k.length; i++)
+    h = ((h << 5) + h + k.charCodeAt(i)) >>> 0;
+  return k ? k.length + ":" + h.toString(36) : "";
+}
+function groqKeyLast4(){
+  var k = (typeof onlineSettings !== "undefined" && onlineSettings.key) || "";
+  return k ? "…" + k.slice(-4) : "";
+}
+function sanitizeGroqMessage(msg){
+  var text = String(msg || "").replace(/\s+/g, " ").trim();
+  var k = (typeof onlineSettings !== "undefined" && onlineSettings.key) || "";
+  if (k && text.indexOf(k) >= 0) text = text.split(k).join("[key hidden]");
+  return text.slice(0, 240);
+}
+function isChatModelId(id){
+  var low = String(id || "").toLowerCase();
+  if (/whisper|guard|tts|playai|orpheus|embed|moderation/.test(low))
+    return false;
+  return /llama|qwen|gpt-oss/.test(low);
+}
+function chatModelRank(id){
+  var low = String(id || "").toLowerCase();
+  if (/gpt-oss-120b/.test(low)) return 0;
+  if (/llama-3\.3-70b/.test(low)) return 1;
+  if (/gpt-oss-20b/.test(low)) return 2;
+  if (/llama-3\.1-8b/.test(low)) return 3;
+  return 4;
+}
+function modelSizeB(id){
+  var m = String(id || "").toLowerCase().match(/(\d+(?:\.\d+)?)b\b/);
+  return m ? parseFloat(m[1]) : 0;
+}
+function sortChatModels(ids){
+  var seen = {}, list = [];
+  (ids || []).forEach(function(id){
+    if (id && isChatModelId(id) && !seen[id]){ seen[id] = 1; list.push(id); }
+  });
+  return list.sort(function(a, b){
+    return chatModelRank(a) - chatModelRank(b) ||
+      modelSizeB(b) - modelSizeB(a) || String(a).localeCompare(String(b));
+  });
+}
+function transcribeModelRank(id){
+  var low = String(id || "").toLowerCase();
+  if (low === "whisper-large-v3-turbo" ||
+      /whisper-large-v3-turbo$/.test(low)) return 0;
+  if (/whisper-large-v3$/.test(low)) return 1;
+  if (/distil-whisper/.test(low)) return 2;
+  if (/whisper/.test(low)) return 3;
+  return 9;
+}
+function sortTranscribeModels(ids){
+  var seen = {}, list = [];
+  (ids || []).forEach(function(id){
+    if (id && transcribeModelRank(id) < 9 && !seen[id]){
+      seen[id] = 1; list.push(id);
+    }
+  });
+  return list.sort(function(a, b){
+    return transcribeModelRank(a) - transcribeModelRank(b) ||
+      String(a).localeCompare(String(b));
+  });
+}
+function currentTranscribeModel(){
+  return groqTranscribeModel || GROQ_MODEL;
+}
+function groqDiscoveryForCurrentKey(){
+  var k = (typeof onlineSettings !== "undefined" && onlineSettings.key) || "";
+  return !!(k && groqDiscovery.fingerprint === groqKeyFingerprint(k));
+}
+function groqKeyInvalid(){
+  return groqDiscoveryForCurrentKey() &&
+    groqDiscovery.keyStatus === "invalid";
+}
+function saveGroqDiscovery(){
+  try {
+    if (groqDiscoveryForCurrentKey())
+      localStorage.setItem(GROQ_DISCOVERY_STORAGE,
+        JSON.stringify(groqDiscovery));
+  } catch(e){}
+}
+function renderGroqDiag(){
+  var el = $("groqDiag");
+  if (!el) return;
+  var k = (typeof onlineSettings !== "undefined" && onlineSettings.key) || "";
+  if (!k){
+    el.textContent = "Online diagnostics: no key saved yet. Paste your " +
+      "free key and press Test Online Mode — the app will check your " +
+      "account and pick the best models automatically.";
+    return;
+  }
+  var checked = groqDiscoveryForCurrentKey() && groqDiscovery.checkedAt;
+  var status = groqDiscoveryForCurrentKey() ? groqDiscovery.keyStatus :
+    "not tested";
+  var keyLabel = status === "valid" ? "valid" :
+    status === "invalid" ? "INVALID / DELETED" :
+    status === "refused" ? "refused by Groq (403)" :
+    status === "rate-limited" ? "free-plan limit right now (429)" :
+    "not tested yet";
+  var chat = groqChatWorkingModel ||
+    (checked ? "" : "");
+  var chatLabel = chat ? shortModelName(chat) +
+      (checked ? "" : " (saved — re-checks on first use)") :
+    checked ? "none available on this account" :
+    "auto-check on Test / first AI reply";
+  var writingLabel = groqTranscribeModel ?
+      shortModelName(groqTranscribeModel) +
+        (checked ? "" : " (saved — re-checks on first use)") :
+    checked ? "none available on this account" :
+    "auto-check on Test / first online speaking";
+  var text = "Online diagnostics: Key: " + keyLabel + " (" +
+    groqKeyLast4() + ") · Chat model: " + chatLabel +
+    " · Writing (transcription) model: " + writingLabel +
+    (checked && groqDiscovery.availableCount ?
+      " · Models on your account: " + groqDiscovery.availableCount : "") +
+    " · Last error: " +
+    (groqDiscoveryForCurrentKey() && groqDiscovery.lastErrorMessage ?
+      (groqDiscovery.lastErrorCode || "error") + " — " +
+        groqDiscovery.lastErrorMessage : "none");
+  if (el.textContent !== text) el.textContent = text;
+}
 function rememberChatModel(model){
   groqChatWorkingModel = model || "";
+  groqDiscovery.chatModel = groqChatWorkingModel;
   try {
     if (model) localStorage.setItem(GROQ_CHAT_MODEL_STORAGE, model);
     else localStorage.removeItem(GROQ_CHAT_MODEL_STORAGE);
   } catch(e){}
+  saveGroqDiscovery();
+  renderGroqDiag();
 }
-/* Remembered working model first, then the rest of the chain in order. */
+function rememberTranscribeModel(model){
+  groqTranscribeModel = model || "";
+  groqDiscovery.transcribeModel = groqTranscribeModel;
+  try {
+    if (model) localStorage.setItem(GROQ_TRANSCRIBE_MODEL_STORAGE, model);
+    else localStorage.removeItem(GROQ_TRANSCRIBE_MODEL_STORAGE);
+  } catch(e){}
+  saveGroqDiscovery();
+  renderGroqDiag();
+}
+function recordGroqError(status, message){
+  var k = (typeof onlineSettings !== "undefined" && onlineSettings.key) || "";
+  if (!k) return;
+  groqDiscovery.fingerprint = groqKeyFingerprint(k);
+  groqDiscovery.lastErrorCode = status || "network";
+  groqDiscovery.lastErrorMessage = sanitizeGroqMessage(message) ||
+    ("Groq error " + (status || "network"));
+  if (status === 401) groqDiscovery.keyStatus = "invalid";
+  else if (status === 403) groqDiscovery.keyStatus = "refused";
+  else if (status === 429) groqDiscovery.keyStatus = "rate-limited";
+  saveGroqDiscovery();
+  renderGroqDiag();
+  if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
+}
+function clearGroqError(){
+  var k = (typeof onlineSettings !== "undefined" && onlineSettings.key) || "";
+  if (!k) return;
+  if (groqDiscoveryForCurrentKey() && !groqDiscovery.lastErrorMessage &&
+      groqDiscovery.keyStatus === "valid") return;
+  groqDiscovery.fingerprint = groqKeyFingerprint(k);
+  groqDiscovery.keyStatus = "valid";
+  groqDiscovery.lastErrorCode = "";
+  groqDiscovery.lastErrorMessage = "";
+  saveGroqDiscovery();
+  renderGroqDiag();
+}
+function resetGroqDiscovery(){
+  groqDiscovery = freshGroqDiscovery();
+  groqDiscoveryPromise = null;
+  groqDiscoveryPromiseKey = "";
+  groqDiscoverySessionKey = "";
+  groqDiscoverySessionError = null;
+  groqChatWorkingModel = "";
+  groqTranscribeModel = "";
+  try {
+    localStorage.removeItem(GROQ_CHAT_MODEL_STORAGE);
+    localStorage.removeItem(GROQ_TRANSCRIBE_MODEL_STORAGE);
+    localStorage.removeItem(GROQ_DISCOVERY_STORAGE);
+  } catch(e){}
+  renderGroqDiag();
+  if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
+  if (typeof renderSpeechDiag === "function") renderSpeechDiag();
+}
+/* After discovery, ONLY models this account really has are tried (best
+   first, remembered working model first). Before discovery, the static
+   fallback chain is used. */
 function groqChatModelOrder(){
+  if (groqDiscoveryForCurrentKey() && groqDiscovery.checkedAt &&
+      groqDiscovery.keyStatus === "valid"){
+    var discovered = sortChatModels(groqDiscovery.chatModels || []);
+    if (groqChatWorkingModel &&
+        discovered.indexOf(groqChatWorkingModel) >= 0){
+      discovered = [groqChatWorkingModel].concat(discovered.filter(
+        function(m){ return m !== groqChatWorkingModel; }));
+    }
+    return discovered;
+  }
   var order = groqChatWorkingModel ? [groqChatWorkingModel] : [];
   GROQ_CHAT_MODELS.forEach(function(m){
     if (order.indexOf(m) < 0) order.push(m);
   });
   return order;
 }
+/* Ask Groq which models this account can use and auto-pick the best
+   chat + transcription models. Runs on Test Online Mode (force) and on
+   the first AI/transcription use of each session; the result is cached
+   for the session and saved on this device. */
+async function discoverGroqModels(force){
+  var key = (typeof onlineSettings !== "undefined" &&
+    onlineSettings.key) || "";
+  if (!key){
+    var noKey = groqFail(0, "No Groq key saved");
+    noKey.noKey = true;
+    throw noKey;
+  }
+  var fp = groqKeyFingerprint(key);
+  if (!force && groqDiscoverySessionKey === fp){
+    if (groqDiscoverySessionError) throw groqDiscoverySessionError;
+    return groqDiscovery;
+  }
+  if (groqDiscoveryPromise && groqDiscoveryPromiseKey === fp)
+    return groqDiscoveryPromise;
+  groqDiscoveryPromiseKey = fp;
+  groqDiscoveryPromise = (async function(){
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timedOut = false;
+    var timer = ctrl ? setTimeout(function(){
+      timedOut = true; ctrl.abort();
+    }, 15000) : 0;
+    var res;
+    try {
+      res = await fetch(GROQ_MODELS_URL, {
+        method:"GET",
+        headers:{ "Authorization":"Bearer " + key },
+        signal: ctrl ? ctrl.signal : undefined
+      });
+    } catch(err){
+      var netFail = groqFail(0, timedOut ? "timeout" : "network");
+      netFail.timedOut = timedOut;
+      if (onlineSettings.key === key){
+        recordGroqError(0, timedOut ?
+          "Groq took too long to answer (timeout)" :
+          "Could not reach Groq — check internet");
+        groqDiscoverySessionKey = fp;
+        groqDiscoverySessionError = null;
+      }
+      throw netFail;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+    var data = null;
+    try { data = await res.json(); } catch(e){}
+    if (!res.ok){
+      var msg = data && data.error && data.error.message ?
+        String(data.error.message) : ("Groq error " + res.status);
+      var fail = groqFail(res.status, sanitizeGroqMessage(msg));
+      if (onlineSettings.key === key){
+        recordGroqError(res.status, msg);
+        groqDiscoverySessionKey = fp;
+        groqDiscoverySessionError =
+          (res.status === 401 || res.status === 403) ? fail : null;
+      }
+      throw fail;
+    }
+    var ids = [];
+    if (data && Array.isArray(data.data))
+      data.data.forEach(function(m){
+        if (m && m.id) ids.push(String(m.id));
+      });
+    if (!ids.length){
+      var emptyFail = groqFail(0, "Groq returned no model list");
+      if (onlineSettings.key === key){
+        recordGroqError(0, "Groq returned no model list for this key");
+        groqDiscoverySessionKey = fp;
+        groqDiscoverySessionError = null;
+      }
+      throw emptyFail;
+    }
+    var chatModels = sortChatModels(ids);
+    var transcribeModels = sortTranscribeModels(ids);
+    groqDiscovery = {
+      fingerprint: fp, keyStatus: "valid",
+      chatModel: chatModels[0] || "",
+      transcribeModel: transcribeModels[0] || "",
+      chatModels: chatModels, transcribeModels: transcribeModels,
+      availableCount: ids.length,
+      lastErrorCode: "", lastErrorMessage: "",
+      checkedAt: Date.now()
+    };
+    groqChatWorkingModel = groqDiscovery.chatModel;
+    groqTranscribeModel = groqDiscovery.transcribeModel;
+    try {
+      if (groqChatWorkingModel)
+        localStorage.setItem(GROQ_CHAT_MODEL_STORAGE, groqChatWorkingModel);
+      else localStorage.removeItem(GROQ_CHAT_MODEL_STORAGE);
+      if (groqTranscribeModel)
+        localStorage.setItem(GROQ_TRANSCRIBE_MODEL_STORAGE,
+          groqTranscribeModel);
+      else localStorage.removeItem(GROQ_TRANSCRIBE_MODEL_STORAGE);
+    } catch(e){}
+    saveGroqDiscovery();
+    groqDiscoverySessionKey = fp;
+    groqDiscoverySessionError = null;
+    renderGroqDiag();
+    if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
+    if (typeof renderSpeechDiag === "function") renderSpeechDiag();
+    if (typeof renderModelStatus === "function") renderModelStatus();
+    return groqDiscovery;
+  })();
+  try {
+    return await groqDiscoveryPromise;
+  } finally {
+    if (groqDiscoveryPromiseKey === fp) groqDiscoveryPromise = null;
+  }
+}
+/* First-use gate: discover once per session. An invalid/refused key
+   stops here with the real reason (no trying every model with a dead
+   key); a network/429 problem lets the caller try its saved/static
+   fallback, with the error already shown in diagnostics. */
+async function ensureGroqDiscovery(){
+  var key = (typeof onlineSettings !== "undefined" &&
+    onlineSettings.key) || "";
+  if (!key) return null;
+  var fp = groqKeyFingerprint(key);
+  if (groqDiscoverySessionKey === fp){
+    if (groqDiscoverySessionError) throw groqDiscoverySessionError;
+    return groqDiscovery;
+  }
+  try {
+    return await discoverGroqModels(false);
+  } catch(err){
+    if (err && (err.groqStatus === 401 || err.groqStatus === 403))
+      throw err;
+    return groqDiscovery;
+  }
+}
+function groqKeyProblemMessage(status){
+  if (status === 401)
+    return "Key is invalid/deleted — create a new key at " +
+      "console.groq.com/keys and paste it in the app (Speak & Score). " +
+      "The key saved in the app was not accepted by Groq.";
+  if (status === 403)
+    return "Groq refused this key (error 403 — the key/account does " +
+      "not have access). Create a new key at console.groq.com/keys " +
+      "and paste it in the app (Speak & Score).";
+  if (status === 429)
+    return "Groq free-plan limit reached for now (error 429). Your key " +
+      "may still be valid — wait a minute and try again.";
+  return "";
+}
 var onlineSettings = { enabled:false, key:"" };
 try {
   onlineSettings.key = localStorage.getItem(GROQ_KEY_STORAGE) || "";
   onlineSettings.enabled = localStorage.getItem(GROQ_ENABLED_STORAGE) === "1";
+} catch(e){}
+/* Restore the saved auto-discovery choices for this exact key. */
+try {
+  var savedDiscovery = JSON.parse(
+    localStorage.getItem(GROQ_DISCOVERY_STORAGE) || "null");
+  if (savedDiscovery && onlineSettings.key &&
+      savedDiscovery.fingerprint ===
+        groqKeyFingerprint(onlineSettings.key)){
+    groqDiscovery = Object.assign(freshGroqDiscovery(), savedDiscovery);
+    if (groqDiscovery.chatModel)
+      groqChatWorkingModel = groqDiscovery.chatModel;
+    if (groqDiscovery.transcribeModel)
+      groqTranscribeModel = groqDiscovery.transcribeModel;
+  }
 } catch(e){}
 function saveOnlineSettings(){
   try {
@@ -2083,18 +2485,31 @@ function renderOnlineStatus(){
     !activeSession.done && activeSession.onlineFailed;
   if (banner){
     banner.textContent = fallback ? "Built-in offline model (online failed)" :
+      groqKeyInvalid() ? "Key invalid/deleted — offline model" :
+      onlineActive() ? "Online Fast Mode (" +
+        shortModelName(currentTranscribeModel()) + ")" :
       engineLabel();
     banner.className = "engine-banner" +
       (onlineActive() && !fallback ? "" : " offline");
   }
+  renderGroqDiag();
   if (!el) return;
   if (onlineStatusMsg){
     el.textContent = onlineStatusMsg;
     el.className = onlineStatusCls;
+  } else if (groqKeyInvalid()){
+    el.textContent = groqKeyProblemMessage(401) +
+      " Until then the built-in offline model is used, and its words " +
+      "are less accurate.";
+    el.className = "statusline status-bad";
   } else if (onlineActive()){
-    el.textContent = "Online Fast Mode is ON ✓ — speak anywhere in the app and " +
-      "your words are written in real time. If the internet fails, the built-in " +
-      "offline model takes over automatically.";
+    el.textContent = "Online Fast Mode is ON ✓ — writing model: " +
+      shortModelName(currentTranscribeModel()) +
+      (groqChatWorkingModel ? " · AI brain model: " +
+        shortModelName(groqChatWorkingModel) : "") +
+      ". Speak anywhere in the app and your words are written in real " +
+      "time. If online fails, the app says why and the built-in " +
+      "offline model takes over.";
     el.className = "statusline status-ok";
   } else if (onlineSettings.enabled && !onlineSettings.key){
     el.textContent = "Online Fast Mode is on, but no key is saved yet. Paste your " +
@@ -2128,7 +2543,7 @@ function renderSpeechDiag(){
   var el = $("speechDiag");
   if (!el) return;
   var diagText = "Diagnostics: Engine: " + engineLabel() +
-    (onlineActive() ? " (Groq " + GROQ_MODEL + ")" : "") +
+    (onlineActive() ? " (Groq " + currentTranscribeModel() + ")" : "") +
     " · Live model (tiny.en): " + tinyState +
     " · Refine model (base.en): " + baseState +
     " · Threads: " + (speechDiag.threads || "—") +
@@ -2142,7 +2557,16 @@ function renderSpeechDiag(){
     "/" + speechDiag.turnSent + " (" + speechDiag.turnsSent +
     " full turns sent)" +
     " · AI brain model: " + (groqChatWorkingModel ?
-      shortModelName(groqChatWorkingModel) : "auto (best available)") +
+      shortModelName(groqChatWorkingModel) : "auto-check pending") +
+    " · Writing model: " + (groqTranscribeModel ?
+      shortModelName(groqTranscribeModel) : "auto-check pending") +
+    " · Key: " + (!onlineSettings.key ? "none saved" :
+      (groqDiscoveryForCurrentKey() ? groqDiscovery.keyStatus :
+        "not tested") + " (" + groqKeyLast4() + ")") +
+    " · Last online error: " +
+      (groqDiscoveryForCurrentKey() && groqDiscovery.lastErrorMessage ?
+        (groqDiscovery.lastErrorCode || "error") + " — " +
+          groqDiscovery.lastErrorMessage : "none") +
     " · Online: 2s pieces, 2 in parallel";
   if (diagText !== lastDiagText){ lastDiagText = diagText; el.textContent = diagText; }
 }
@@ -2484,7 +2908,7 @@ function renderModelStatus(){
   }
   if (onlineActive()){
     text = "Online Fast Mode ON ✓ — your words are written in real time by " +
-      "Groq " + GROQ_MODEL + " (free). " +
+      "Groq " + currentTranscribeModel() + " (free). " +
       (modelState.status === "ready" ?
         "The built-in offline model is also ready as backup." :
         "The built-in offline model loads automatically only if online fails.");
@@ -2985,11 +3409,17 @@ function syncSensitivityUI(){
     if (!onlineSettings.enabled) warmModel();
   });
   if (keyInput) keyInput.addEventListener("input", function(){
-    onlineSettings.key = keyInput.value.trim();
+    var newKey = keyInput.value.trim();
+    var keyChanged = groqKeyFingerprint(newKey) !==
+      groqKeyFingerprint(onlineSettings.key);
+    onlineSettings.key = newKey;
     if (onlineSettings.key.length > 10) onlineSettings.enabled = true;
     saveOnlineSettings();
+    /* Choices picked for the old key do not belong to a new key. */
+    if (keyChanged) resetGroqDiscovery();
     setOnlineStatus(onlineSettings.key ?
-      "Key saved on this device only ✓ Press Test Online Mode to check it." : "");
+      "Key saved on this device only ✓ Press Test Online Mode — it " +
+      "checks your account and picks the best models automatically." : "");
     syncOnlineUI();
   });
   if (keyShow && keyInput) keyShow.addEventListener("click", function(){
@@ -3001,11 +3431,16 @@ function syncSensitivityUI(){
     onlineSettings.key = "";
     onlineSettings.enabled = false;
     saveOnlineSettings();
+    resetGroqDiscovery();
     setOnlineStatus("Key removed from this device. Online Fast Mode is off; " +
       "the built-in offline model is used.");
     syncOnlineUI();
     warmModel();
   });
+  /* v2.1.0: Test = auto-discovery. Ask Groq which models THIS account
+     can use, auto-pick the best writing + chat models, save them, show
+     their names, then prove the chat model answers. A dead key is
+     reported as invalid/deleted — never hidden behind offline text. */
   if (onlineTest) onlineTest.addEventListener("click", async function(){
     if (!onlineSettings.key){
       setOnlineStatus("Paste your free Groq key first, then press Test Online Mode.",
@@ -3015,82 +3450,110 @@ function syncSensitivityUI(){
     }
     onlineTest.disabled = true;
     onlineTest.textContent = "Testing…";
-    setOnlineStatus("Testing your key with Groq…", "statusline status-warn");
+    setOnlineStatus("Checking your Groq account and picking the best " +
+      "models for it…", "statusline status-warn");
     var t0 = Date.now();
     try {
-      var ctrl = window.AbortController ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 15000) : 0;
-      var res = await fetch(GROQ_MODELS_URL, {
-        method:"GET",
-        headers:{ "Authorization":"Bearer " + onlineSettings.key },
-        signal: ctrl ? ctrl.signal : undefined
-      });
-      if (timer) clearTimeout(timer);
+      var found = await discoverGroqModels(true);
       var ms = Date.now() - t0;
-      if (res.status === 401 || res.status === 403){
-        setOnlineStatus("Test failed: this key was not accepted (error " +
-          res.status + "). Copy the full key again from console.groq.com/keys " +
-          "and paste it here. The built-in offline model still works.",
+      var writingModel = found.transcribeModel || "";
+      var chatModel = found.chatModel || "";
+      if (!writingModel && !chatModel){
+        setOnlineStatus("Your key is valid (" + groqKeyLast4() + ", " +
+          found.availableCount + " models on your account), but this " +
+          "account has no Whisper writing model and no AI chat model " +
+          "the app can use. The built-in offline model and offline " +
+          "partner will be used. Try a new key from " +
+          "console.groq.com/keys, or test again later.",
           "statusline status-bad");
-      } else if (res.status === 429){
-        setOnlineStatus("Groq is busy right now (error 429 — free-plan limit). " +
-          "Your key may still be fine; wait a minute and test again.",
+      } else if (!writingModel){
+        setOnlineStatus("Your key is valid (" + groqKeyLast4() + ") ✓ " +
+          "AI Client Brain model: " + shortModelName(chatModel) +
+          " ✓ — but this account has no Whisper writing model, so " +
+          "your voice will be written by the built-in offline model " +
+          "(less accurate). The AI client + Coach will still answer " +
+          "in Client Role Play and Cold Calling.",
           "statusline status-warn");
-      } else if (!res.ok){
-        setOnlineStatus("Test failed: Groq answered with error " + res.status +
-          ". Wait a moment and test again. The built-in offline model still works.",
-          "statusline status-bad");
+        if (typeof renderAiBrainStatus === "function")
+          renderAiBrainStatus();
       } else {
-        var data = null;
-        try { data = await res.json(); } catch(e){}
-        var hasModel = !data || !data.data || data.data.some(function(m){
-          return m && m.id === GROQ_MODEL;
-        });
         onlineSettings.enabled = true;
         saveOnlineSettings();
-        /* v2.0.0: also test the AI chat brain (model fallback chain)
-           and report which model actually answers on this account. */
-        setOnlineStatus("Key accepted ✓ (answered in " + ms +
-          " ms). Now testing the AI Client Brain models…",
-          "statusline status-warn");
-        var chatModel = "", chatErr = null;
-        if (typeof groqChatJSON === "function"){
-          try {
-            var chatTest = await groqChatJSON([
-              { role:"system", content:"Reply only with JSON: " +
-                "{\"client_reply\":\"OK\",\"corrected\":\"\"," +
-                "\"tip\":\"\",\"score\":100}" },
-              { role:"user", content:"Say OK." }]);
-            chatModel = chatTest.model || groqChatWorkingModel;
-          } catch(e){ chatErr = e; }
-        }
-        if (chatModel){
-          setOnlineStatus("Online Fast Mode is working ✓ (answered in " +
-            ms + " ms). AI Client Brain model: " +
-            shortModelName(chatModel) + " ✓ — speak anywhere in the app, " +
-            "your words are written in real time, and the AI client + " +
-            "Coach answer in Client Role Play and Cold Calling." +
-            (hasModel ? "" : " Note: " + GROQ_MODEL + " was not listed " +
-              "for this account; if writing fails, the built-in offline " +
-              "model takes over automatically."),
-            "statusline status-ok");
-        } else {
-          setOnlineStatus("Your key works for writing ✓ (answered in " +
-            ms + " ms), but the AI Client Brain could not answer" +
-            (chatErr ? " (" + (chatErr.message || "error") +
-              (chatErr.modelsTried && chatErr.modelsTried.length ?
-                "; models tried: " + chatErr.modelsTried.map(
-                  shortModelName).join(", ") : "") + ")" : "") +
-            ". Role plays will use the offline partner until this " +
-            "works — check internet and test again.",
+        if (!chatModel){
+          setOnlineStatus("Online writing is working ✓ Key valid (" +
+            groqKeyLast4() + ") · Writing model: " +
+            shortModelName(writingModel) + " ✓ (checked in " + ms +
+            " ms, " + found.availableCount + " models on your " +
+            "account) — but this account has no AI chat model, so " +
+            "role plays will use the offline partner. Speak anywhere " +
+            "in the app and your words are written in real time.",
             "statusline status-warn");
+        } else {
+          setOnlineStatus("Key valid (" + groqKeyLast4() + ") ✓ " +
+            "Writing model: " + shortModelName(writingModel) +
+            " · AI Client Brain model: " + shortModelName(chatModel) +
+            " (checked in " + ms + " ms). Now testing that the AI " +
+            "model answers…", "statusline status-warn");
+          var answeredModel = "", chatErr = null;
+          if (typeof groqChatJSON === "function"){
+            try {
+              var chatTest = await groqChatJSON([
+                { role:"system", content:"Reply only with JSON: " +
+                  "{\"client_reply\":\"OK\",\"corrected\":\"\"," +
+                  "\"tip\":\"\",\"score\":100}" },
+                { role:"user", content:"Say OK." }]);
+              answeredModel = chatTest.model || groqChatWorkingModel;
+            } catch(e){ chatErr = e; }
+          }
+          if (answeredModel){
+            setOnlineStatus("Online Fast Mode is working ✓ Key valid (" +
+              groqKeyLast4() + ") · Writing model: " +
+              shortModelName(writingModel) + " ✓ · AI Client Brain " +
+              "model: " + shortModelName(answeredModel) + " ✓ (" +
+              found.availableCount + " models on your account). Speak " +
+              "anywhere in the app — your words are written in real " +
+              "time, and the AI client + Coach answer in Client Role " +
+              "Play and Cold Calling.", "statusline status-ok");
+          } else {
+            setOnlineStatus("Your key is valid (" + groqKeyLast4() +
+              ") and online writing is ready — Writing model: " +
+              shortModelName(writingModel) + " ✓ — but the AI Client " +
+              "Brain could not answer" +
+              (chatErr ? " (error " + (chatErr.groqStatus || "network") +
+                ": " + sanitizeGroqMessage(chatErr.message) +
+                (chatErr.modelsTried && chatErr.modelsTried.length ?
+                  "; models tried: " + chatErr.modelsTried.map(
+                    shortModelName).join(", ") : "") + ")" : "") +
+              ". Role plays will use the offline partner until this " +
+              "works — check internet and test again. See Online " +
+              "diagnostics below.", "statusline status-warn");
+          }
         }
-        if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
+        if (typeof renderAiBrainStatus === "function")
+          renderAiBrainStatus();
       }
     } catch(err){
-      setOnlineStatus("Test failed: could not reach Groq. Check your internet " +
-        "connection and test again. The built-in offline model still works offline.",
-        "statusline status-bad");
+      var status = err && err.groqStatus ? err.groqStatus : 0;
+      var problem = groqKeyProblemMessage(status);
+      if (problem){
+        setOnlineStatus("Test failed: " + problem +
+          " The built-in offline model still works, but its words " +
+          "are less accurate — that is why online writing looked " +
+          "wrong. See Online diagnostics below.",
+          "statusline status-bad");
+      } else if (status){
+        setOnlineStatus("Test failed: Groq answered with error " +
+          status + " — " + sanitizeGroqMessage(err.message) +
+          ". Wait a moment and test again. The built-in offline " +
+          "model still works. See Online diagnostics below.",
+          "statusline status-bad");
+      } else {
+        setOnlineStatus("Test failed: could not reach Groq (" +
+          (err && err.timedOut ? "timeout" : "no connection") +
+          "). Check your internet connection and test again. The " +
+          "built-in offline model still works offline.",
+          "statusline status-bad");
+      }
     }
     onlineTest.disabled = false;
     onlineTest.textContent = "Test Online Mode";
@@ -3454,18 +3917,34 @@ function groqFail(status, message){
   e.groqStatus = status || 0;
   return e;
 }
+/* Vocabulary bias for online Whisper (v2.1.0): the learner talks about
+   social media packages, prices in rupees and local businesses, so the
+   prompt teaches the model those exact words/names before it listens —
+   "management", "fifteen thousand rupees" and "WhatsApp leads" are far
+   less likely to come back as wrong words. Recent transcript follows
+   as context so names/terms stay consistent. */
+var GROQ_TRANSCRIBE_PROMPT =
+  "English conversation about social media management, marketing " +
+  "packages, benefits, clients, WhatsApp leads, restaurant, salon, " +
+  "clinic, clothing shop, property, meeting, price, rupees, fifteen " +
+  "thousand rupees, twenty-five thousand rupees, Hamid Raza, Ahmed, " +
+  "Designora360, Facebook page, Instagram, customers, bookings, orders.";
 async function transcribeOnlineOnce(sess, seg){
+  var model = currentTranscribeModel();
   var form = new FormData();
   form.append("file", encodeWav(seg.audio16, 16000), "segment.wav");
-  form.append("model", GROQ_MODEL);
+  form.append("model", model);
   form.append("language", "en");
   form.append("response_format", "json");
   form.append("temperature", "0");
-  /* Recent transcript as context so names/terms stay consistent. */
   var context = prevSegmentText(sess, seg) || sess.text || "";
-  if (context) form.append("prompt", context.slice(-140));
+  form.append("prompt", (GROQ_TRANSCRIBE_PROMPT +
+    (context ? " " + context.slice(-140) : "")).slice(0, 600));
   var ctrl = window.AbortController ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 9000) : 0;
+  var timedOut = false;
+  var timer = ctrl ? setTimeout(function(){
+    timedOut = true; ctrl.abort();
+  }, 9000) : 0;
   var res;
   try {
     res = await fetch(GROQ_TRANSCRIBE_URL, {
@@ -3475,7 +3954,9 @@ async function transcribeOnlineOnce(sess, seg){
       signal: ctrl ? ctrl.signal : undefined
     });
   } catch(err){
-    throw groqFail(0, "network");
+    var netFail = groqFail(0, timedOut ? "timeout" : "network");
+    netFail.timedOut = timedOut;
+    throw netFail;
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -3484,47 +3965,107 @@ async function transcribeOnlineOnce(sess, seg){
   if (!res.ok){
     var msg = data && data.error && data.error.message ?
       String(data.error.message) : ("Groq error " + res.status);
-    throw groqFail(res.status, msg);
+    var fail = groqFail(res.status, sanitizeGroqMessage(msg));
+    fail.model = model;
+    throw fail;
   }
+  clearGroqError();
   return cleanWhisperText(data && data.text, seg.rms);
 }
-/* Retry the same segment on transient failure (429 after 3s, network/5xx
-   after 1.5s) so queued audio is never lost; then the caller falls back
-   to the built-in offline model with the same audio. */
+/* Online transcription with honest failure (v2.1.0): auto-discovery runs
+   before the first piece, every segment is retried once on a transient
+   failure, a model error (404/400) re-checks the account list and
+   retries once with the newly picked model, and only then does the
+   caller fall back to the offline model — with a notice naming the
+   exact error, never silently wrong offline words. */
 async function transcribeOnline(sess, seg){
+  await ensureGroqDiscovery();
+  if (groqDiscoveryForCurrentKey() && groqDiscovery.checkedAt &&
+      groqDiscovery.keyStatus === "valid" &&
+      !groqDiscovery.transcribeModel){
+    var noneFail = groqFail(404,
+      "No Whisper transcription model is available on this Groq account");
+    recordGroqError(404, noneFail.message);
+    throw noneFail;
+  }
   try {
     return await transcribeOnlineOnce(sess, seg);
   } catch(err){
     var status = err && err.groqStatus ? err.groqStatus : 0;
+    recordGroqError(status, err && err.message);
     if (status === 401 || status === 403) throw err;
+    if (status === 404 || status === 400){
+      /* The writing model name is wrong for this account — re-check the
+         real list and retry this same piece with the picked model. */
+      var before = currentTranscribeModel();
+      try {
+        var found = await discoverGroqModels(true);
+        if (found.transcribeModel && found.transcribeModel !== before){
+          sess.notice = "Writing model changed to " +
+            shortModelName(found.transcribeModel) +
+            " for your account — retrying your words…";
+          if (sess.opts.onNotice) sess.opts.onNotice(sess.notice);
+          return await transcribeOnlineOnce(sess, seg);
+        }
+      } catch(rediscoveryErr){
+        var rStatus = rediscoveryErr && rediscoveryErr.groqStatus ?
+          rediscoveryErr.groqStatus : 0;
+        if (rStatus === 401 || rStatus === 403) throw rediscoveryErr;
+      }
+      throw err;
+    }
     if (status === 429){
-      sess.notice = "Online server is busy (free-plan limit) — retrying your words…";
+      sess.notice = "Online server is busy (free-plan limit, error " +
+        "429) — retrying your words once…";
       if (sess.opts.onNotice) sess.opts.onNotice(sess.notice);
       await sleepMs(1200);
     } else {
+      sess.notice = "Online writing hit a problem (" +
+        (status ? "error " + status : "connection") +
+        ") — retrying your words once…";
+      if (sess.opts.onNotice) sess.opts.onNotice(sess.notice);
       await sleepMs(600);
     }
-    return transcribeOnlineOnce(sess, seg);
+    try {
+      return await transcribeOnlineOnce(sess, seg);
+    } catch(retryErr){
+      recordGroqError(retryErr && retryErr.groqStatus,
+        retryErr && retryErr.message);
+      throw retryErr;
+    }
   }
 }
 function onlineFallbackNotice(err){
   var status = err && err.groqStatus ? err.groqStatus : 0;
-  if (status === 401 || status === 403)
-    return "Online mode unavailable: your Groq key was not accepted. " +
-      "Using built-in model. Check the key in Speak & Score.";
-  if (status === 429)
-    return "Online mode unavailable: free-plan limit reached for now. " +
-      "Using built-in model. Online will try again next session.";
+  var detail = err && err.message ? sanitizeGroqMessage(err.message) : "";
+  var tail = " This piece is being written by the built-in offline " +
+    "model instead, which is less accurate — that is why some words " +
+    "may look wrong.";
+  var problem = groqKeyProblemMessage(status);
+  if (problem) return "Online writing failed: " + problem + tail;
+  if (status === 404 || status === 400)
+    return "Online writing failed: the writing model " +
+      (err && err.model ? shortModelName(err.model) + " " : "") +
+      "is not available on this account (error " + status +
+      (detail ? ": " + detail : "") + "). Press Test Online Mode in " +
+      "Speak & Score — it re-checks your account and picks the right " +
+      "model automatically." + tail;
   if (status >= 500)
-    return "Online mode unavailable: Groq server problem (error " + status +
-      "). Using built-in model.";
-  return "Online mode unavailable (no connection to Groq). " +
-    "Using built-in model. Check your internet for Online Fast Mode.";
+    return "Online writing failed: Groq server problem (error " +
+      status + (detail ? ": " + detail : "") + ")." + tail;
+  if (status)
+    return "Online writing failed (error " + status +
+      (detail ? ": " + detail : "") + ")." + tail;
+  return "Online writing failed (" +
+    (err && err.timedOut ? "Groq took too long to answer" :
+      "no connection to Groq") + "). Check your internet for Online " +
+    "Fast Mode." + tail;
 }
 function notifyOnlineFallback(sess, err){
   sess.onlineFailed = true;
   sess.engine = "offline";
   sess.notice = onlineFallbackNotice(err);
+  recordGroqError(err && err.groqStatus, err && err.message);
   setOnlineStatus(sess.notice, "statusline status-warn");
   if (sess.opts.onNotice) sess.opts.onNotice(sess.notice);
   renderOnlineStatus();
@@ -3623,7 +4164,7 @@ function runQueueTask(sess, task){
       if (task.kind === "live" && sess.engine === "online" && !sess.onlineFailed){
         try {
           text = await transcribeOnline(sess, task.seg);
-          speechDiag.lastModel = GROQ_MODEL + " (online)";
+          speechDiag.lastModel = currentTranscribeModel() + " (online)";
           if (sess.notice && /retrying/.test(sess.notice)) sess.notice = "";
         } catch(onlineErr){
           notifyOnlineFallback(sess, onlineErr);
@@ -6156,11 +6697,15 @@ $("newsStop").addEventListener("click", function(){ var b = $("newsStop"); b.dis
 </script>
 <script>
 "use strict";
-/* ================= AI CLIENT BRAIN + COACH (v2.0.0) =================
+/* ================= AI CLIENT BRAIN + COACH (v2.1.0) =================
    Real conversation brain for Client Role Play and Cold Calling, using
-   the SAME free Groq key as Online Fast Mode. v2.0.0 model chain:
-   openai/gpt-oss-120b → llama-3.3-70b-versatile → openai/gpt-oss-20b →
-   llama-3.1-8b-instant, switching immediately on 404/400 in the same
+   the SAME free Groq key as Online Fast Mode. v2.1.0 AUTO-DISCOVERY:
+   before the first AI reply the app asks Groq which models this
+   account can actually use and picks the best chat model from that
+   real list (gpt-oss-120b > llama-3.3-70b > gpt-oss-20b >
+   llama-3.1-8b > any other llama/qwen/gpt-oss chat model), instead of
+   guessing names that 404 on this account. An invalid/deleted key
+   (401) is reported in plain words. Switching on 404/400 in the same
    turn, remembering the working model, offline only after all fail.
    One JSON call returns the
    partner's reply plus Coach correction, tip and score. Without a key
@@ -6183,12 +6728,17 @@ function saveCoachSettings(){
 function aiBrainAvailable(){ return !!(onlineSettings && onlineSettings.key); }
 var aiBrainLastError = "";
 function aiErrorReason(err){
-  if (err && err.groqStatus === 429) return "Groq free-plan limit (429) for now";
-  if (err && (err.groqStatus === 401 || err.groqStatus === 403))
-    return "key not accepted (error " + err.groqStatus + ") — check it in Speak & Score";
-  if (err && (err.groqStatus === 404 || err.groqStatus === 400))
-    return "model not available on this account (error " + err.groqStatus + ")";
-  if (err && err.groqStatus) return "Groq error " + err.groqStatus;
+  var status = err && err.groqStatus ? err.groqStatus : 0;
+  var problem = groqKeyProblemMessage(status);
+  if (problem) return problem;
+  if (status === 404 || status === 400)
+    return "model not available on this account (error " + status +
+      (err.message ? ": " + sanitizeGroqMessage(err.message) : "") +
+      ") — press Test Online Mode in Speak & Score to re-check your " +
+      "account's models";
+  if (status)
+    return "Groq error " + status +
+      (err.message ? ": " + sanitizeGroqMessage(err.message) : "");
   if (err && err.timedOut) return "Groq took too long to answer (timeout)";
   return "could not reach Groq — check internet";
 }
@@ -6197,19 +6747,26 @@ function noteAiFailure(box, label, err){
   renderAiBrainStatus();
   var tried = err && err.modelsTried && err.modelsTried.length ?
     " Models tried: " + err.modelsTried.map(shortModelName).join(", ") + "." : "";
-  addSystemMsg(box, label + " could not answer — last error: " +
-    aiBrainLastError + "." + tried +
+  addSystemMsg(box, label + " could not answer — " +
+    aiBrainLastError + tried +
     " The offline partner answered this reply instead — your practice continues. " +
-    "Fix the key/internet in Speak & Score (Test Online Mode shows the working model) " +
-    "and the AI will answer the next reply.");
+    "Press Test Online Mode in Speak & Score: it checks your account, " +
+    "shows the writing + AI model names, and says clearly if the key " +
+    "is invalid/deleted.");
 }
 function renderAiBrainStatus(){
-  var on = aiBrainAvailable();
+  var on = aiBrainAvailable() && !groqKeyInvalid();
   [["clientAiStatus","clientAiStatusTop","AI Client"],
    ["coldAiStatus","coldAiStatusTop","AI Owner"]].forEach(function(trio){
-    var text = on ?
+    var text = groqKeyInvalid() ?
+      trio[2] + ": OFF — key invalid/deleted, create a new key in " +
+        "Speak & Score (offline partner answering)" :
+      on ?
       trio[2] + ": ON (" + (groqChatWorkingModel ?
-        shortModelName(groqChatWorkingModel) : "Groq auto-model") + ")" +
+        shortModelName(groqChatWorkingModel) :
+        "auto-check on first reply") +
+        " · writing: " + (groqTranscribeModel ?
+          shortModelName(groqTranscribeModel) : "auto-check") + ")" +
         (coachOn() ? " + Coach on" : " · Coach off") +
         (aiBrainLastError ?
           " — last AI reply failed (" + aiBrainLastError +
@@ -6517,7 +7074,7 @@ async function groqChatOnce(model, messages, useJsonFormat){
     if (res.status === 400 && useJsonFormat !== false &&
         /response_format|json/i.test(msg))
       return groqChatOnce(model, messages, false);
-    throw groqFail(res.status, msg);
+    throw groqFail(res.status, sanitizeGroqMessage(msg));
   }
   var content = data && data.choices && data.choices[0] &&
     data.choices[0].message ? data.choices[0].message.content : "";
@@ -6538,44 +7095,86 @@ async function groqChatOnce(model, messages, useJsonFormat){
     model: model
   };
 }
-/* v2.0.0 model fallback chain: remembered working model first, then
-   gpt-oss-120b → llama-3.3-70b → gpt-oss-20b → llama-3.1-8b-instant.
-   A 404/400 model error (model not enabled/renamed on this account),
+/* v2.1.0 auto-discovery + model fallback: before the first AI reply,
+   discover which models this account really has and try ONLY those,
+   best first (remembered working model first). A 404/400 model error,
    a 429 free-plan limit, or an empty reply switches to the next model
-   immediately, in the SAME turn — the user never sees an offline reply
-   just because one model name failed. A network/timeout failure jumps
-   straight to the fast model for one last try. Only after every model
-   fails does the caller use the offline partner, with the last error
-   and the models tried attached to the thrown error. */
-async function groqChatJSON(messages){
-  var order = groqChatModelOrder();
-  var tried = [], lastErr = null;
+   immediately, in the SAME turn. If every discovered model 404s, the
+   account list is re-checked once and any newly available model is
+   tried. A 401/403 (invalid/deleted/refused key) stops at once — no
+   trying every model with a dead key. A network/timeout failure jumps
+   straight to the fastest model for one last try. Only after every
+   model fails does the caller use the offline partner, with the last
+   error and the models tried attached to the thrown error. */
+async function groqChatJSON(messages, rediscovered, alreadyTried){
+  try {
+    await ensureGroqDiscovery();
+  } catch(discoveryErr){
+    discoveryErr.modelsTried = alreadyTried || [];
+    throw discoveryErr;
+  }
+  var order = groqChatModelOrder().filter(function(m){
+    return !alreadyTried || alreadyTried.indexOf(m) < 0;
+  });
+  var tried = (alreadyTried || []).slice(), lastErr = null;
+  if (!order.length){
+    var noneFail = groqFail(404,
+      "No AI chat model is available on this Groq account");
+    noneFail.modelsTried = tried;
+    recordGroqError(404, noneFail.message);
+    throw noneFail;
+  }
+  var fastFallback = order[order.length - 1];
   for (var i = 0; i < order.length; i++){
     var model = order[i];
     tried.push(model);
     try {
       var result = await groqChatOnce(model, messages);
       rememberChatModel(model);
+      clearGroqError();
       if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
       if (typeof renderSpeechDiag === "function") renderSpeechDiag();
       return result;
     } catch(err){
       lastErr = err;
-      /* The remembered model is gone from this account — forget it so
-         the next turn starts from the top of the chain again. */
-      if (model === groqChatWorkingModel &&
-          (err.groqStatus === 404 || err.groqStatus === 400))
-        rememberChatModel("");
+      if (err.groqStatus === 401 || err.groqStatus === 403) break;
+      if (err.groqStatus === 404 || err.groqStatus === 400){
+        /* Listed but not usable on this account — drop it from the
+           saved list so the next turn does not waste time on it. */
+        groqDiscovery.chatModels = (groqDiscovery.chatModels || [])
+          .filter(function(m){ return m !== model; });
+        if (model === groqChatWorkingModel) rememberChatModel("");
+        saveGroqDiscovery();
+      }
       var networkish = !err.groqStatus;
-      if (networkish && model !== GROQ_CHAT_FALLBACK &&
-          order.indexOf(GROQ_CHAT_FALLBACK) > i){
+      if (networkish && model !== fastFallback &&
+          order.indexOf(fastFallback) > i){
         /* Internet/timeout: skip the middle models, one fast last try. */
-        i = order.indexOf(GROQ_CHAT_FALLBACK) - 1;
+        i = order.indexOf(fastFallback) - 1;
       }
     }
   }
+  if (!rediscovered && lastErr &&
+      (lastErr.groqStatus === 404 || lastErr.groqStatus === 400)){
+    try {
+      await discoverGroqModels(true);
+    } catch(rediscoveryErr){
+      var rStatus = rediscoveryErr && rediscoveryErr.groqStatus ?
+        rediscoveryErr.groqStatus : 0;
+      if (rStatus === 401 || rStatus === 403){
+        rediscoveryErr.modelsTried = tried;
+        throw rediscoveryErr;
+      }
+    }
+    var freshOrder = groqChatModelOrder().filter(function(m){
+      return tried.indexOf(m) < 0;
+    });
+    if (freshOrder.length)
+      return groqChatJSON(messages, true, tried);
+  }
   var fail = lastErr || groqFail(0, "no AI model answered");
   fail.modelsTried = tried;
+  recordGroqError(fail.groqStatus, fail.message);
   throw fail;
 }
 /* Speed: send only the last 12 history turns; anything older becomes
@@ -6913,7 +7512,9 @@ function setupColdCall(){
   $("coldResult").innerHTML = "";
   $("coldEndCall").disabled = false;
   renderAiBrainStatus();
-  if (!aiBrainAvailable())
+  if (groqKeyInvalid())
+    addSystemMsg($("coldChat"), "AI Owner: OFF — " + groqKeyProblemMessage(401) + " The offline owner will answer until then.");
+  else if (!aiBrainAvailable())
     addSystemMsg($("coldChat"), "AI Owner: OFF — offline mode. Add your free Groq key in Speak & Score and the AI owner will answer instead.");
   return pick([
     "Hello, who is this?",
@@ -7149,7 +7750,9 @@ function setupClient(){
   $("clientResult").innerHTML = "";
   $("endClient").disabled = false;
   renderAiBrainStatus();
-  if (!aiBrainAvailable())
+  if (groqKeyInvalid())
+    addSystemMsg($("clientChat"), "AI Client: OFF — " + groqKeyProblemMessage(401) + " The offline client will answer until then.");
+  else if (!aiBrainAvailable())
     addSystemMsg($("clientChat"), "AI Client: OFF — offline mode. Add your free Groq key in Speak & Score and the AI client will answer instead.");
   var greetings = {
     friendly:[
@@ -7439,7 +8042,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "2.0.0";
+  var FALLBACK_VERSION = "2.1.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
