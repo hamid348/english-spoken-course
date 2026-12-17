@@ -532,7 +532,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 <body>
 <div class="layout">
 <aside>
-  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v1.9.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v2.0.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
   <nav class="tabs" id="tabs">
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="speak">Speak &amp; Score</button>
@@ -547,7 +547,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.9.0</div>
+  <div class="version" id="sideVersion">v2.0.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -611,7 +611,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.9.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v2.0.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -729,7 +729,11 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
           <p class="muted" style="margin:8px 0 0">Your voice is written by a big online
              Whisper model (<b>whisper-large-v3-turbo</b> on Groq). The <b>same free key</b> also
              powers the <b>AI Client Brain</b> in Client Role Play and Cold Calling
-             (<b>llama-3.3-70b-versatile</b>) with Coach corrections after every reply.
+             with Coach corrections after every reply. The brain automatically
+             uses the best model your free account can access
+             (<b>gpt-oss-120b</b>, then <b>llama-3.3-70b</b>, then faster
+             fallbacks) — if one model is unavailable it switches by itself,
+             in the same reply, and remembers the model that works.
              It is much faster and
              understands accents much better than the small model inside the app.
              Words appear about <b>1 second</b> after each short piece of speech.
@@ -1224,7 +1228,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.9.0</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v2.0.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -1245,7 +1249,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.9.0</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v2.0.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1870,7 +1874,27 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT (v1.9.0) =================
+/* ================= SPEECH-TO-TEXT (v2.0.0) =================
+   v2.0.0 — BETTER AI MODEL + NO DUPLICATE SENDS + FASTER: the AI brain
+   no longer dies on a single model name (user test: "Groq error 404",
+   offline partner answered, and the same reply was sent twice). Chat
+   now tries a fallback chain in order — openai/gpt-oss-120b,
+   llama-3.3-70b-versatile, openai/gpt-oss-20b, llama-3.1-8b-instant —
+   switching immediately on a 404/400 model error within the same turn,
+   remembering the working model in localStorage (shown in the AI pill,
+   e.g. "AI Client: ON (gpt-oss-120b)") and only falling back to the
+   offline partner after every model fails; the failure notice names
+   the last error and the models tried. Test Online Mode also tests
+   the chat brain and reports the working model. Duplicate-send guard:
+   every turn gets a unique ID + text hash, the same reply cannot send
+   twice within 10 seconds (typed, voice, live or queued), Send/Speak
+   buttons disable while the brain is thinking, and identical
+   consecutive user bubbles are de-duplicated. Speed: max_tokens 220,
+   temperature 0.7, only the last 12 history turns are sent (older
+   turns summarised in one line), api.groq.com is preconnected, and
+   each chat attempt times out at 12s with a jump to the fast model.
+   Wrong-answer guard kept: answer the question first, repair ignored
+   questions (ensureAnswerFirst).
    v1.9.0 — FULL SPEECH CAPTURE + REAL PHOTOS: a live turn is no longer
    cut after a 1.2s thinking pause and sent half-written (user test:
    only half the reply reached the client, the rest was discarded while
@@ -1994,11 +2018,42 @@ var GROQ_ENABLED_STORAGE = "english-online-fast-mode-v1";
 var GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 var GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
 var GROQ_MODEL = "whisper-large-v3-turbo";
-/* AI Client Brain (v1.8.1): same free user key, Groq chat completions.
-   70B for natural conversation + coaching, 8B instant as fast fallback. */
+/* AI Client Brain (v2.0.0): same free user key, Groq chat completions.
+   Model fallback chain, best first. A model name can 404 on some free
+   accounts (not enabled / renamed / retired), so no single name is
+   trusted: on a 404/400 model error the next model is tried at once,
+   in the same turn, and whichever model answers is remembered on this
+   device and tried first next time (fast, no repeated 404s). */
 var GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
-var GROQ_CHAT_MODEL = "llama-3.3-70b-versatile";
-var GROQ_CHAT_FALLBACK = "llama-3.1-8b-instant";
+var GROQ_CHAT_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile",
+                        "openai/gpt-oss-20b", "llama-3.1-8b-instant"];
+var GROQ_CHAT_MODEL = GROQ_CHAT_MODELS[0];
+var GROQ_CHAT_FALLBACK = GROQ_CHAT_MODELS[GROQ_CHAT_MODELS.length - 1];
+var GROQ_CHAT_MODEL_STORAGE = "english-groq-chat-model-v1";
+var groqChatWorkingModel = "";
+try {
+  var savedChatModel = localStorage.getItem(GROQ_CHAT_MODEL_STORAGE) || "";
+  if (GROQ_CHAT_MODELS.indexOf(savedChatModel) >= 0)
+    groqChatWorkingModel = savedChatModel;
+} catch(e){}
+function shortModelName(model){
+  return String(model || "").split("/").pop();
+}
+function rememberChatModel(model){
+  groqChatWorkingModel = model || "";
+  try {
+    if (model) localStorage.setItem(GROQ_CHAT_MODEL_STORAGE, model);
+    else localStorage.removeItem(GROQ_CHAT_MODEL_STORAGE);
+  } catch(e){}
+}
+/* Remembered working model first, then the rest of the chain in order. */
+function groqChatModelOrder(){
+  var order = groqChatWorkingModel ? [groqChatWorkingModel] : [];
+  GROQ_CHAT_MODELS.forEach(function(m){
+    if (order.indexOf(m) < 0) order.push(m);
+  });
+  return order;
+}
 var onlineSettings = { enabled:false, key:"" };
 try {
   onlineSettings.key = localStorage.getItem(GROQ_KEY_STORAGE) || "";
@@ -2086,6 +2141,8 @@ function renderSpeechDiag(){
     " · Last turn segments captured/sent: " + speechDiag.turnCaptured +
     "/" + speechDiag.turnSent + " (" + speechDiag.turnsSent +
     " full turns sent)" +
+    " · AI brain model: " + (groqChatWorkingModel ?
+      shortModelName(groqChatWorkingModel) : "auto (best available)") +
     " · Online: 2s pieces, 2 in parallel";
   if (diagText !== lastDiagText){ lastDiagText = diagText; el.textContent = diagText; }
 }
@@ -2991,14 +3048,44 @@ function syncSensitivityUI(){
         });
         onlineSettings.enabled = true;
         saveOnlineSettings();
-        setOnlineStatus(hasModel ?
-          "Online Fast Mode is working ✓ (answered in " + ms + " ms). " +
-          "Now speak anywhere in the app — your words are written in real time, " +
-          "and the AI Client Brain + Coach are on in Client Role Play and Cold Calling." :
-          "Your key works ✓ (answered in " + ms + " ms), but " + GROQ_MODEL +
-          " was not listed for this account. Try speaking; if it fails, the " +
-          "built-in offline model takes over automatically.",
-          "statusline status-ok");
+        /* v2.0.0: also test the AI chat brain (model fallback chain)
+           and report which model actually answers on this account. */
+        setOnlineStatus("Key accepted ✓ (answered in " + ms +
+          " ms). Now testing the AI Client Brain models…",
+          "statusline status-warn");
+        var chatModel = "", chatErr = null;
+        if (typeof groqChatJSON === "function"){
+          try {
+            var chatTest = await groqChatJSON([
+              { role:"system", content:"Reply only with JSON: " +
+                "{\"client_reply\":\"OK\",\"corrected\":\"\"," +
+                "\"tip\":\"\",\"score\":100}" },
+              { role:"user", content:"Say OK." }]);
+            chatModel = chatTest.model || groqChatWorkingModel;
+          } catch(e){ chatErr = e; }
+        }
+        if (chatModel){
+          setOnlineStatus("Online Fast Mode is working ✓ (answered in " +
+            ms + " ms). AI Client Brain model: " +
+            shortModelName(chatModel) + " ✓ — speak anywhere in the app, " +
+            "your words are written in real time, and the AI client + " +
+            "Coach answer in Client Role Play and Cold Calling." +
+            (hasModel ? "" : " Note: " + GROQ_MODEL + " was not listed " +
+              "for this account; if writing fails, the built-in offline " +
+              "model takes over automatically."),
+            "statusline status-ok");
+        } else {
+          setOnlineStatus("Your key works for writing ✓ (answered in " +
+            ms + " ms), but the AI Client Brain could not answer" +
+            (chatErr ? " (" + (chatErr.message || "error") +
+              (chatErr.modelsTried && chatErr.modelsTried.length ?
+                "; models tried: " + chatErr.modelsTried.map(
+                  shortModelName).join(", ") : "") + ")" : "") +
+            ". Role plays will use the offline partner until this " +
+            "works — check internet and test again.",
+            "statusline status-warn");
+        }
+        if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
       }
     } catch(err){
       setOnlineStatus("Test failed: could not reach Groq. Check your internet " +
@@ -6069,10 +6156,13 @@ $("newsStop").addEventListener("click", function(){ var b = $("newsStop"); b.dis
 </script>
 <script>
 "use strict";
-/* ================= AI CLIENT BRAIN + COACH (v1.8.1) =================
+/* ================= AI CLIENT BRAIN + COACH (v2.0.0) =================
    Real conversation brain for Client Role Play and Cold Calling, using
-   the SAME free Groq key as Online Fast Mode (llama-3.3-70b-versatile,
-   fallback llama-3.1-8b-instant on error/429). One JSON call returns the
+   the SAME free Groq key as Online Fast Mode. v2.0.0 model chain:
+   openai/gpt-oss-120b → llama-3.3-70b-versatile → openai/gpt-oss-20b →
+   llama-3.1-8b-instant, switching immediately on 404/400 in the same
+   turn, remembering the working model, offline only after all fail.
+   One JSON call returns the
    partner's reply plus Coach correction, tip and score. Without a key
    (or on failure) the offline keyword engine replies and a clear notice
    is shown. The key is only ever sent to api.groq.com. */
@@ -6095,23 +6185,32 @@ var aiBrainLastError = "";
 function aiErrorReason(err){
   if (err && err.groqStatus === 429) return "Groq free-plan limit (429) for now";
   if (err && (err.groqStatus === 401 || err.groqStatus === 403))
-    return "key not accepted — check it in Speak & Score";
+    return "key not accepted (error " + err.groqStatus + ") — check it in Speak & Score";
+  if (err && (err.groqStatus === 404 || err.groqStatus === 400))
+    return "model not available on this account (error " + err.groqStatus + ")";
   if (err && err.groqStatus) return "Groq error " + err.groqStatus;
+  if (err && err.timedOut) return "Groq took too long to answer (timeout)";
   return "could not reach Groq — check internet";
 }
 function noteAiFailure(box, label, err){
   aiBrainLastError = aiErrorReason(err);
   renderAiBrainStatus();
-  addSystemMsg(box, label + " could not answer (" + aiBrainLastError +
-    "). The offline partner answered this reply instead — your practice continues. " +
-    "Fix the key/internet in Speak & Score and the AI will answer the next reply.");
+  var tried = err && err.modelsTried && err.modelsTried.length ?
+    " Models tried: " + err.modelsTried.map(shortModelName).join(", ") + "." : "";
+  addSystemMsg(box, label + " could not answer — last error: " +
+    aiBrainLastError + "." + tried +
+    " The offline partner answered this reply instead — your practice continues. " +
+    "Fix the key/internet in Speak & Score (Test Online Mode shows the working model) " +
+    "and the AI will answer the next reply.");
 }
 function renderAiBrainStatus(){
   var on = aiBrainAvailable();
   [["clientAiStatus","clientAiStatusTop","AI Client"],
    ["coldAiStatus","coldAiStatusTop","AI Owner"]].forEach(function(trio){
     var text = on ?
-      trio[2] + ": ON (Groq)" + (coachOn() ? " + Coach on" : " · Coach off") +
+      trio[2] + ": ON (" + (groqChatWorkingModel ?
+        shortModelName(groqChatWorkingModel) : "Groq auto-model") + ")" +
+        (coachOn() ? " + Coach on" : " · Coach off") +
         (aiBrainLastError ?
           " — last AI reply failed (" + aiBrainLastError +
           "), offline reply was used" : "") :
@@ -6376,24 +6475,35 @@ function extractUserFacts(c, text){
     if (low.indexOf(pair[0]) >= 0 && c.facts.indexOf(pair[1]) < 0) c.facts.push(pair[1]);
   });
 }
-async function groqChatOnce(model, messages){
+async function groqChatOnce(model, messages, useJsonFormat){
   var ctrl = window.AbortController ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : 0;
+  var timedOut = false;
+  /* 12s cap per attempt: a slow model never stalls the conversation —
+     the chain jumps to the fast fallback model instead. */
+  var timer = ctrl ? setTimeout(function(){
+    timedOut = true; ctrl.abort();
+  }, 12000) : 0;
+  var payload = {
+    model: model, messages: messages,
+    temperature: 0.7, max_tokens: 220
+  };
+  if (useJsonFormat !== false)
+    payload.response_format = { type:"json_object" };
+  /* gpt-oss models reason before answering; low effort = fast reply. */
+  if (/gpt-oss/.test(model)) payload.reasoning_effort = "low";
   var res;
   try {
     res = await fetch(GROQ_CHAT_URL, {
       method:"POST",
       headers:{ "Authorization":"Bearer " + onlineSettings.key,
                 "Content-Type":"application/json" },
-      body: JSON.stringify({
-        model: model, messages: messages,
-        temperature: 0.55, max_tokens: 380,
-        response_format: { type:"json_object" }
-      }),
+      body: JSON.stringify(payload),
       signal: ctrl ? ctrl.signal : undefined
     });
   } catch(err){
-    throw groqFail(0, "network");
+    var fail = groqFail(0, timedOut ? "timeout" : "network");
+    fail.timedOut = timedOut;
+    throw fail;
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -6402,6 +6512,11 @@ async function groqChatOnce(model, messages){
   if (!res.ok){
     var msg = data && data.error && data.error.message ?
       String(data.error.message) : ("Groq error " + res.status);
+    /* Some models reject response_format — retry the SAME model once
+       without it before giving up on that model. */
+    if (res.status === 400 && useJsonFormat !== false &&
+        /response_format|json/i.test(msg))
+      return groqChatOnce(model, messages, false);
     throw groqFail(res.status, msg);
   }
   var content = data && data.choices && data.choices[0] &&
@@ -6423,14 +6538,106 @@ async function groqChatOnce(model, messages){
     model: model
   };
 }
-/* 70B first; any error (429 free limit, model busy, network) retries
-   once on the fast 8B model so the conversation keeps moving. */
+/* v2.0.0 model fallback chain: remembered working model first, then
+   gpt-oss-120b → llama-3.3-70b → gpt-oss-20b → llama-3.1-8b-instant.
+   A 404/400 model error (model not enabled/renamed on this account),
+   a 429 free-plan limit, or an empty reply switches to the next model
+   immediately, in the SAME turn — the user never sees an offline reply
+   just because one model name failed. A network/timeout failure jumps
+   straight to the fast model for one last try. Only after every model
+   fails does the caller use the offline partner, with the last error
+   and the models tried attached to the thrown error. */
 async function groqChatJSON(messages){
-  try {
-    return await groqChatOnce(GROQ_CHAT_MODEL, messages);
-  } catch(err){
-    return groqChatOnce(GROQ_CHAT_FALLBACK, messages);
+  var order = groqChatModelOrder();
+  var tried = [], lastErr = null;
+  for (var i = 0; i < order.length; i++){
+    var model = order[i];
+    tried.push(model);
+    try {
+      var result = await groqChatOnce(model, messages);
+      rememberChatModel(model);
+      if (typeof renderAiBrainStatus === "function") renderAiBrainStatus();
+      if (typeof renderSpeechDiag === "function") renderSpeechDiag();
+      return result;
+    } catch(err){
+      lastErr = err;
+      /* The remembered model is gone from this account — forget it so
+         the next turn starts from the top of the chain again. */
+      if (model === groqChatWorkingModel &&
+          (err.groqStatus === 404 || err.groqStatus === 400))
+        rememberChatModel("");
+      var networkish = !err.groqStatus;
+      if (networkish && model !== GROQ_CHAT_FALLBACK &&
+          order.indexOf(GROQ_CHAT_FALLBACK) > i){
+        /* Internet/timeout: skip the middle models, one fast last try. */
+        i = order.indexOf(GROQ_CHAT_FALLBACK) - 1;
+      }
+    }
   }
+  var fail = lastErr || groqFail(0, "no AI model answered");
+  fail.modelsTried = tried;
+  throw fail;
+}
+/* Speed: send only the last 12 history turns; anything older becomes
+   one short summary line so the model still knows the story. */
+function recentHistory(c){
+  var hist = (c && c.history) || [];
+  if (hist.length <= 12) return hist.slice();
+  var older = hist.slice(0, hist.length - 12);
+  var bits = older.slice(-6).map(function(m){
+    return (m.role === "user" ? "Hamid: " : "Partner: ") +
+      String(m.content || "").slice(0, 90);
+  });
+  return [{ role:"system", content:"Earlier in this conversation (" +
+    older.length + " earlier turns, summarised): " + bits.join(" | ") }]
+    .concat(hist.slice(-12));
+}
+/* ===== DUPLICATE-SEND GUARD (v2.0.0) =====
+   Every turn gets a unique ID + a hash of its normalised text. The
+   same reply cannot be sent twice within 10 seconds — whether it came
+   from a double click, Enter + click, voice + Send, the live
+   conversation, or the while-thinking queue. Send/Speak buttons are
+   disabled while the brain is thinking. */
+var turnSeq = 0;
+function turnHash(text){
+  var norm = normWords(text).join(" ");
+  var h = 5381;
+  for (var i = 0; i < norm.length; i++)
+    h = ((h << 5) + h + norm.charCodeAt(i)) >>> 0;
+  return norm.length + ":" + h.toString(36);
+}
+/* Returns a turn ID if this send may proceed, or null for a duplicate. */
+function claimTurn(c, text){
+  var hash = turnHash(text), now = Date.now();
+  if (c.lastTurnHash === hash && now - (c.lastTurnAt || 0) < 10000)
+    return null;
+  if (c.pending && c.pendingHash === hash) return null;
+  if (c.queuedHashes && c.queuedHashes.indexOf(hash) >= 0) return null;
+  c.lastTurnHash = hash;
+  c.lastTurnAt = now;
+  c.lastTurnId = "turn-" + (++turnSeq) + "-" + hash;
+  return c.lastTurnId;
+}
+function setSendBusy(kind, busy){
+  var ids = kind === "client" ? ["clientSend","clientVoice"] :
+                                ["coldSend","coldVoice"];
+  ids.forEach(function(id){
+    var b = $(id);
+    if (!b) return;
+    if (busy){
+      b.disabled = true;
+      if (id.indexOf("Send") >= 0){
+        b.setAttribute("data-label", b.textContent);
+        b.textContent = "Thinking…";
+      }
+    } else {
+      b.disabled = false;
+      if (id.indexOf("Send") >= 0 && b.getAttribute("data-label")){
+        b.textContent = b.getAttribute("data-label");
+        b.removeAttribute("data-label");
+      }
+    }
+  });
 }
 function aiSystemPrompt(kind, info, memory){
   var coachAsk = coachOn() ?
@@ -6528,8 +6735,29 @@ function summaryExtrasHTML(userTurns){
 
 /* ================= CHAT HELPERS ================= */
 function addMsg(box, who, text, mine){
+  if (mine){
+    /* Never show the same user reply twice in a row (v2.0.0): if the
+       last conversation bubble is already this exact reply and the
+       partner has not answered since, this is a duplicate send. */
+    var kids = box.children;
+    for (var i = kids.length - 1; i >= 0; i--){
+      var k = kids[i];
+      if (k.className.indexOf("msg") < 0) continue;
+      if (k.className.indexOf("them") >= 0) break;
+      if (k.className.indexOf("me") >= 0){
+        if (k.getAttribute("data-hash") === turnHash(text) &&
+            Date.now() - (+k.getAttribute("data-at") || 0) < 10000)
+          return null;
+        break;
+      }
+    }
+  }
   var d = document.createElement("div");
   d.className = "msg " + (mine ? "me" : "them");
+  if (mine){
+    d.setAttribute("data-hash", turnHash(text));
+    d.setAttribute("data-at", String(Date.now()));
+  }
   d.innerHTML = "<div class='who'>" + esc(who) + "</div>" + esc(text);
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
@@ -6769,11 +6997,26 @@ async function coldSend(textOverride){
   }
   var c = coldCall;
   if (c.pending){
-    /* Brain still thinking: queue the full reply instead of dropping it. */
+    /* Brain still thinking: queue the full reply instead of dropping
+       it — but never queue the same reply twice (v2.0.0). */
+    var qHash = turnHash(text);
+    if (qHash === c.pendingHash ||
+        (c.queuedHashes && c.queuedHashes.indexOf(qHash) >= 0)){
+      addSystemMsg($("coldChat"), "That exact reply was already sent, so the duplicate was ignored.");
+      return;
+    }
+    c.queuedHashes = c.queuedHashes || [];
+    c.queuedHashes.push(qHash);
     c.queuedText = (c.queuedText ? c.queuedText + " " : "") + text;
     addSystemMsg($("coldChat"), "Your reply is queued — it will send as soon as the owner finishes answering.");
     return;
   }
+  if (!claimTurn(c, text)){
+    addSystemMsg($("coldChat"), "That exact reply was already sent, so the duplicate was ignored.");
+    return;
+  }
+  c.pendingHash = turnHash(text);
+  setSendBusy("cold", true);
   if (liveConv.cold && liveConv.cold.active) liveConv.cold.beginThinking();
   addMsg($("coldChat"), "You", text, true);
   var low = text.toLowerCase();
@@ -6807,16 +7050,18 @@ async function coldSend(textOverride){
         "meeting if he explains clearly and respectfully.";
       var ai = await groqChatJSON(
         [{ role:"system", content: aiSystemPrompt("cold", info, memoryText(c, c.facts)) }]
-        .concat(c.history.slice(-16)));
+        .concat(recentHistory(c)));
       reply = ai.reply;
       turn.corrected = ai.corrected; turn.tip = ai.tip; turn.score = ai.score;
-      if (aiBrainLastError){ aiBrainLastError = ""; renderAiBrainStatus(); }
+      aiBrainLastError = ""; renderAiBrainStatus();
     } catch(err){
       noteAiFailure($("coldChat"), "AI Owner", err);
     }
   }
   if (typing.parentNode) typing.parentNode.removeChild(typing);
   c.pending = false;
+  c.pendingHash = "";
+  setSendBusy("cold", false);
   if (coldCall !== c) return; /* call ended / restarted while thinking */
   if (!reply){
     reply = offlineColdReply(c, text);
@@ -6832,7 +7077,7 @@ async function coldSend(textOverride){
   addCoachCard($("coldChat"), text, turn.corrected, turn.tip, turn.score);
   coldOwnerSay(reply);
   if (c.queuedText && coldCall === c){
-    var queued = c.queuedText; c.queuedText = "";
+    var queued = c.queuedText; c.queuedText = ""; c.queuedHashes = [];
     coldSend(queued);
   }
 }
@@ -7033,11 +7278,26 @@ async function clientSend(textOverride){
   }
   var c = client;
   if (c.pending){
-    /* Brain still thinking: queue the full reply instead of dropping it. */
+    /* Brain still thinking: queue the full reply instead of dropping
+       it — but never queue the same reply twice (v2.0.0). */
+    var qHash = turnHash(text);
+    if (qHash === c.pendingHash ||
+        (c.queuedHashes && c.queuedHashes.indexOf(qHash) >= 0)){
+      addSystemMsg($("clientChat"), "That exact reply was already sent, so the duplicate was ignored.");
+      return;
+    }
+    c.queuedHashes = c.queuedHashes || [];
+    c.queuedHashes.push(qHash);
     c.queuedText = (c.queuedText ? c.queuedText + " " : "") + text;
     addSystemMsg($("clientChat"), "Your reply is queued — it will send as soon as " + c.name + " finishes answering.");
     return;
   }
+  if (!claimTurn(c, text)){
+    addSystemMsg($("clientChat"), "That exact reply was already sent, so the duplicate was ignored.");
+    return;
+  }
+  c.pendingHash = turnHash(text);
+  setSendBusy("client", true);
   if (liveConv.client && liveConv.client.active) liveConv.client.beginThinking();
   addMsg($("clientChat"), "You", text, true);
   var low = text.toLowerCase();
@@ -7074,16 +7334,18 @@ async function clientSend(textOverride){
         "ask for WhatsApp details or fix a meeting.";
       var ai = await groqChatJSON(
         [{ role:"system", content: aiSystemPrompt("client", info, memoryText(c, c.facts)) }]
-        .concat(c.history.slice(-16)));
+        .concat(recentHistory(c)));
       reply = ai.reply;
       turn.corrected = ai.corrected; turn.tip = ai.tip; turn.score = ai.score;
-      if (aiBrainLastError){ aiBrainLastError = ""; renderAiBrainStatus(); }
+      aiBrainLastError = ""; renderAiBrainStatus();
     } catch(err){
       noteAiFailure($("clientChat"), "AI Client", err);
     }
   }
   if (typing.parentNode) typing.parentNode.removeChild(typing);
   c.pending = false;
+  c.pendingHash = "";
+  setSendBusy("client", false);
   if (client !== c) return;
   if (!reply){
     reply = offlineClientReply(c, low, text);
@@ -7098,7 +7360,7 @@ async function clientSend(textOverride){
   addCoachCard($("clientChat"), text, turn.corrected, turn.tip, turn.score);
   clientSay(reply);
   if (c.queuedText && client === c){
-    var queued = c.queuedText; c.queuedText = "";
+    var queued = c.queuedText; c.queuedText = ""; c.queuedHashes = [];
     clientSend(queued);
   }
 }
@@ -7177,7 +7439,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.9.0";
+  var FALLBACK_VERSION = "2.0.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
