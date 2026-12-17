@@ -190,6 +190,10 @@ ul.tips li{margin:5px 0}
 /* picture talk */
 .scenebox{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#0b152c}
 .scenebox svg{display:block;width:100%;height:auto}
+.scenebox img{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#0b152c}
+.scene-loading{padding:64px 20px;text-align:center;color:var(--muted);font-weight:700;font-size:19px}
+.photo-credit{color:var(--soft);font-size:13px;margin:8px 2px 0}
+.photo-credit a{color:var(--soft)}
 /* news */
 .newsitem{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
 .newsitem .t{font-size:19px;font-weight:700;line-height:1.4}
@@ -201,8 +205,9 @@ ul.tips li{margin:5px 0}
 .msg.me{align-self:flex-end;background:rgba(45,212,191,.16);border:1px solid rgba(45,212,191,.45);border-bottom-right-radius:4px}
 .msg .who{font-size:13px;font-weight:800;color:var(--soft);margin-bottom:3px}
 .msg.me .who{color:var(--teal)}
-.chatrow{display:flex;gap:10px;flex-wrap:wrap}
-.chatrow input{flex:1 1 220px}
+.chatrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.chatrow input,.chatrow textarea{flex:1 1 220px}
+.chatrow textarea{resize:vertical;min-height:52px;max-height:170px;overflow-y:auto;line-height:1.45}
 .chatrow .btn{flex:0 1 auto}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:14px 0}
 .formgrid label{display:block;font-weight:700;margin-bottom:6px}
@@ -296,8 +301,8 @@ nav.tabs button{position:relative}
 .live-listening{color:var(--teal)} .live-speaking{color:var(--blue)}
 .live-writing,.live-thinking,.live-downloading{color:var(--amber)}
 .live-error{color:#fecaca} .live-idle{color:var(--muted)}
-.live-partial{min-height:52px;background:var(--card3);border:1px dashed var(--line);
-  border-radius:12px;padding:12px 14px;font-size:19px;line-height:1.5;overflow-wrap:break-word}
+.live-partial{min-height:52px;max-height:190px;overflow-y:auto;background:var(--card3);border:1px dashed var(--line);
+  border-radius:12px;padding:12px 14px;font-size:19px;line-height:1.5;overflow-wrap:break-word;white-space:pre-wrap}
 .live-partial:empty::before{content:"Your words will appear here as you speak…";color:var(--soft)}
 .live-sens{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .live-sens label{font-weight:700;flex:0 1 auto}
@@ -527,7 +532,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 <body>
 <div class="layout">
 <aside>
-  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v1.8.1</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
+  <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span class="brand-text">English Speaking<small>90-Day Course · v1.9.0</small></span><button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="tabs">Menu</button></div>
   <nav class="tabs" id="tabs">
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="speak">Speak &amp; Score</button>
@@ -542,7 +547,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <button data-view="update" id="updateTab">App Update<span class="update-dot" id="updateDot" aria-label="Update available"></span></button>
   </nav>
   <div class="side-note"><b>Daily rule:</b> speak out loud every day. Reading silently does not build speaking. Test your microphone in Speak &amp; Score before your first session.</div>
-  <div class="version" id="sideVersion">v1.8.1</div>
+  <div class="version" id="sideVersion">v1.9.0</div>
 </aside>
 <main><div class="wrap">
 
@@ -590,7 +595,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <button class="qtile pic" data-go="picture">
       <span class="q-ico" aria-hidden="true">▦</span>
       <span class="q-t">Picture Talk</span>
-      <span class="q-d">Describe a generated scene out loud — people, colours, weather and action.</span>
+      <span class="q-d">Describe a real photo out loud — people, colours, place and action.</span>
       <span class="q-go">Describe it →</span>
     </button>
   </div>
@@ -606,7 +611,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
   <div class="card update-card">
     <h2>App Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.8.1</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="dashCurrentVersion">v1.9.0</b></p>
     <p class="update-status" id="dashUpdateStatus">Press Check for Updates to see if a new version is ready.</p>
     <div class="update-progress" id="dashUpdateProgress"><i id="dashUpdateFill"></i></div>
     <div class="rowbtns">
@@ -942,14 +947,15 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 <!-- ================= PICTURE TALK ================= -->
 <section class="view" id="view-picture">
   <h1>Picture Talk — <span class="hl">Describe the Scene</span></h1>
-  <p class="lead">Generate a new scene, look at it carefully, then describe everything you see
+  <p class="lead">Look at the real photo carefully, then describe everything you see
      in English. The system writes your words live and scores what you covered.</p>
   <div class="card">
     <div class="rowbtns" style="margin-top:0">
-      <button class="btn teal" id="generateScene" style="font-size:18px">Generate a New Scene</button>
+      <button class="btn teal" id="generateScene" style="font-size:18px">New Photo — Shuffle Scene</button>
     </div>
     <p class="muted" id="sceneHint">Describe the place, the people, the objects, the weather and what is happening. Aim for 6–10 sentences.</p>
-    <div class="scenebox" id="sceneBox" aria-label="Generated scene to describe"></div>
+    <div class="scenebox" id="sceneBox" aria-label="Real photo to describe"></div>
+    <p class="photo-credit" id="sceneCredit"></p>
     <div class="note mic-note"></div>
     <p class="muted live-meta" id="picMeta">Press Start Describing and talk about the scene. Your words will be written live.</p>
     <div class="transcript" id="picTranscript" style="margin-top:14px"></div>
@@ -1027,8 +1033,9 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <div class="live-panel" id="coldLivePanel">
       <h3>Live Conversation — Talk Hands-Free</h3>
       <p class="muted" style="margin:0">Like a real call: the business owner speaks, your microphone opens
-         by itself, your words appear as you talk, and when you stop speaking your reply sends
-         automatically. <b style="color:var(--amber)">Headphones recommended for Live Conversation</b> —
+         by itself, your words appear as you talk, and your <b>full</b> reply sends automatically
+         only after you finish and pause. Pauses to think are fine — if you start
+         speaking again, nothing is sent and the app keeps listening. <b style="color:var(--amber)">Headphones recommended for Live Conversation</b> —
          without them the microphone can hear the business owner's voice from your speakers.
          The microphone is muted while the business owner is speaking, so it cannot hear itself;
          press Interrupt if you want to cut in.</p>
@@ -1054,10 +1061,12 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
     <div class="chat" id="coldChat"></div>
     <div class="chatrow">
-      <input id="coldInput" type="text" placeholder="Type your reply, or use the voice button…" />
+      <textarea id="coldInput" rows="2" placeholder="Type your reply, or use the voice button…"></textarea>
       <button class="btn" id="coldVoice">Speak Reply</button>
       <button class="btn teal" id="coldSend">Send</button>
     </div>
+    <p class="muted small" style="margin:8px 0 0">Speak Reply records your <b>full</b> reply until you press
+       <b>Stop &amp; Send</b> — take your time, pauses to think are fine. Your words appear in the box above as you speak.</p>
     <div id="coldResult"></div>
   </div>
 </section>
@@ -1103,8 +1112,9 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
     <div class="live-panel" id="clientLivePanel">
       <h3>Live Conversation — Talk Hands-Free</h3>
       <p class="muted" style="margin:0">Like a real call: the client speaks, your microphone opens
-         by itself, your words appear as you talk, and when you stop speaking your reply sends
-         automatically. <b style="color:var(--amber)">Headphones recommended for Live Conversation</b> —
+         by itself, your words appear as you talk, and your <b>full</b> reply sends automatically
+         only after you finish and pause. Pauses to think are fine — if you start
+         speaking again, nothing is sent and the app keeps listening. <b style="color:var(--amber)">Headphones recommended for Live Conversation</b> —
          without them the microphone can hear the client's voice from your speakers.
          The microphone is muted while the client is speaking, so it cannot hear itself;
          press Interrupt if you want to cut in.</p>
@@ -1137,10 +1147,12 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
       <p class="muted">Fill in the client details above and press <b>Start Role Play</b>.</p>
     </div>
     <div class="chatrow">
-      <input id="clientInput" type="text" placeholder="Type your reply, or use the voice button…" />
+      <textarea id="clientInput" rows="2" placeholder="Type your reply, or use the voice button…"></textarea>
       <button class="btn" id="clientVoice">Speak Reply</button>
       <button class="btn teal" id="clientSend">Send</button>
     </div>
+    <p class="muted small" style="margin:8px 0 0">Speak Reply records your <b>full</b> reply until you press
+       <b>Stop &amp; Send</b> — take your time, pauses to think are fine. Your words appear in the box above as you speak.</p>
     <div id="clientResult"></div>
   </div>
 </section>
@@ -1212,7 +1224,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
      and restart — your progress stays saved.</p>
   <div class="card update-card">
     <h2>Software Update</h2>
-    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.8.1</b></p>
+    <p class="muted" style="margin:0">Current version: <b style="color:var(--text)" id="currentVersion">v1.9.0</b></p>
     <p class="update-status" id="updateStatus" role="status">Press Check for Updates to see if a new version is ready.</p>
     <p class="muted" id="updateDetail" style="margin:0"></p>
     <div class="update-progress" id="updateProgress"><i id="updateFill"></i></div>
@@ -1233,7 +1245,7 @@ footer .wa{box-shadow:0 12px 28px rgba(34,197,94,.30)}
 
 <footer>
   <div style="font-size:18px;font-weight:700;color:var(--text)">English Speaking System — 90-Day Course</div>
-  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.8.1</span></div>
+  <div>Developed by <b>Hamid Raza</b> · <span id="footVersion">v1.9.0</span></div>
   <a class="wa" href="https://wa.me/923213420224" target="_blank" rel="noopener">Contact on WhatsApp</a>
   <p class="small">One hour a day for 90 days. Speak out loud, every day — that is the whole formula.</p>
 </footer>
@@ -1858,7 +1870,24 @@ if ("speechSynthesis" in window){
   });
 })();
 
-/* ================= SPEECH-TO-TEXT (v1.8.1) =================
+/* ================= SPEECH-TO-TEXT (v1.9.0) =================
+   v1.9.0 — FULL SPEECH CAPTURE + REAL PHOTOS: a live turn is no longer
+   cut after a 1.2s thinking pause and sent half-written (user test:
+   only half the reply reached the client, the rest was discarded while
+   "Writing…" muted the mic, and leftover text stayed in the input box).
+   Now the silence threshold is 1.6s, the microphone STAYS OPEN while
+   the turn is being written, resuming speech cancels the pending send
+   and continues the same turn, and the turn sends only when the whole
+   segment queue has drained and every captured segment is appended —
+   never on a timer with partial text. The live transcript mirrors into
+   the reply box (full text, scrollable) and the box clears on send;
+   a reply sent while the AI is still thinking is queued, not dropped.
+   Speak Reply is fully manual: it records until Stop & Send is pressed,
+   with no auto-cut, and waits for every queued segment before sending.
+   Diagnostics show segments captured vs sent for the last turn.
+   Picture Talk now uses realistic free stock photos (Pexels) with
+   keyword scoring matched to each photo; offline, the illustrated SVG
+   scene remains as fallback with a clear note.
    v1.8.1 — ECHO FIX + AI CLIENT BRAIN: while the client/owner TTS voice
    is speaking the microphone capture is fully muted and every sample is
    discarded (the v1.7.0 barge-in buffer was hearing the client's own
@@ -2037,7 +2066,8 @@ var transformersPromise = null;
 function anyModelReady(){ return !!(tinyPipe || whisperPipe); }
 function livePipe(){ return tinyPipe || whisperPipe; }
 var speechDiag = { threads:0, simd:false, capture:"not started yet",
-  lastMs:0, lastModel:"", queued:0, processed:0, refined:0 };
+  lastMs:0, lastModel:"", queued:0, processed:0, refined:0,
+  turnCaptured:0, turnSent:0, turnsSent:0 };
 var lastDiagText = "";
 function renderSpeechDiag(){
   var el = $("speechDiag");
@@ -2053,6 +2083,9 @@ function renderSpeechDiag(){
       speechDiag.lastMs + " ms (" + speechDiag.lastModel + ")" : "—") +
     " · Segments queued/processed: " + speechDiag.queued + "/" +
     speechDiag.processed + " · Refined: " + speechDiag.refined +
+    " · Last turn segments captured/sent: " + speechDiag.turnCaptured +
+    "/" + speechDiag.turnSent + " (" + speechDiag.turnsSent +
+    " full turns sent)" +
     " · Online: 2s pieces, 2 in parallel";
   if (diagText !== lastDiagText){ lastDiagText = diagText; el.textContent = diagText; }
 }
@@ -3295,6 +3328,7 @@ function enqueueSegment(sess, audio16, rms, reason, hadOverlap){
     liveDone: false, refined: false, audio16: audio16, rms: rms,
     overlap: !!hadOverlap, reason: reason };
   sess.segments.push(seg);
+  sess.turnSegCaptured = (sess.turnSegCaptured || 0) + 1;
   sess.livePending++;
   sess.pending = sess.livePending;
   speechDiag.queued++;
@@ -3727,36 +3761,70 @@ function flushSegment(sess, reason){
   enqueueSegment(sess, prepareForWhisper(segment, rate), segRms, reason, hadOverlap);
   return true;
 }
-/* Live conversation: a turn is sent only after ALL its queued segments
-   are written (refinement included if it lands in time), waiting at
-   most ~4s after the silence while "Writing…" is shown. */
+/* Live conversation — FULL TURN CAPTURE (v1.9.0): a turn sends only
+   when (a) the user has been silent for the full threshold (1.6s, so a
+   pause to think in English never cuts the reply), AND (b) every
+   captured segment of the turn has been transcribed and appended
+   (queue fully drained — never a timer sending half the reply). The
+   microphone stays OPEN while the turn is written: if the user starts
+   speaking again, the pending send is cancelled and the same turn
+   continues, so no words are discarded. */
 function endTurn(sess){
   if (sess.turnEnding) return;
   if (sess.speaking) flushSegment(sess, "pause");
   sess.turnEnding = true;
   sess.turnEndAt = Date.now();
+  sess.turnDrainedAt = 0;
+  sess.turnWaitNoticed = false;
   if (sess.opts.onTurnEnd) sess.opts.onTurnEnd();
   checkTurnComplete(sess);
 }
+function cancelTurnEnd(sess){
+  if (!sess.turnEnding) return;
+  sess.turnEnding = false;
+  sess.turnDrainedAt = 0;
+  if (sess.opts.onTurnResume) sess.opts.onTurnResume();
+}
 function checkTurnComplete(sess){
   if (!sess.opts.continuous || !sess.turnEnding || sess.cancelled || sess.done) return;
-  var waited = Date.now() - sess.turnEndAt;
-  var liveDone = sess.livePending === 0;
-  /* Online segments land in ~1s; wait at most ~3s for the queue to drain.
-     Offline (or after an online fallback loads the backup) wait longer
-     rather than sending a turn without the user's words. */
-  var maxWait = (sess.engine === "online" && !sess.onlineFailed) ? 2500 : 6000;
-  if (!liveDone && waited < maxWait) return;
-  /* Give refinement a brief chance, but never hold the call hostage. */
-  if (liveDone && sess.refinePending > 0 && whisperPipe && waited < 1200)
+  if (sess.speaking){ cancelTurnEnd(sess); return; }
+  var silence = sess.audioTime - sess.lastSpeechTime;
+  if (silence < (sess.opts.silenceMs || 1600) / 1000) return;
+  if (sess.livePending > 0){
+    /* Still writing earlier pieces of this turn. Wait for ALL of them —
+       sending now is exactly how half a reply used to reach the client. */
+    sess.turnDrainedAt = 0;
+    if (!sess.turnWaitNoticed && Date.now() - sess.turnEndAt > 12000){
+      sess.turnWaitNoticed = true;
+      sess.notice = "Still writing your words — please wait, nothing is lost. " +
+        "You can keep talking to add more.";
+      if (sess.opts.onNotice) sess.opts.onNotice(sess.notice);
+    }
     return;
+  }
+  if (!sess.turnDrainedAt) sess.turnDrainedAt = Date.now();
+  /* All words are written. Give the offline refinement polish a brief
+     grace (it only re-writes the same words), but resuming speech
+     during it still cancels the send via processChunk. */
+  if (sess.refinePending > 0 && whisperPipe &&
+      Date.now() - sess.turnDrainedAt < 2500) return;
   sess.turnEnding = false;
   sess.turnSpeech = false;
+  syncJoined(sess);
   var text = sess.turnText.trim();
+  var sentSegs = sess.segments.filter(function(g){
+    return g.turnId === sess.turnId && g.committed;
+  }).length;
+  speechDiag.turnCaptured = sess.turnSegCaptured || 0;
+  speechDiag.turnSent = sentSegs;
+  if (text) speechDiag.turnsSent++;
+  renderSpeechDiag();
   var oldTurn = sess.turnId;
   sess.turnId++;
   sess.turnText = "";
   sess.partial = "";
+  sess.turnSegCaptured = 0;
+  sess.turnDrainedAt = 0;
   /* Refinement for the sent turn is no longer needed. */
   sess.queue = sess.queue.filter(function(t){
     if (t.kind === "refine" && t.seg.turnId === oldTurn){
@@ -3853,6 +3921,9 @@ function processChunk(sess, copy, frame){
         sess.buffered - Math.floor(rate * 0.5));
       sess.segOverlap = false;
       sess.lastPartialAt = Date.now();
+      /* FULL CAPTURE: speaking again while the turn is being written
+         cancels the pending send — the same turn continues. */
+      if (sess.turnEnding) cancelTurnEnd(sess);
     }
   } else {
     sess.above = 0;
@@ -3876,10 +3947,10 @@ function processChunk(sess, copy, frame){
   /* Turn / auto-finish decisions use the audio clock, so a UI-thread
      block during transcription cannot fake a long silence. */
   if (sess.opts.continuous && sess.turnSpeech && !sess.turnEnding &&
-      silence >= (sess.opts.silenceMs || 1200) / 1000)
+      silence >= (sess.opts.silenceMs || 1600) / 1000)
     endTurn(sess);
   else if (sess.opts.autoSilence && sess.speechDetected &&
-           silence >= (sess.opts.silenceMs || 1200) / 1000)
+           silence >= (sess.opts.silenceMs || 1600) / 1000)
     finishSession(sess, false);
   if (Date.now() - sess.lastMetaAt > 250){
     sess.lastMetaAt = Date.now();
@@ -4000,6 +4071,7 @@ function startSession(opts){
   var sess = {
     opts:opts, text:"", turnText:"", partial:"", chunks:[], buffered:0,
     segments:[], segSeq:0, turnId:1, turnSpeech:false, turnEnding:false,
+    turnSegCaptured:0, turnDrainedAt:0, turnWaitNoticed:false,
     turnEndAt:0, segmentStart:0, segOverlap:false, sampleRate:48000,
     audioTime:0, lastSpeechTime:0, startedAt:Date.now(),
     level:0, peak:0, recentPeak:0, noiseFloor:0.003, above:0, speaking:false,
@@ -4097,9 +4169,13 @@ function finishSession(sess, silent){
        and ~6s total including refinement, then show the score with
        whatever text exists. Late pieces are ignored, status clears. */
     var t0 = Date.now();
-    waitForIdle(sess, 4500, false).then(function(){
+    /* Speak Reply passes a long finishWaitMs: every queued segment of
+       the full reply must be written before it is sent. */
+    var finishWait = sess.opts.finishWaitMs || 4500;
+    waitForIdle(sess, finishWait, false).then(function(){
       var refineBudget = Math.max(0, Math.min(
-        sess.opts.refineWaitMs || 1500, 6000 - (Date.now() - t0)));
+        sess.opts.refineWaitMs || 1500,
+        finishWait + 2500 - (Date.now() - t0)));
       return waitForIdle(sess, refineBudget, true);
     }).then(function(){
       if (sess.cancelled || sess.finalized) return;
@@ -4151,7 +4227,7 @@ function stopLive(silent){
 }
 
 /* Short sentence check with live writing and a Done button. It also finishes
-   by itself after about 1.2 seconds of silence. */
+   by itself after about 2 seconds of silence (a thinking pause is fine). */
 function listenOnce(target, box){
   box.className = "heard show";
   box.innerHTML =
@@ -4165,7 +4241,7 @@ function listenOnce(target, box){
   var doneBtn = box.querySelector(".once-done");
   var maxSeconds = Math.min(25, Math.max(8, normWords(target).length * 1.1));
   var sess = startSession({
-    box: liveEl, meta: null, autoSilence: true, silenceMs: 1200, maxSeconds: maxSeconds,
+    box: liveEl, meta: null, autoSilence: true, silenceMs: 2000, maxSeconds: maxSeconds,
     refineWaitMs: 2500,
     onStatus: function(status){
       var head = box.querySelector(".once-state");
@@ -4195,15 +4271,22 @@ function listenOnce(target, box){
 
 /* ================= LIVE CONVERSATION (hands-free) =================
    The client/owner speaks, the mic opens by itself, the user's words appear
-   live, ~1.2s of silence sends the reply, and the loop repeats like a real
-   call. Speaking over the client (or pressing Interrupt) barges in. */
+   live (in the live box AND the reply box), and the FULL reply sends only
+   after a 1.6s pause with every segment written. Resuming speech while it
+   is being written cancels the send and continues the same turn. */
 var liveConv = { client:null, cold:null };
 function createLiveConversation(cfg){
   var els = cfg.els;
   var ctl = {
     kind: cfg.kind, active:false, state:"idle", sess:null, resumeTimer:0,
-    listeningSince:0, windowPeak:0, lastHintAt:0, lastPartnerLines:[]
+    listeningSince:0, windowPeak:0, lastHintAt:0, lastPartnerLines:[],
+    lastMirrored:""
   };
+  function clearMirroredInput(){
+    if (els.input && ctl.lastMirrored && els.input.value === ctl.lastMirrored)
+      els.input.value = "";
+    ctl.lastMirrored = "";
+  }
   function stateLabel(state){
     var who = cfg.personaLabel;
     if (state === "downloading")
@@ -4211,8 +4294,13 @@ function createLiveConversation(cfg){
         (modelState.msg || (modelState.pct + "%")) +
         " The conversation starts when it is ready. Not listening yet.";
     if (state === "speaking") return who + " speaking… your microphone is muted so it cannot hear itself. Press Interrupt to reply early.";
-    if (state === "listening") return "Listening… speak now. Stop talking for a moment and your reply sends by itself.";
-    if (state === "writing") return "Writing your words…";
+    if (state === "listening") return "Listening… speak your full reply. Pauses to think are fine — it sends only after you finish and pause.";
+    if (state === "writing"){
+      var left = ctl.sess ? ctl.sess.livePending : 0;
+      return "Writing your full reply…" + (left > 0 ?
+        " (" + left + (left === 1 ? " piece" : " pieces") + " left)" : "") +
+        " Keep talking if you want to add more — nothing sends until you finish.";
+    }
     if (state === "thinking") return who + " thinking…";
     if (state === "error") return ctl.errorMsg || "Live conversation stopped.";
     return "Live conversation is off. Press Start Live Conversation and talk hands-free, like a real call.";
@@ -4240,6 +4328,7 @@ function createLiveConversation(cfg){
     clearTimeout(ctl.resumeTimer);
     ctl.render("listening");
     ctl.setHint("");
+    clearMirroredInput();
     if (els.partial) els.partial.textContent = "";
     ctl.listeningSince = Date.now();
     ctl.windowPeak = 0;
@@ -4312,7 +4401,7 @@ function createLiveConversation(cfg){
     });
     var greeting = cfg.ensureStarted();
     ctl.sess = startSession({
-      continuous: true, silenceMs: 1200,
+      continuous: true, silenceMs: 1600,
       onLevel: function(r){
         var meterNow = Date.now();
         if (els.meterFill && meterNow - (ctl.lastMeterAt || 0) >= 80){
@@ -4333,15 +4422,34 @@ function createLiveConversation(cfg){
         }
       },
       onPartial: function(text){
-        if (els.partial && (ctl.state === "listening" || ctl.state === "writing"))
+        if (els.partial && (ctl.state === "listening" || ctl.state === "writing")){
           els.partial.textContent = text;
+          els.partial.scrollTop = els.partial.scrollHeight;
+        }
+        /* Mirror the full live transcript into the reply box (scrollable,
+           never truncated) unless the user typed something themselves. */
+        if (els.input && text &&
+            (els.input.value === "" || els.input.value === ctl.lastMirrored)){
+          els.input.value = text;
+          ctl.lastMirrored = text;
+          els.input.scrollTop = els.input.scrollHeight;
+        }
+        if (ctl.state === "writing") ctl.render("writing");
       },
       onTurnEnd: function(){
-        pauseSession(ctl.sess);
+        /* Do NOT pause the mic: the user may resume and add more. */
         ctl.render("writing");
+        ctl.setHint("Take your time — start speaking again and I will keep listening. " +
+          "Your reply sends only after a full pause and all your words are written.");
+      },
+      onTurnResume: function(){
+        ctl.render("listening");
+        ctl.setHint("Still listening — finish your full reply, then pause.");
       },
       onNotice: function(msg){ ctl.setHint(msg); },
       onUtterance: function(text){
+        clearMirroredInput();
+        if (els.partial) els.partial.textContent = "";
         if (!ctl.active) return;
         if (!text){
           ctl.resumeListening(false);
@@ -5465,8 +5573,237 @@ function personSVG(x, groundY, person, color, scale, activity){
   s += "<path d='M"+(x-6*scale)+" "+(headY+8*scale)+" Q"+x+" "+(headY+13*scale)+" "+(x+6*scale)+" "+(headY+8*scale)+"' stroke='#7a4a2b' stroke-width='"+(2.4*scale)+"' fill='none' stroke-linecap='round'/>";
   return s + "</g>";
 }
-var currentScene = null;
+/* ---------- REAL PHOTOS (v1.9.0) ----------
+   Picture Talk uses realistic free stock photos from Pexels (stable CDN
+   links, verified loading). Keywords match details actually visible in
+   each photo, so coverage scoring is honest. If a photo cannot load
+   (offline in the installed app), the illustrated SVG scene below is
+   shown instead with a clear note — practice never breaks. */
+var PHOTO_SCENES = [
+ {id:"market",label:"a busy outdoor market",
+  url:"https://images.pexels.com/photos/16350501/pexels-photo-16350501.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200",
+  creditUrl:"https://www.pexels.com/photo/people-at-market-16350501/",
+  alt:"Real photo of a busy outdoor market with stalls and shoppers",
+  keywords:[
+   {label:"market",words:["market","bazaar"]},
+   {label:"people",words:["people","men","man","woman","women","shoppers","crowd"]},
+   {label:"stalls / shops",words:["stall","stalls","shop","shops"]},
+   {label:"fruit and vegetables",words:["fruit","fruits","vegetable","vegetables","food","produce"]},
+   {label:"shopping / buying",words:["shopping","buying","buy","selling","seller"]},
+   {label:"busy / crowded",words:["busy","crowded","crowd","many"]},
+   {label:"colourful",words:["colourful","colorful","colours","colors","bright"]},
+   {label:"clothes",words:["clothes","clothing","dress","wearing","traditional"]}]},
+ {id:"park",label:"a family picnic in a park",
+  url:"https://images.pexels.com/photos/8914053/pexels-photo-8914053.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200",
+  creditUrl:"https://www.pexels.com/photo/photo-of-family-having-picnic-8914053/",
+  alt:"Real photo of a family having a picnic on grass in a park",
+  keywords:[
+   {label:"park",words:["park","garden","outdoor","outside"]},
+   {label:"family / people",words:["family","people","parents","mother","father"]},
+   {label:"picnic",words:["picnic","blanket","eating","food"]},
+   {label:"basket",words:["basket"]},
+   {label:"trees",words:["tree","trees"]},
+   {label:"grass",words:["grass","green","lawn"]},
+   {label:"ball",words:["ball","football","soccer"]},
+   {label:"child",words:["child","kid","boy","children"]},
+   {label:"sitting",words:["sitting","sit","seated","kneeling"]},
+   {label:"orange / fruit",words:["orange","fruit","fruits"]}]},
+ {id:"restaurant",label:"people eating in a restaurant",
+  url:"https://images.pexels.com/photos/8922188/pexels-photo-8922188.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+  creditUrl:"",
+  alt:"Real photo of people eating together at a restaurant table",
+  keywords:[
+   {label:"restaurant",words:["restaurant","cafe","dining"]},
+   {label:"table",words:["table"]},
+   {label:"food / plates",words:["food","plate","plates","meal","dishes","dinner","lunch"]},
+   {label:"eating",words:["eating","eat","fork"]},
+   {label:"people",words:["people","man","men","woman","friends"]},
+   {label:"glasses / drinks",words:["glass","glasses","drink","drinks","juice"]},
+   {label:"sitting",words:["sitting","sit","seated","chairs"]},
+   {label:"talking / smiling",words:["talking","smiling","smile","conversation","happy"]},
+   {label:"indoor / lamps",words:["indoor","inside","lamp","lamps","lights","evening"]}]},
+ {id:"office",label:"people working in an office",
+  url:"https://images.pexels.com/photos/7658366/pexels-photo-7658366.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=627&w=1200",
+  creditUrl:"https://www.pexels.com/photo/people-working-in-front-of-their-computer-desks-7658366/",
+  alt:"Real photo of people working at computers in an office",
+  keywords:[
+   {label:"office",words:["office","workplace"]},
+   {label:"computers",words:["computer","computers","monitor","monitors","screen","screens","laptop"]},
+   {label:"desks / table",words:["desk","desks","table"]},
+   {label:"people",words:["people","man","woman","women","colleagues","workers","team"]},
+   {label:"working / typing",words:["working","work","typing","busy"]},
+   {label:"windows",words:["window","windows","daylight","bright"]},
+   {label:"chairs",words:["chair","chairs","sitting"]},
+   {label:"headphones",words:["headphones","headset","headsets"]},
+   {label:"indoor",words:["indoor","inside","room"]}]},
+ {id:"beach",label:"a crowded beach from above",
+  url:"https://images.pexels.com/photos/19143181/pexels-photo-19143181.jpeg?auto=compress&cs=tinysrgb&w=600&loading=lazy",
+  creditUrl:"",
+  alt:"Real photo of a beach with umbrellas, sand and sea",
+  keywords:[
+   {label:"beach",words:["beach","shore","seaside","coast"]},
+   {label:"sea / water",words:["sea","ocean","water","waves"]},
+   {label:"sand",words:["sand","sandy"]},
+   {label:"umbrellas",words:["umbrella","umbrellas","shade"]},
+   {label:"people",words:["people","tourists","crowd","many"]},
+   {label:"swimming",words:["swimming","swim","bathing"]},
+   {label:"sunny",words:["sunny","sun","summer","hot","bright"]},
+   {label:"green umbrellas",words:["green","rows","lines"]},
+   {label:"busy / crowded",words:["busy","crowded","full","holiday","vacation"]}]},
+ {id:"village",label:"a village path with houses",
+  url:"https://images.pexels.com/photos/35396159/pexels-photo-35396159.jpeg?auto=compress&cs=tinysrgb&w=600",
+  creditUrl:"",
+  alt:"Real photo of a village dirt path between houses with people",
+  keywords:[
+   {label:"village",words:["village","rural","countryside"]},
+   {label:"dirt path / road",words:["path","road","dirt","track","street"]},
+   {label:"houses / roofs",words:["house","houses","hut","huts","roof","roofs","homes","brick"]},
+   {label:"people",words:["people","woman","women","man"]},
+   {label:"child",words:["child","boy","kid","children"]},
+   {label:"trees / greenery",words:["tree","trees","green","plants","bushes"]},
+   {label:"sitting",words:["sitting","sit","seated","ground"]},
+   {label:"daytime",words:["day","daytime","sunny","bright","morning","afternoon"]}]},
+ {id:"city",label:"city traffic at sunset",
+  url:"https://images.pexels.com/photos/13412718/pexels-photo-13412718.jpeg?auto=compress&cs=tinysrgb&h=650&w=940",
+  creditUrl:"",
+  alt:"Real photo of city traffic between tall buildings at sunset",
+  keywords:[
+   {label:"city",words:["city","urban","downtown"]},
+   {label:"traffic / cars",words:["traffic","car","cars","vehicles","bus","truck"]},
+   {label:"tall buildings",words:["building","buildings","skyscraper","skyscrapers","tall","offices"]},
+   {label:"street / road",words:["street","road","avenue"]},
+   {label:"sunset / evening",words:["sunset","evening","sun","orange","sky"]},
+   {label:"busy",words:["busy","crowded","rush","many"]},
+   {label:"lights",words:["lights","light","windows","dark"]}]},
+ {id:"classroom",label:"a teacher and students in a classroom",
+  url:"https://images.pexels.com/photos/8617966/pexels-photo-8617966.jpeg?auto=compress&w=1200",
+  creditUrl:"",
+  alt:"Real photo of a teacher standing among students at desks in a classroom",
+  keywords:[
+   {label:"classroom / school",words:["classroom","school","class","lesson"]},
+   {label:"teacher",words:["teacher","man","standing"]},
+   {label:"students / children",words:["student","students","children","kids","child","pupils"]},
+   {label:"desks / tables",words:["desk","desks","table","tables"]},
+   {label:"chairs / sitting",words:["chair","chairs","sitting","seated"]},
+   {label:"bags",words:["bag","bags","backpack","backpacks"]},
+   {label:"studying / writing",words:["studying","study","writing","working","learning","books"]},
+   {label:"bright / white walls",words:["bright","white","walls","lights","clean"]}]},
+ {id:"shop",label:"a supermarket aisle",
+  url:"https://images.pexels.com/photos/15491800/pexels-photo-15491800.jpeg?auto=compress&cs=tinysrgb&w=1600&lazy=load",
+  creditUrl:"",
+  alt:"Real photo of a shopping cart in a supermarket aisle",
+  keywords:[
+   {label:"supermarket / shop",words:["supermarket","shop","store","grocery"]},
+   {label:"aisle",words:["aisle","row","corridor"]},
+   {label:"shelves",words:["shelf","shelves","racks"]},
+   {label:"shopping cart",words:["cart","trolley","shopping"]},
+   {label:"boxes",words:["box","boxes","cardboard"]},
+   {label:"products",words:["products","items","packets","food","goods"]},
+   {label:"lights / ceiling",words:["lights","ceiling","bright","lamps"]},
+   {label:"floor",words:["floor","tiles","clean","shiny"]}]},
+ {id:"garden",label:"two women walking in a garden",
+  url:"https://images.pexels.com/photos/4596643/pexels-photo-4596643.jpeg?auto=compress&cs=tinysrgb&w=750",
+  creditUrl:"",
+  alt:"Real photo of two women walking on a grassy garden path",
+  keywords:[
+   {label:"garden / park",words:["garden","park","nature","outdoor"]},
+   {label:"path",words:["path","walkway","trail"]},
+   {label:"grass",words:["grass","green","lawn"]},
+   {label:"trees",words:["tree","trees","forest","woods"]},
+   {label:"flowers",words:["flower","flowers","plants","flowerbeds"]},
+   {label:"two women / people",words:["women","woman","people","two","ladies","old","elderly"]},
+   {label:"walking",words:["walking","walk","strolling"]},
+   {label:"holding hands",words:["holding","hands","hand","together","friends"]},
+   {label:"cloudy / daytime",words:["cloudy","day","daytime","morning","calm","peaceful","quiet"]}]},
+ {id:"cafe",label:"people in a coffee shop",
+  url:"https://images.pexels.com/photos/6829469/pexels-photo-6829469.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
+  creditUrl:"https://www.pexels.com/da-dk/foto/folk-cafe-tale-indendors-6829469/",
+  alt:"Real photo of people talking in a bright coffee shop",
+  keywords:[
+   {label:"cafe / coffee shop",words:["cafe","coffee","shop","restaurant"]},
+   {label:"counter",words:["counter","bar","till"]},
+   {label:"people",words:["people","man","men","woman","women","customers","friends"]},
+   {label:"table",words:["table","tables"]},
+   {label:"stools / chairs",words:["stool","stools","chair","chairs","sitting"]},
+   {label:"laptop",words:["laptop","computer","working"]},
+   {label:"menu board",words:["menu","board","sign","wall"]},
+   {label:"standing / talking",words:["standing","talking","conversation","chatting","ordering"]},
+   {label:"bright / indoor",words:["bright","indoor","inside","windows","modern"]}]},
+ {id:"station",label:"a busy train station platform",
+  url:"https://images.pexels.com/photos/20008774/pexels-photo-20008774.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200",
+  creditUrl:"https://www.pexels.com/id-id/foto/orang-orang-masyarakat-rakyat-manusia-20008774/",
+  alt:"Real photo of passengers waiting on a train station platform",
+  keywords:[
+   {label:"train station / platform",words:["station","platform","railway"]},
+   {label:"train",words:["train","trains"]},
+   {label:"people / passengers",words:["people","passengers","crowd","commuters","many"]},
+   {label:"waiting",words:["waiting","wait","standing","queue","line"]},
+   {label:"walking",words:["walking","walk","going","hurrying"]},
+   {label:"roof / cover",words:["roof","cover","shelter","ceiling"]},
+   {label:"tracks",words:["track","tracks","rails","line"]},
+   {label:"signs",words:["sign","signs","board","clock"]}]}
+];
+var nextPhotoScene = null, sceneToken = 0;
+function pickPhotoScene(){
+  var pool = PHOTO_SCENES.filter(function(sc){
+    return !currentScene || sc.id !== currentScene.setting.id;
+  });
+  return pick(pool.length ? pool : PHOTO_SCENES);
+}
+function preloadNextPhoto(){
+  nextPhotoScene = pickPhotoScene();
+  var im = new Image();
+  im.src = nextPhotoScene.url; /* warm the cache for the next shuffle */
+}
 function generateScene(){
+  var scene = (nextPhotoScene &&
+      (!currentScene || nextPhotoScene.id !== currentScene.setting.id)) ?
+    nextPhotoScene : pickPhotoScene();
+  nextPhotoScene = null;
+  var token = ++sceneToken;
+  currentScene = { setting:{ id:scene.id, label:scene.label },
+    keywords:scene.keywords, photo:true };
+  $("sceneBox").innerHTML =
+    "<div class='scene-loading'>Loading a real photo…</div>";
+  $("sceneCredit").textContent = "";
+  $("sceneHint").innerHTML = "Loading a real photo of <b>" +
+    esc(scene.label) + "</b>…";
+  $("picTranscript").innerHTML = "";
+  $("picResult").innerHTML = "";
+  $("picStart").disabled = true;
+  var done = false;
+  function fallback(){
+    if (done || token !== sceneToken) return;
+    done = true;
+    $("picStart").disabled = false;
+    generateSvgScene("The real photo could not load — you may be offline. " +
+      "Here is an illustrated scene instead; connect to the internet and " +
+      "press New Photo for realistic photos.");
+    preloadNextPhoto();
+  }
+  var timer = setTimeout(fallback, 7000);
+  var img = new Image();
+  img.onload = function(){
+    if (done || token !== sceneToken) return;
+    done = true;
+    clearTimeout(timer);
+    img.alt = scene.alt;
+    $("sceneBox").innerHTML = "";
+    $("sceneBox").appendChild(img);
+    $("sceneCredit").innerHTML = "Real photo from Pexels (free stock)" +
+      (scene.creditUrl ? " · <a href='" + esc(scene.creditUrl) +
+        "' target='_blank' rel='noopener'>view photo page</a>" : "");
+    $("sceneHint").innerHTML = "Real photo: <b>" + esc(scene.label) +
+      "</b>. Describe the place, the people, their clothes, the objects, " +
+      "the colours and what is happening. Aim for 6–10 sentences.";
+    $("picStart").disabled = false;
+    preloadNextPhoto();
+  };
+  img.onerror = fallback;
+  img.src = scene.url;
+}
+var currentScene = null;
+function generateSvgScene(fallbackNote){
   var setting = pick(SCENE_SETTINGS);
   var weather = pick(["sunny","cloudy","rainy","sunny"]);
   var activity = pick(ACTIVITIES);
@@ -5568,7 +5905,10 @@ function generateScene(){
       keywords.push({ label:o.id, words:o.words });
   });
   currentScene = { setting:setting, weather:weather, activity:activity, keywords:keywords };
-  $("sceneHint").innerHTML = "New scene generated. Describe the place, the people, their clothes, " +
+  $("sceneCredit").textContent = "";
+  $("sceneHint").innerHTML = (fallbackNote ?
+      "<b>" + esc(fallbackNote) + "</b><br>" : "") +
+    "Illustrated scene: describe the place, the people, their clothes, " +
     "the objects, the weather and what is happening. Aim for 6–10 sentences.";
   $("picTranscript").innerHTML = "";
   $("picResult").innerHTML = "";
@@ -6216,10 +6556,13 @@ function voiceReply(btn, input, sendFn){
   input.placeholder = speechReady() ?
     "Starting microphone…" :
     "Loading speech model… please wait, do not speak yet.";
+  /* MANUAL MODE (v1.9.0): no auto-silence cut at all. Recording runs
+     until the user presses Stop & Send, however long they pause to
+     think, and sending waits for every queued segment. */
   var ok = startLive({
-    box:document.createElement("div"), meta:null, autoSilence:true, silenceMs:1200,
-    refineWaitMs:2500,
-    onText:function(t){ input.value = t; },
+    box:document.createElement("div"), meta:null, autoSilence:false,
+    refineWaitMs:2500, finishWaitMs:20000,
+    onText:function(t){ input.value = t; input.scrollTop = input.scrollHeight; },
     onStatus:function(status){
       if (btn.getAttribute("data-rec") !== "1") return;
       if (/no sound detected/i.test(status)) input.placeholder = status;
@@ -6245,7 +6588,13 @@ function voiceReply(btn, input, sendFn){
         input.placeholder = "That was very short. Press Send if it is correct, or speak a full sentence.";
         input.focus();
       }
-      else if (text){ input.value = text; sendFn(); }
+      else if (text){
+        /* Clear the box BEFORE sending so no leftover half-text remains;
+           the complete reply goes straight to the conversation. */
+        input.value = "";
+        input.placeholder = "Type your reply, or use the voice button…";
+        sendFn(text);
+      }
       else if (err){ input.placeholder = err; input.focus(); }
     }
   });
@@ -6355,11 +6704,12 @@ createLiveConversation({
   kind:"cold", persona:"owner", personaLabel:"Business Owner",
   els:{ status:$("coldLiveStatus"), meterFill:$("coldLiveMeter"),
         partial:$("coldLivePartial"), hint:$("coldLiveHint"),
+        input:$("coldInput"),
         startBtn:$("coldLiveStart"), interruptBtn:$("coldLiveInterrupt"),
         endBtn:$("coldLiveEnd") },
   ensureStarted:function(){ return coldCall ? null : setupColdCall(); },
   say:function(text){ coldOwnerSay(text); },
-  sendUserText:function(text){ $("coldInput").value = text; coldSend(); }
+  sendUserText:function(text){ coldSend(text); }
 });
 function offlineColdReply(c, userText){
   var direct = directAnswer(userText, { name:c.ownerName,
@@ -6406,17 +6756,25 @@ function offlineColdReply(c, userText){
   }
   return reply;
 }
-async function coldSend(){
-  var text = $("coldInput").value.trim();
+async function coldSend(textOverride){
+  var input = $("coldInput");
+  var text = (typeof textOverride === "string" ? textOverride : input.value).trim();
   if (!text) return;
+  input.value = "";
+  input.placeholder = "Type your reply, or use the voice button…";
   if (!coldCall){
+    input.value = text; /* never lose the user's words */
     $("coldResult").innerHTML = "<div class='note'>Press <b>Start Simulated Call</b> first, then reply to the owner.</div>";
     return;
   }
   var c = coldCall;
-  if (c.pending) return; /* one reply at a time — brain is thinking */
+  if (c.pending){
+    /* Brain still thinking: queue the full reply instead of dropping it. */
+    c.queuedText = (c.queuedText ? c.queuedText + " " : "") + text;
+    addSystemMsg($("coldChat"), "Your reply is queued — it will send as soon as the owner finishes answering.");
+    return;
+  }
   if (liveConv.cold && liveConv.cold.active) liveConv.cold.beginThinking();
-  $("coldInput").value = "";
   addMsg($("coldChat"), "You", text, true);
   var low = text.toLowerCase();
   c.turns++; c.words += normWords(text).length;
@@ -6473,9 +6831,13 @@ async function coldSend(){
     reply = forwardClosingLine(c, "cold");
   addCoachCard($("coldChat"), text, turn.corrected, turn.tip, turn.score);
   coldOwnerSay(reply);
+  if (c.queuedText && coldCall === c){
+    var queued = c.queuedText; c.queuedText = "";
+    coldSend(queued);
+  }
 }
 $("coldSend").addEventListener("click", coldSend);
-$("coldInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") coldSend(); });
+$("coldInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); coldSend(); } });
 $("coldVoice").addEventListener("click", function(){ voiceReply($("coldVoice"), $("coldInput"), coldSend); });
 $("coldEndCall").addEventListener("click", function(){
   if (liveConv.cold && liveConv.cold.active) liveConv.cold.end();
@@ -6569,12 +6931,13 @@ createLiveConversation({
   kind:"client", persona:"client", personaLabel:"Client",
   els:{ status:$("clientLiveStatus"), meterFill:$("clientLiveMeter"),
         partial:$("clientLivePartial"), hint:$("clientLiveHint"),
+        input:$("clientInput"),
         startBtn:$("clientLiveStart"), interruptBtn:$("clientLiveInterrupt"),
         endBtn:$("clientLiveEnd") },
   voiceOn:function(){ return $("clientVoiceToggle").checked; },
   ensureStarted:function(){ return client ? null : setupClient(); },
   say:function(text){ clientSay(text); },
-  sendUserText:function(text){ $("clientInput").value = text; clientSend(); }
+  sendUserText:function(text){ clientSend(text); }
 });
 function clientQuestions(){
   var d = client.difficulty;
@@ -6657,17 +7020,25 @@ function offlineClientReply(c, low, userText){
   }
   return reply;
 }
-async function clientSend(){
-  var text = $("clientInput").value.trim();
+async function clientSend(textOverride){
+  var input = $("clientInput");
+  var text = (typeof textOverride === "string" ? textOverride : input.value).trim();
   if (!text) return;
+  input.value = "";
+  input.placeholder = "Type your reply, or use the voice button…";
   if (!client){
+    input.value = text; /* never lose the user's words */
     $("clientResult").innerHTML = "<div class='note'>Set up your client above and press <b>Start Role Play</b> first.</div>";
     return;
   }
   var c = client;
-  if (c.pending) return;
+  if (c.pending){
+    /* Brain still thinking: queue the full reply instead of dropping it. */
+    c.queuedText = (c.queuedText ? c.queuedText + " " : "") + text;
+    addSystemMsg($("clientChat"), "Your reply is queued — it will send as soon as " + c.name + " finishes answering.");
+    return;
+  }
   if (liveConv.client && liveConv.client.active) liveConv.client.beginThinking();
-  $("clientInput").value = "";
   addMsg($("clientChat"), "You", text, true);
   var low = text.toLowerCase();
   c.turns++; c.words += normWords(text).length;
@@ -6726,9 +7097,13 @@ async function clientSend(){
     reply = forwardClosingLine(c, "client");
   addCoachCard($("clientChat"), text, turn.corrected, turn.tip, turn.score);
   clientSay(reply);
+  if (c.queuedText && client === c){
+    var queued = c.queuedText; c.queuedText = "";
+    clientSend(queued);
+  }
 }
 $("clientSend").addEventListener("click", clientSend);
-$("clientInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter") clientSend(); });
+$("clientInput").addEventListener("keydown", function(ev){ if (ev.key === "Enter" && !ev.shiftKey){ ev.preventDefault(); clientSend(); } });
 $("clientVoice").addEventListener("click", function(){ voiceReply($("clientVoice"), $("clientInput"), clientSend); });
 $("endClient").addEventListener("click", function(){
   if (liveConv.client && liveConv.client.active) liveConv.client.end();
@@ -6802,7 +7177,7 @@ $("newsDate").textContent = new Date().toLocaleDateString("en-GB",
 "use strict";
 /* ================= APP UPDATE ================= */
 (function(){
-  var FALLBACK_VERSION = "1.8.1";
+  var FALLBACK_VERSION = "1.9.0";
   var api = (typeof window !== "undefined") ? window.appUpdater : null;
   var supported = !!(api && typeof api.check === "function");
   var state = { status: supported ? "idle" : "unsupported", version: "", percent: 0, message: "" };
